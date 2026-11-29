@@ -3,9 +3,9 @@
   lang="ts"
 >
 import { useI18n } from "vue-i18n"
-import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, Scan, Camera, ExternalLink, Flame, GripVertical, PanelRightClose, PanelBottomClose, Play, Pause, Repeat, Volume2, VolumeX, Hand, Eye, EyeOff, Check, Circle, LoaderCircle, Clapperboard, Images, ChevronDown, ChevronRight, FolderOpen, Focus, Image, Layers, Maximize, Palette, Shirt, Pencil, Plus, RotateCcw, SkipBack, Trash2, X } from "@lucide/vue"
+import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, Scan, Camera, Flame, GripVertical, PanelRightClose, PanelBottomClose, Play, Pause, Repeat, Volume2, VolumeX, Hand, Eye, EyeOff, Check, Circle, LoaderCircle, Clapperboard, Images, ChevronDown, ChevronRight, FolderOpen, Focus, Image, Layers, Maximize, Palette, Shirt, Pencil, Plus, RotateCcw, SkipBack, Trash2, X } from "@lucide/vue"
 import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue"
-import { onClickOutside, useTimeoutFn } from "@vueuse/core"
+import { onClickOutside } from "@vueuse/core"
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue"
 
 import { usePreviewDrag } from "../composables/usePreviewDrag"
@@ -18,7 +18,6 @@ import { useUIStore } from "../stores/ui"
 
 import { open, save } from "@tauri-apps/plugin-dialog"
 import { writeFile } from "@tauri-apps/plugin-fs"
-import { openUrl } from "@tauri-apps/plugin-opener"
 import { invoke } from "@tauri-apps/api/core"
 
 import { useLogger } from "../composables/useLogger"
@@ -41,21 +40,6 @@ const props = defineProps<{
 
 const previewerStore = usePreviewerStore()
 const uiStore = useUIStore()
-const datingButton = ref<HTMLElement | null>(null)
-const datingTooltip = ref<HTMLElement | null>(null)
-const datingTooltipOpen = ref(false)
-
-const { start: closeDatingTooltip, stop: keepDatingTooltip } = useTimeoutFn(() => {
-  datingTooltipOpen.value = false
-}, 150, { immediate: false })
-
-const { floatingStyles: datingTooltipStyles } = useFloating(datingButton, datingTooltip, {
-  placement: "top-end",
-  strategy: "fixed",
-  middleware: [offset(8), flip(), shift({ padding: 8 })],
-  whileElementsMounted: autoUpdate,
-})
-
 const gameBackground = computed(() => previewerStore.getPreview(props.previewId)?.gameBackground ?? null)
 
 function toggleGameBackground() {
@@ -919,11 +903,8 @@ const poseErrorMessage = computed(() => {
       <span v-else-if="minigameEnabled" class="minigame-hint">{{ t('preview.minigameHint') }}</span>
       <button v-if="isDating" type="button" :aria-pressed="datingEnabled" :aria-disabled="!datingAvailable"
         class="dating-interactions-button" :aria-label="t('preview.datingInteractions')"
-        :title="t('preview.datingInteractions')"
-        @mouseenter="keepDatingTooltip(); datingButton = $event.currentTarget as HTMLElement; datingTooltipOpen = !uiStore.isSupporter"
-        @mouseleave="closeDatingTooltip()"
-        @focus="keepDatingTooltip(); datingButton = $event.currentTarget as HTMLElement; datingTooltipOpen = !uiStore.isSupporter"
-        @blur="closeDatingTooltip()" @keydown.esc="datingTooltipOpen = false"
+        :aria-description="datingAvailable ? undefined : t('preview.datingSceneUnavailable')"
+        :title="t(datingAvailable ? 'preview.datingInteractions' : 'preview.datingSceneUnavailable')"
         @click="datingAvailable && (stopSequence(), datingEnabled = !datingEnabled)">
         <Hand :size="16" aria-hidden="true" /><span class="playback-label">{{ t('preview.datingInteractions') }}</span>
       </button>
@@ -984,26 +965,6 @@ const poseErrorMessage = computed(() => {
         }}
         </span>
       </button>
-
-      <Teleport to="body">
-        <div v-if="isDating && datingTooltipOpen && !uiStore.isSupporter" ref="datingTooltip"
-          :style="datingTooltipStyles" class="dating-support-tooltip" role="dialog"
-          :aria-label="t('preview.datingInteractions')" @mouseenter="keepDatingTooltip()"
-          @mouseleave="closeDatingTooltip()" @focusin="keepDatingTooltip()" @focusout="closeDatingTooltip()"
-          @keydown.esc="datingTooltipOpen = false">
-          {{ t('preview.datingSupportMessage') }}
-          <div class="dating-support-links">
-            <button type="button" @click="openUrl('https://ko-fi.com/bruhnn')">
-              Ko-fi
-              <ExternalLink :size="12" aria-hidden="true" />
-            </button>
-            <button type="button" @click="openUrl('https://afdian.com/a/bruhnn')">
-              AFDIAN
-              <ExternalLink :size="12" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </Teleport>
 
       <Teleport to="body">
         <div v-if="animationsOpen" ref="animationPopover" :style="animationStyles" class="preview-animation-options"
@@ -2059,42 +2020,6 @@ const poseErrorMessage = computed(() => {
 .preview-playback .dating-interactions-button[aria-disabled="true"] {
   color: var(--text-secondary);
   cursor: default;
-}
-
-.dating-support-tooltip {
-  z-index: 10000;
-  width: 300px;
-  max-width: calc(100vw - 16px);
-  padding: 12px;
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  background: var(--surface-popover);
-  color: var(--text-primary);
-  font-size: 12px;
-  line-height: 1.5;
-  pointer-events: auto;
-}
-
-.dating-support-links {
-  display: flex;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.dating-support-links button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  cursor: pointer;
-}
-
-.dating-support-links button:hover {
-  text-decoration: underline;
 }
 
 .minigame-hint {

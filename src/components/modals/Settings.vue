@@ -2,7 +2,7 @@
   setup
   lang="ts"
 >
-import { ExternalLink, RotateCcw, Bug, ChevronDown, ChevronRight, CircleQuestionMark, Heart, ScrollText, Sparkles, X } from "@lucide/vue"
+import { RotateCcw, Bug, CircleQuestionMark, ScrollText, Sparkles, X } from "@lucide/vue"
 import { Dialog, DialogPanel, DialogTitle, Menu, MenuButton, MenuItems, MenuItem, TransitionRoot, TransitionChild } from '@headlessui/vue'
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -20,49 +20,14 @@ const emit = defineEmits<{ close: [] }>()
 const uiStore = useUIStore()
 const previewerStore = usePreviewerStore()
 const gameBackgrounds = useGameBackgroundStore()
-const { availableLocales, t, te } = useI18n()
+const { availableLocales, t } = useI18n()
 const { logMessage } = useLogger()
 
 const appVersion = ref('0.0.0')
 
 const alwaysOnTop = ref(false)
-const orderNumber = ref('')
-const redeeming = ref(false)
-const redeemMessage = ref('')
-
 const languages: Record<string, string> = {
   en_US: 'English', zh_CN: '简体中文', ja_JP: '日本語', ko_KR: '한국어',
-}
-
-async function redeem() {
-  if (redeeming.value || !orderNumber.value.trim()) return
-  redeeming.value = true
-  redeemMessage.value = ''
-  try {
-    const machineId = await uiStore.loadMachineId()
-    const response = await fetch('https://shy-waterfall-2797.bruhnn.workers.dev/redeem', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: orderNumber.value.trim(), machineId }),
-    })
-    const data = await response.json()
-    if (!response.ok || data.ok !== true) {
-      const key = `supporter.errors.${data.error}`
-      redeemMessage.value = te(key) ? key : 'supporter.errors.activationFailed'
-      return
-    }
-    orderNumber.value = ''
-    redeemMessage.value = 'supporter.activated'
-    try {
-      await uiStore.checkSupporter()
-    } catch {
-      redeemMessage.value = 'supporter.activatedRefreshFailed'
-    }
-  } catch {
-    redeemMessage.value = 'supporter.errors.connectionFailed'
-  } finally {
-    redeeming.value = false
-  }
 }
 
 async function changeAlwaysOnTop(event: Event) {
@@ -95,22 +60,8 @@ onMounted(async () => {
   })
 })
 
-const machineIdCopied = ref(false)
-
-async function copyMachineId() {
-  try {
-    const id = await uiStore.loadMachineId()
-    await navigator.clipboard.writeText(id)
-    machineIdCopied.value = true
-    setTimeout(() => { machineIdCopied.value = false }, 1500)
-  } catch (error) {
-    logMessage(`Failed to copy machine ID: ${error}`, 'error')
-  }
-}
-
 watch(() => props.show, async (show) => {
   if (show) {
-    uiStore.loadMachineId().catch((error) => logMessage(`Failed to load machine ID: ${error}`, 'error'))
     alwaysOnTop.value = await getCurrentWindow().isAlwaysOnTop()
   }
 })
@@ -272,52 +223,10 @@ watch(() => props.show, async (show) => {
                   </select>
                 </label>
               </section>
-              <details v-if="!uiStore.isSupporter" class="supporter-section">
-                <summary>
-                  <div>
-                    <span class="supporter-title">
-                      <Heart :size="17" />{{ t('supporter.title') }}
-                    </span>
-                    <p>{{ t('supporter.description') }}</p>
-                  </div>
-                  <ChevronDown :size="17" class="supporter-chevron" />
-                </summary>
-                <div class="supporter-links">
-                  <button type="button" @click="openUrl('https://ko-fi.com/bruhnn')">
-                    Ko-fi
-                    <ExternalLink :size="12" aria-hidden="true" />
-                  </button>
-                  <button type="button" @click="openUrl('https://afdian.com/a/bruhnn')">
-                    AFDIAN
-                    <ExternalLink :size="12" aria-hidden="true" />
-                  </button>
-                </div>
-                <form class="supporter-form" @submit.prevent="redeem">
-                  <label for="supporter-order">{{ t('supporter.orderNumber') }}</label>
-                  <div class="supporter-input-row">
-                    <input id="supporter-order" v-model="orderNumber" type="text" autocomplete="off"
-                      :placeholder="t('supporter.placeholder')" aria-describedby="supporter-result"
-                      :disabled="redeeming" />
-                    <button type="submit" :disabled="redeeming || !orderNumber.trim()">{{ t(redeeming ?
-                      'supporter.redeeming' : 'supporter.redeem') }}</button>
-                  </div>
-                  <p id="supporter-result" role="status">{{ redeemMessage ? t(redeemMessage) : '' }}</p>
-                  <details class="supporter-help">
-                    <summary>
-                      <ChevronRight :size="14" />{{ t('supporter.findOrder') }}
-                    </summary>
-                    <p>{{ t('supporter.orderHelp') }}</p>
-                  </details>
-                </form>
-              </details>
             </div>
             <footer class="settings-footer">
               <span class="app-version">
                 v{{ appVersion }}
-                <span v-if="uiStore.machineId" class="machine-id" role="button" tabindex="0"
-                  :title="t('app.copyMachineId')" @click="copyMachineId" @keydown.enter="copyMachineId">
-                  {{ machineIdCopied ? t('app.copied') : `(${uiStore.machineId.slice(0, 16)}...)` }}
-                </span>
               </span>
               <div class="footer-actions">
                 <button type="button" @click="openLogs">
@@ -468,134 +377,6 @@ select {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-}
-
-.supporter-section {
-  margin: 0 0 24px;
-  padding: 18px 24px 0;
-  border-top: 1px solid var(--border-default);
-}
-
-.supporter-section summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  list-style: none;
-  cursor: pointer;
-}
-
-.supporter-section summary::-webkit-details-marker {
-  display: none;
-}
-
-.supporter-section>summary {
-  justify-content: space-between;
-}
-
-.supporter-title {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-weight: 500;
-}
-
-.supporter-title svg {
-  color: var(--accent);
-}
-
-.supporter-section svg {
-  flex-shrink: 0;
-}
-
-.supporter-section[open]>summary .supporter-chevron {
-  transform: rotate(180deg);
-}
-
-.supporter-section p {
-  margin: 5px 0 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.supporter-links {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 12px;
-}
-
-.supporter-links button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.supporter-links button:hover {
-  text-decoration: underline;
-}
-
-.supporter-form {
-  margin-top: 16px;
-}
-
-.supporter-form>label {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.supporter-input-row {
-  display: flex;
-  gap: 8px;
-}
-
-.supporter-input-row input {
-  flex: 1;
-  min-width: 0;
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--border-default);
-  border-radius: 4px;
-  background: var(--surface-input);
-  color: var(--text-primary);
-  font: inherit;
-}
-
-.supporter-input-row button {
-  padding: 0 12px;
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  background: var(--accent);
-  color: var(--text-on-accent);
-  font: inherit;
-  cursor: pointer;
-}
-
-.supporter-input-row button:disabled {
-  opacity: .5;
-  cursor: default;
-}
-
-.supporter-help {
-  margin-top: 12px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.supporter-help[open]>summary svg {
-  transform: rotate(90deg);
-}
-
-.supporter-help p {
-  margin: 8px 0 0 22px;
 }
 
 .settings-footer {
@@ -804,14 +585,5 @@ select {
 
 .point-reset:hover {
   color: var(--text-primary);
-}
-
-.machine-id {
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.machine-id:hover {
-  text-decoration: underline;
 }
 </style>

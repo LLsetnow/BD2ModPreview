@@ -2,7 +2,6 @@ mod commands;
 mod ipc;
 mod download;
 mod dating_audio;
-mod dating_export;
 mod game_backgrounds;
 mod asset_library;
 mod errors;
@@ -96,10 +95,8 @@ pub fn run() {
             dating_audio::get_dating_audio,
             asset_library::set_asset_library_root,
             asset_library::get_shared_asset_library_root,
-            dating_export::export_dating_scene,
             game_backgrounds::get_game_background,
             game_backgrounds::has_game_backgrounds,
-            get_machine_id,
             get_user_locale,
             get_spine_assets,
             get_mod_backgrounds,

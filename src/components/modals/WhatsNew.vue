@@ -4,7 +4,7 @@
 >
 import { useI18n } from "vue-i18n"
 import { openUrl } from "@tauri-apps/plugin-opener"
-import { X, Info, ExternalLink } from "@lucide/vue"
+import { X, Info } from "@lucide/vue"
 import {
     Dialog,
     DialogPanel,
@@ -24,19 +24,7 @@ defineEmits<{
 
 const { t } = useI18n()
 
-const supportLinks = [
-    {
-        name: "Ko-fi",
-        url: "https://ko-fi.com/bruhnn"
-    },
-    {
-        name: "Afdian",
-        url: "https://afdian.com/a/bruhnn"
-    }
-]
-
 const otherUpdates = [
-    "supporterActivation",
     "datingControls",
     "assetLoadingFix",
     "groupCameraFix",
@@ -71,14 +59,12 @@ const versions = [
             {
                 title: "whatsNew.gameCutscenesTitle",
                 description: "whatsNew.gameCutscenesDescription",
-                video: "/docs/gameCutscene.mp4",
-                supporter: false
+                video: "/docs/gameCutscene.mp4"
             },
             {
                 title: "whatsNew.backgroundsPanelTitle",
                 description: "whatsNew.backgroundsPanelDescription",
-                image: "/docs/gameBackgrounds.jpg",
-                supporter: false
+                image: "/docs/gameBackgrounds.jpg"
             }
         ],
         changelog: [
@@ -96,7 +82,6 @@ const versions = [
             "whatsNew.audioRetry",
             "whatsNew.gameBackgrounds",
             "whatsNew.backgroundsPanel",
-            "whatsNew.machineId",
             "whatsNew.framingFix",
             "whatsNew.skeletonPaths"
         ]
@@ -126,14 +111,12 @@ const versions = [
             {
                 title: "whatsNew.multiplePreviews",
                 description: "whatsNew.grid",
-                video: "/docs/resizeReorder.mp4",
-                supporter: false
+                video: "/docs/resizeReorder.mp4"
             },
             {
                 title: "whatsNew.datingInteractions",
                 description: "whatsNew.dating",
-                video: "/docs/datingInteractions.mp4",
-                supporter: true
+                video: "/docs/datingInteractions.mp4"
             }
         ],
         changelog: otherUpdates.map(item => "whatsNew." + item)
@@ -182,16 +165,6 @@ const versions = [
                                         <h4 class="feature-title">{{ t(highlight.title) }}</h4>
                                         <p class="feature-description">
                                             {{ t(highlight.description) }}
-                                            <template v-if="highlight.supporter">
-                                                {{ t("whatsNew.supporterMessage") }}
-                                                <template v-for="(link, linkIndex) in supportLinks" :key="link.name">
-                                                    <span v-if="linkIndex > 0">{{ t("whatsNew.supportOr") }}</span>
-                                                    <button type="button" class="supporter-link" @click="openUrl(link.url)">
-                                                        {{ link.name }}
-                                                        <ExternalLink :size="12" aria-hidden="true" />
-                                                    </button>
-                                                </template>
-                                            </template>
                                         </p>
                                         <img v-if="highlight.image" :src="highlight.image" class="update-video" alt="" />
                                         <video v-else :src="highlight.video" class="update-video" autoplay muted loop
@@ -408,30 +381,6 @@ const versions = [
     border: 1px solid var(--border-default);
     border-radius: 8px;
     background: transparent;
-}
-
-
-.supporter-link {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 3px;
-    padding: 0;
-    cursor: pointer;
-    font-size: inherit;
-    line-height: inherit;
-    color: var(--accent);
-    vertical-align: baseline;
-    transition: color 150ms;
-}
-
-.supporter-link:hover {
-    color: var(--accent-hover);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.supporter-link svg {
-    align-self: center;
 }
 
 

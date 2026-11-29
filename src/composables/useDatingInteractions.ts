@@ -8,8 +8,8 @@ import { computed, ref, shallowRef, watch } from "vue";
 import { useTimeoutFn } from "@vueuse/core";
 import type { SpinePlayer } from "../types/spine";
 import { DatingPoint, DatingScene, DatingGroup } from "../types/dating";
-import { useDatingScenesStore } from "../stores/datingScenes";
-import { useUIStore } from "../stores/ui";
+import { useAssetLibraryStore } from "../stores/assetLibrary";
+import { loadDatingScene } from "../utils/datingScenes";
 
 import { useDatingAudio } from "./useDatingAudio";
 
@@ -20,8 +20,7 @@ export function useDatingInteractions(
 	onSkeleton: (player: SpinePlayer) => void = () => {},
 	onError: (message: string) => void = () => {},
 ) {
-	const datingScenesStore = useDatingScenesStore();
-	const uiStore = useUIStore();
+	const library = useAssetLibraryStore();
 	const audio = useDatingAudio();
 	const poseLoadFailed = ref(false);
 	const poseError = shallowRef<{
@@ -69,6 +68,7 @@ export function useDatingInteractions(
 	const isDating = ref(false);
 	const sceneId = ref<string | null>(null);
 	let skeletonFilename = "";
+	let loadedScene: { id: string; root: string; scene: DatingScene } | null = null;
 	const enabled = ref(false);
 	const showPoints = ref(false);
 	const showAreas = ref(false);
@@ -192,20 +192,25 @@ export function useDatingInteractions(
 		{ flush: "sync" },
 	);
 
-	watch([isDating, () => uiStore.isSupporter], ([dating, supporter]) => {
-		if (dating && supporter) {
-			datingScenesStore
-				.load()
-				.catch((error) =>
-					onError(`Failed to load dating interactions: ${error}`),
-				);
-		} else if (!supporter) {
-			enabled.value = false;
+	watch([sceneId, () => library.activeRoot], async ([id, root], _, onCleanup) => {
+		if (loadedScene) {
+			loadedScene = null;
+			if (currentDating) load(player, skeletonFilename);
+		}
+		if (!id || !root) return;
+
+		const request = new AbortController();
+		onCleanup(() => request.abort());
+		try {
+			const url = library.localUrl("audio/dating/" + id + ".json");
+			const scene = await loadDatingScene(url, id, request.signal);
+			if (request.signal.aborted || sceneId.value !== id || library.activeRoot !== root || !scene) return;
+			loadedScene = { id, root, scene };
+			load(player, skeletonFilename);
+		} catch (error) {
+			if (!request.signal.aborted) onError("Failed to load dating interactions: " + error);
 		}
 	});
-	watch([() => datingScenesStore.scenes, () => uiStore.isSupporter], () =>
-		load(player, skeletonFilename),
-	);
 
 	function load(value: SpinePlayer | null, filename = "") {
 		enabled.value = false;
@@ -238,19 +243,21 @@ export function useDatingInteractions(
 			)?.[1]
 			.toLowerCase();
 
-		const scene = name ? (datingScenesStore.scenes[name] ?? null) : null;
-		sceneId.value = name ?? null;
-
+		const id = player ? name ?? null : null;
+		const scene = loadedScene && loadedScene.id === id && loadedScene.root === library.activeRoot
+			? loadedScene.scene
+			: null;
+		sceneId.value = id;
 		currentDating = scene;
 
-		audio.load(uiStore.isSupporter ? scene?.audio : undefined);
-		isDating.value = !!player && !!name;
+		audio.load(scene?.audio);
+		isDating.value = id !== null;
 
 		group.value = null;
 		tool.value = 0;
 		elapsed = 0;
 
-		available.value = !!player && !!scene && uiStore.isSupporter;
+		available.value = !!scene;
 	}
 
 	function points() {
