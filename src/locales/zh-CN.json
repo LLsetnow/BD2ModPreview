@@ -70,29 +70,6 @@
         "sizeHelp": "仅更改指示标记大小，不改变互动区域。",
         "reset": "恢复默认"
     },
-    "supporter": {
-        "title": "赞助者权限",
-        "description": "使用 AFDIAN 订单号或 Ko-fi 激活码激活。",
-        "orderNumber": "AFDIAN 订单号或激活码",
-        "placeholder": "粘贴订单号或激活码",
-        "redeem": "激活",
-        "redeeming": "正在激活…",
-        "activated": "赞助者权限已激活。",
-        "activatedRefreshFailed": "权限已激活。请重新打开应用以重试加载互动。",
-        "errors": {
-            "invalidCodeFormat": "请输入有效的 AFDIAN 订单号或激活码。",
-            "orderNotFound": "未找到订单，请检查 AFDIAN 订单号。",
-            "activationCodeNotFound": "未找到激活码。",
-            "activationUnavailable": "此激活已过期、被禁用或已在其他设备上使用。",
-            "orderNotEligible": "此订单不符合激活条件。",
-            "orderVerificationFailed": "无法验证订单，请稍后重试。",
-            "activationFailed": "无法激活，请稍后重试。",
-            "connectionFailed": "无法连接，请检查网络后重试。",
-            "invalidMachineId": "设备 ID 不可用，请重启应用后重试。"
-        },
-        "findOrder": "在哪里找到订单号或激活码？",
-        "orderHelp": "AFDIAN：进入个人中心，打开“我的订单”，然后复制订单号。Ko-fi：输入你收到的激活码，而不是交易编号。"
-    },
     "whatsNew": {
         "screenshot": "可从右键菜单将任意预览保存为 PNG 图片。",
         "loadChecklist": "已将默认的 Spine 加载动画替换为正在加载的文件清单。",
@@ -102,7 +79,6 @@
         "audioRetry": "改进约会音频加载，并在部分声音下载失败时提供重试按钮。",
         "gameBackgrounds": "游戏过场动画现可显示游戏原本的动态背景。图片只需下载一次，可在提示或设置中选择。",
         "backgroundsPanel": "新增“游戏背景”面板，提供游戏中的场景背景，工具栏中的背景选项也更便捷。",
-        "machineId": "点击设置中的机器 ID 即可复制。",
         "framingFix": "带有大型背景的角色现在可正确取景，原本空白的约会场景会自动选择可见的皮肤。",
         "skeletonPaths": "修复了部分角色因文件名大小写而无法加载的问题。",
         "cutsceneLook": "游戏过场动画背景更接近游戏原貌：光照、闪光和淡入淡出。",
@@ -117,18 +93,15 @@
         "previewErrors": "预览错误提示更加清晰，说明失败原因，并提供文件详情和重试按钮。",
         "versionLabel": "版本",
         "changelog": "更新日志",
-        "supportOr": " 或 ",
         "pointAppearance": "在设置中自定义点击和拖动互动点的颜色与大小。区域框使用相同的颜色。",
         "dragPosition": "对于支持保留位置的互动，拖动后会停留在松开时的位置。",
         "compactControls": "预览控件适配较小的面板，包括打开角色列表时。",
         "settingsScrolling": "设置窗口不再超出屏幕，内容可滚动，标题和底部按钮保持固定。",
-        "supporterActivation": "在设置中使用 AFDIAN 订单号或 Ko-fi 激活码激活赞助者权限。",
         "datingControls": "选择约会姿势、重置互动，并显示或隐藏互动点和区域。",
         "appIcon": "全新应用图标。",
         "assetLoadingFix": "修复了资源文件名错误导致部分角色预览无法加载的问题。",
         "groupCameraFix": "修复了部分同步组预览必须先调整镜头才能响应缩放和移动的问题。",
         "minigames": "预览 Slap Slap Slop 角色，支持点击、长按、拖动和狂热模式互动。",
-        "copyConfirmation": "复制 ID 后会显示确认提示。",
         "cutsceneVisibilityFix": "修复了部分过场动画片段结束后仍然显示的问题。",
         "datingAssetsFix": "修复了 Aquila 多部分约会预览缺少资源的问题。",
         "whatsNewFix": "修复了“更新内容”窗口显示在工具栏后面的问题。",
@@ -137,13 +110,11 @@
         "playbackFixes": "修复了通过工具栏暂停和重新播放预览的问题。",
         "datingFixes": "修复了约会互动从空动画开始的问题，并支持包含多个部分的约会场景。",
         "datingInteractions": "约会互动",
-        "supporterMessage": "此功能仅限赞助者使用。如想支持开发并获得访问权限，可以通过以下平台赞助：",
         "characters": "更新角色数据并改进拖放支持。",
         "interface": "重新设计了设置、角色列表、历史记录和日志。",
         "layers": "选择皮肤，并显示或隐藏单独的图层。",
         "modManager": "连接 BD2ModManager 后，可在预览中启用或禁用模组。",
-        "dating": "为赞助者添加约会互动，包括点击、拖动和长按。",
-        "datingCache": "约会互动数据最多缓存七天，已验证的赞助者可在缓存有效期内离线使用。",
+        "dating": "新增约会互动，支持点击、拖动和长按。",
         "cutscenes": "使用游戏中的时序播放支持的过场动画。",
         "title": "更新内容",
         "version": "版本 {version}",
@@ -164,7 +135,7 @@
         "syncGroups": "同步组",
         "syncGroup": "同步组 {group}。编号相同的预览共享控制，再次点击可取消同步。",
         "datingInteractions": "约会互动",
-        "datingSupportMessage": "BD2ModManager 和 BD2ModPreview 都是免费的。约会互动是我为感谢赞助者准备的功能。如果你愿意支持我的工作，可以通过 Ko-fi 或爱发电赞助。",
+        "datingSceneUnavailable": "互动配置不可用，请检查素材库的 audio/dating 目录。",
         "showInteractionAreas": "显示互动区域",
         "gameCutscene": "游戏过场动画（预览）",
         "cutsceneIncomplete": "部分过场动画元素缺失。",
@@ -299,9 +270,6 @@
         "close": "关闭"
     },
     "app": {
-        "copyMachineId": "复制到剪贴板",
-        "copied": "已复制到剪贴板",
-        "machineIdNotFound": "无法获取设备 ID",
         "backToHome": "返回",
         "toggleControls": "控制面板"
     },
@@ -458,10 +426,6 @@
         "InvalidFileName": {
             "title": "文件名无效",
             "message": "所选文件夹中有文件名无效。"
-        },
-        "MachineIdNotFound": {
-            "title": "未找到设备 ID",
-            "message": "无法获取设备 ID。请重启应用后重试。"
         },
         "IOError": {
             "title": "文件错误",

@@ -6,10 +6,7 @@ use base64::{engine::general_purpose::STANDARD, Engine as _};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use sha2::{Sha256, Digest};
 use tauri::{AppHandle, Emitter};
-use winreg::RegKey;
-use winreg::enums::HKEY_LOCAL_MACHINE;
 
 #[tauri::command]
 pub fn get_user_locale() -> String {
@@ -223,32 +220,4 @@ pub fn download_missing_skeleton(app: AppHandle, folder_path: String) -> Result<
     }
 
     Ok(())
-}
-
-#[tauri::command]
-pub fn get_machine_id() -> Result<String, Error> {
-    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-
-    let key = hklm
-        .open_subkey(r"SOFTWARE\Microsoft\Cryptography")
-        .map_err(|err| {
-            eprint!("Failed to open registry key: {}", err);
-            Error::MachineIdNotFound
-        })?;
-
-    let machine_guid: String = key
-        .get_value("MachineGuid")
-        .map_err(|err| {
-            eprint!("Failed to get MachineGuid value: {}", err);
-            Error::MachineIdNotFound
-        })?;
-
-    let mut hasher = Sha256::new();
-
-    hasher.update(b"BD2ModPreview");
-    hasher.update(machine_guid.trim().to_lowercase().as_bytes());
-
-    let hash = hasher.finalize();
-
-    Ok(hex::encode(hash))
 }

@@ -204,9 +204,6 @@ onMounted(async () => {
   void Promise.allSettled([
     initializeDragAndDrop(),
     initializeAssetData(),
-    uiStore.checkSupporter().catch(error => {
-      logMessage(`Failed to check supporter access: ${error}`, "error")
-    })
   ])
 
   await uiStore.shouldShowWhatsNew()

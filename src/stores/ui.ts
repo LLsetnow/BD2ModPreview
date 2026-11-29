@@ -1,6 +1,6 @@
-import { useIntervalFn, useLocalStorage, useTimestamp } from '@vueuse/core';
+import { useLocalStorage } from '@vueuse/core';
 import { defineStore } from 'pinia'
-import { computed, ref, readonly, watch } from 'vue'
+import { ref, readonly, watch } from 'vue'
 
 import { getVersion } from '@tauri-apps/api/app';
 import { useI18n } from 'vue-i18n';
@@ -32,36 +32,6 @@ export const useUIStore = defineStore('ui', () => {
     } catch (error) {
       console.error('Failed to load system language:', error)
     }
-  }
-
-  const machineId = ref<string | null>(null)
-  const supporterCache = useLocalStorage('SUPPORTER_ACCESS', { machineId: '', expiresAt: 0, valid: false })
-  const now = useTimestamp({ scheduler: callback => useIntervalFn(callback, 1000) })
-  const isSupporter = computed(() => supporterCache.value.machineId === machineId.value &&
-    supporterCache.value.expiresAt > now.value && supporterCache.value.valid)
-
-  async function checkSupporter() {
-    const id = await loadMachineId()
-
-    const response = await fetch('https://shy-waterfall-2797.bruhnn.workers.dev/check', {
-      headers: { 'X-Machine-ID': id },
-      cache: 'no-store',
-    })
-    if (!response.ok) throw new Error(`Failed to check supporter access: ${response.status}`)
-    const data = await response.json()
-    const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000
-    supporterCache.value = {
-      machineId: id,
-      expiresAt: typeof data.expiresAt === 'number' ? Math.min(expiresAt, data.expiresAt) : expiresAt,
-      valid: data.valid === true,
-    }
-  }
-
-  async function loadMachineId() {
-    if (!machineId.value) {
-      machineId.value = await invoke<string>('get_machine_id')
-    }
-    return machineId.value
   }
 
   const isSettingsVisible = ref(false)
@@ -140,11 +110,7 @@ export const useUIStore = defineStore('ui', () => {
     skillSfxAudio,
     skillSfxVolume,
     minigameAudio,
-    machineId,
-    loadMachineId,
-    isSupporter,
-    checkSupporter,
-    
+
     theme,
     language,
     loadLanguage,
