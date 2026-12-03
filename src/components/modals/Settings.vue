@@ -578,9 +578,11 @@ watch(() => props.show, async (show) => {
   min-height: 0;
   display: grid;
   grid-template-columns: 176px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .settings-sidebar {
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -594,6 +596,7 @@ watch(() => props.show, async (show) => {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
   width: 100%;
   padding: 9px 11px;
   border: 0;
@@ -625,6 +628,7 @@ watch(() => props.show, async (show) => {
 .settings-content {
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 20px 20px;
   display: flex;
   flex-direction: column;
@@ -632,6 +636,7 @@ watch(() => props.show, async (show) => {
 }
 
 .settings-card {
+  flex-shrink: 0;
   background: var(--surface-panel);
   border: 1px solid var(--border-default);
   border-radius: 10px;
