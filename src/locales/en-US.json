@@ -84,6 +84,12 @@
     "v2": "V2 (18+)",
     "v3": "V3 (19+)"
   },
+  "settingsTabs": {
+    "general": "General & Version",
+    "audio": "Voice & Audio",
+    "dating": "Dating",
+    "backgrounds": "Backgrounds"
+  },
     "datingPointSettings": {"click": "Click points", "drag": "Drag points", "colorHelp": "Color of the indicator and area box.", "size": "Point size", "sizeHelp": "Changes the indicator size, not the interaction area.", "reset": "Reset to default"},
     "whatsNew": {
         "screenshot": "Save any preview as a PNG image from the right-click menu.",

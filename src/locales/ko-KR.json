@@ -492,6 +492,12 @@
         "v2": "V2 (18+)",
         "v3": "V3 (19+)"
     },
+    "settingsTabs": {
+        "general": "일반 및 버전",
+        "audio": "음성 및 효과음",
+        "dating": "데이트 상호작용",
+        "backgrounds": "배경 표시"
+    },
     "backgroundsPanel": {
         "title": "게임 배경",
         "open": "게임 배경…",

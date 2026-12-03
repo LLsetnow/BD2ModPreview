@@ -492,6 +492,12 @@
         "v2": "V2 (18+)",
         "v3": "V3 (19+)"
     },
+    "settingsTabs": {
+        "general": "一般・バージョン",
+        "audio": "ボイス・効果音",
+        "dating": "デート演出",
+        "backgrounds": "背景表示"
+    },
     "backgroundsPanel": {
         "title": "ゲームの背景",
         "open": "ゲームの背景…",

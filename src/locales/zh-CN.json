@@ -492,6 +492,12 @@
         "v2": "V2 (18+)",
         "v3": "V3 (19+)"
     },
+    "settingsTabs": {
+        "general": "常规与版本",
+        "audio": "语音与音效",
+        "dating": "约会互动",
+        "backgrounds": "背景显示"
+    },
     "backgroundsPanel": {
         "title": "游戏背景",
         "open": "游戏背景…",
