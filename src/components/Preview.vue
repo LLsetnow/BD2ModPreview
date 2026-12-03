@@ -697,6 +697,12 @@ const poseErrorMessage = computed(() => {
         <div v-for="marker in datingMarkers" :key="marker.key" class="dating-point-layer"
           :style="{ color: marker.drag ? uiStore.datingPointStyle.dragColor : uiStore.datingPointStyle.clickColor }">
           <div v-if="showDatingAreas" class="dating-area" :style="marker.box" />
+          <div v-if="(showDatingAreas || marker.dragging) && marker.zoneBox" class="dating-zone"
+            :style="marker.zoneBox" />
+          <template v-if="showDatingAreas || marker.dragging">
+            <div v-for="(dest, index) in marker.destinations" :key="index" class="dating-destination"
+              :class="{ active: dest.active, ready: dest.ready }" :style="dest.box" />
+          </template>
           <div v-if="showDatingPoints" class="dating-marker"
             :class="{ pressed: marker.pressed, dragging: marker.dragging, hovered: marker.hovered }"
             :style="{ left: `${marker.x}px`, top: `${marker.y}px` }">
@@ -2253,6 +2259,38 @@ const poseErrorMessage = computed(() => {
   border: 1px dashed color-mix(in srgb, currentColor 75%, transparent);
   border-radius: 6px;
   background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.dating-zone,
+.dating-destination {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+
+.dating-zone {
+  border: 1px dotted color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.dating-destination {
+  border: 2px dashed color-mix(in srgb, currentColor 90%, #fff 10%);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  transition: background-color .15s ease-out, border-color .15s ease-out, box-shadow .15s ease-out;
+}
+
+.dating-destination.active {
+  border-style: solid;
+  background: color-mix(in srgb, currentColor 30%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.dating-destination.ready {
+  border-color: #fff;
+  background: color-mix(in srgb, currentColor 45%, transparent);
+  box-shadow: 0 0 16px currentColor;
 }
 
 .dating-marker {

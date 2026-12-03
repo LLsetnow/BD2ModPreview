@@ -50,6 +50,7 @@ export interface DatingPoint {
   bone: string
   corners: number[][]
   drag: boolean
+  sourceActionType?: number
   resetOnRelease?: boolean
   radius: number
   clickMax: number

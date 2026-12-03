@@ -11,6 +11,7 @@ import { DatingPoint, DatingScene, DatingGroup } from "../types/dating";
 import { useAssetLibraryStore } from "../stores/assetLibrary";
 import { useUIStore } from "../stores/ui";
 import { loadDatingScene } from "../utils/datingScenes";
+import { resolveDragRadius, resolvePointTrigger } from "../utils/datingDrag";
 import { resolveVariantAnimation } from "../utils/animationVariant";
 
 import { useDatingAudio } from "./useDatingAudio";
@@ -95,6 +96,12 @@ export function useDatingInteractions(
 			pop: number;
 			ripples: number[];
 			box: { width: string; height: string; transform: string };
+			zoneBox: { width: string; height: string; transform: string } | null;
+			destinations: {
+				box: { width: string; height: string; transform: string };
+				active: boolean;
+				ready: boolean;
+			}[];
 		}[]
 	>([]);
 	let markerPress: {
@@ -440,7 +447,10 @@ export function useDatingInteractions(
 		cancelHold();
 		cancelDrag();
 
-		if (success && point.nextGroup) {
+		if (
+			success &&
+			resolvePointTrigger(point, destination, currentDating?.groups ?? [])
+		) {
 			changeGroup(point, destination, !point.drag);
 		} else {
 			const animation = (success ? point.hold.success : point.hold.fail)[
@@ -598,8 +608,14 @@ export function useDatingInteractions(
 
 				clicks.set(key, count + 1);
 
+				const trigger = resolvePointTrigger(
+					point,
+					0,
+					currentDating?.groups ?? [],
+				);
 				if (
-					point.nextGroup &&
+					trigger &&
+					(trigger.type === "group" || !point.animations.length) &&
 					!point.hold.mode &&
 					count + 1 >= point.clickMax
 				) {
@@ -703,16 +719,18 @@ export function useDatingInteractions(
 				}),
 			);
 		} else {
-			const center = bone.parent.localToWorld({
+			const parent = bone.parent ?? player.skeleton.rootBone;
+			const center = parent.localToWorld({
 				x: bone.data.x,
 				y: bone.data.y,
 			});
 			const dx = world.x - center.x,
 				dy = world.y - center.y;
 			const distance = Math.hypot(dx, dy);
-			if (distance > drag.point.radius) {
-				world.x = center.x + (dx * drag.point.radius) / distance;
-				world.y = center.y + (dy * drag.point.radius) / distance;
+			const radius = resolveDragRadius(drag.point, currentDating);
+			if (radius > 0 && distance > radius) {
+				world.x = center.x + (dx * radius) / distance;
+				world.y = center.y + (dy * radius) / distance;
 			}
 		}
 		const local = bone.parent.worldToLocal({ x: world.x, y: world.y });
@@ -969,18 +987,21 @@ export function useDatingInteractions(
 		destination = 0,
 		playSound = true,
 	) {
-		const next = currentDating?.groups.find(
-			(g) => g.id === point.nextGroup,
+		const trigger = resolvePointTrigger(
+			point,
+			destination,
+			currentDating?.groups ?? [],
 		);
-		if (next)
-			return startGroup(
-				next,
-				point.motions[destination],
-				false,
-				playSound
-					? () => audio.play(point, "motion", destination)
-					: undefined,
-			);
+		if (!trigger) return;
+		const onMotion = playSound
+			? () => audio.play(point, "motion", destination)
+			: undefined;
+		if (trigger.type === "group") {
+			return startGroup(trigger.group, trigger.motion, false, onMotion);
+		}
+		if (group.value) {
+			return startGroup(group.value, trigger.motion, false, onMotion, false);
+		}
 	}
 
 	async function startGroup(
@@ -988,6 +1009,7 @@ export function useDatingInteractions(
 		motion = "",
 		initial = false,
 		onMotion?: () => void,
+		playSwitch = !initial,
 	) {
 		if (!player || switching) return;
 		const request = generation;
@@ -1006,7 +1028,7 @@ export function useDatingInteractions(
 				? resolveAnim(next.switchAnimation, skeleton.data)
 				: "";
 			if (
-				!initial &&
+				playSwitch &&
 				resolvedSwitch &&
 				!skeleton.data.findAnimation(resolvedSwitch)
 			)
@@ -1042,7 +1064,7 @@ export function useDatingInteractions(
 				)
 					tool.value = next.tools[0]?.id ?? 0;
 				applyTool();
-				if (!initial && resolvedSwitch) {
+				if (playSwitch && resolvedSwitch) {
 					transition = player.animationState.setAnimation(
 						0,
 						resolvedSwitch,
@@ -1111,6 +1133,42 @@ export function useDatingInteractions(
 		}
 	}
 
+	function projectRegion(
+		bone: any,
+		regionCorners: number[][],
+		canvas: DOMRect,
+		origin: DOMRect,
+	) {
+		const corners = regionCorners.map(([x, y]) => {
+			const worldPos = bone.localToWorld({ x, y });
+			const screen = player!.sceneRenderer.camera.worldToScreen(
+				new player!.spineRuntime.Vector3(worldPos.x, worldPos.y, 0),
+				canvas.width,
+				canvas.height,
+			);
+			return {
+				x: screen.x + canvas.left - origin.left,
+				y: canvas.height - screen.y + canvas.top - origin.top,
+			};
+		});
+		const width = Math.hypot(
+			corners[3].x - corners[0].x,
+			corners[3].y - corners[0].y,
+		);
+		const height = Math.hypot(
+			corners[1].x - corners[0].x,
+			corners[1].y - corners[0].y,
+		);
+		return {
+			corners,
+			box: {
+				width: `${width}px`,
+				height: `${height}px`,
+				transform: `matrix(${(corners[3].x - corners[0].x) / (width || 1)}, ${(corners[3].y - corners[0].y) / (width || 1)}, ${(corners[1].x - corners[0].x) / (height || 1)}, ${(corners[1].y - corners[0].y) / (height || 1)}, ${corners[0].x}, ${corners[0].y})`,
+			},
+		};
+	}
+
 	function updateMarkers(origin: DOMRect) {
 		if (!player || !enabled.value) {
 			if (markers.value.length) markers.value = [];
@@ -1131,18 +1189,12 @@ export function useDatingInteractions(
 			const local = world
 				? bone.worldToLocal({ x: world.x, y: world.y })
 				: null;
-			const corners = point.corners.map(([x, y]) => {
-				const world = bone.localToWorld({ x, y });
-				const screen = player!.sceneRenderer.camera.worldToScreen(
-					new player!.spineRuntime.Vector3(world.x, world.y, 0),
-					canvas.width,
-					canvas.height,
-				);
-				return {
-					x: screen.x + canvas.left - origin.left,
-					y: canvas.height - screen.y + canvas.top - origin.top,
-				};
-			});
+			const { corners, box } = projectRegion(
+				bone,
+				point.corners,
+				canvas,
+				origin,
+			);
 			const center = {
 				x:
 					corners.reduce((sum, corner) => sum + corner.x, 0) /
@@ -1163,14 +1215,6 @@ export function useDatingInteractions(
 							pointer.clientY - screenY,
 						) <= (point.drag ? 22 : 14)));
 			if (!cursor && hovered) cursor = point.drag ? "grab" : "pointer";
-			const width = Math.hypot(
-				corners[3].x - corners[0].x,
-				corners[3].y - corners[0].y,
-			);
-			const height = Math.hypot(
-				corners[1].x - corners[0].x,
-				corners[1].y - corners[0].y,
-			);
 			const press = markerPress?.key === point.key ? markerPress : null;
 			const dragging = !!press?.drag && press.down;
 			const pulses = (ripples.get(point.key) ?? []).filter(
@@ -1178,6 +1222,40 @@ export function useDatingInteractions(
 			);
 			if (pulses.length) ripples.set(point.key, pulses);
 			else ripples.delete(point.key);
+			const zoneBone = point.zone
+				? player!.skeleton.findBone(point.zone.bone)
+				: null;
+			const zoneBox =
+				point.zone && zoneBone
+					? projectRegion(zoneBone, point.zone.corners, canvas, origin)
+							.box
+					: null;
+			const destinations = point.destinations.flatMap((region, index) => {
+				if (!region) return [];
+				const targetBone = player!.skeleton.findBone(region.bone);
+				if (!targetBone) return [];
+				const active =
+					(drag?.point.key === point.key &&
+						drag.destination === index) ||
+					(hold?.point.key === point.key &&
+						hold.destination === index);
+				const ready =
+					hold?.point.key === point.key &&
+					hold.destination === index &&
+					elapsed - hold.start >= point.hold.time;
+				return [
+					{
+						box: projectRegion(
+							targetBone,
+							region.corners,
+							canvas,
+							origin,
+						).box,
+						active,
+						ready,
+					},
+				];
+			});
 			return {
 				key: point.key,
 				x: dragging ? press.x : center.x,
@@ -1198,11 +1276,9 @@ export function useDatingInteractions(
 						? pulses[pulses.length - 1]
 						: 0,
 				ripples: pulses,
-				box: {
-					width: `${width}px`,
-					height: `${height}px`,
-					transform: `matrix(${(corners[3].x - corners[0].x) / (width || 1)}, ${(corners[3].y - corners[0].y) / (width || 1)}, ${(corners[1].x - corners[0].x) / (height || 1)}, ${(corners[1].y - corners[0].y) / (height || 1)}, ${corners[0].x}, ${corners[0].y})`,
-				},
+				box,
+				zoneBox,
+				destinations,
 			};
 		});
 		player.canvas.style.cursor =
