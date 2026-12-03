@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed, watch, nextTick } from "vue"
+import { useMediaQuery } from "@vueuse/core"
 import { Ellipsis, EllipsisVertical, Plus } from "@lucide/vue"
 import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { UnlistenFn } from '@tauri-apps/api/event'
@@ -43,9 +44,24 @@ const assetLibrary = useAssetLibraryStore()
 const previewerStore = usePreviewerStore()
 const { t } = useI18n()
 
+const isMobileLayout = useMediaQuery('(max-width: 768px), ((max-height: 500px) and (pointer: coarse))')
 const isCharacterListVisible = ref(!isDesktopApp)
 const charactersWidth = ref(40)
 const charactersResize = ref<{ start: number, width: number } | null>(null)
+
+watch(isMobileLayout, (mobile) => {
+  previewerStore.setSingleWindowMode(mobile)
+}, { immediate: true })
+
+function onCharacterSelect() {
+  if (isMobileLayout.value) isCharacterListVisible.value = false
+}
+
+watch(isCharacterListVisible, (visible) => {
+  if (visible && isMobileLayout.value) {
+    charactersResize.value = null
+  }
+})
 
 function startCharactersResize(event: PointerEvent) {
   if (event.button !== 0) return
@@ -263,7 +279,8 @@ onUnmounted(() => {
                 :style="{ gridTemplateColumns: (columnSizes[row.row] || row.previews.map(() => 1)).map(size => `minmax(0, ${size}fr)`).join(' ') }">
                 <div v-for="(preview, columnIndex) in row.previews" :key="preview.id" class="preview-cell">
                   <Preview :preview-id="preview.id" :can-add-right="columnIndex === row.previews.length - 1"
-                    :can-add-bottom="rowIndex === previewRows.length - 1" />
+                    :can-add-bottom="rowIndex === previewRows.length - 1"
+                    @open-characters="isCharacterListVisible = true" />
                   <div v-if="columnIndex < row.previews.length - 1" class="resize-divider resize-column"
                     :title="t('preview.resize')" role="separator" aria-orientation="vertical"
                     @pointerdown="startResize($event, 'column', columnIndex, row.row)" @pointermove="moveResize"
@@ -284,17 +301,23 @@ onUnmounted(() => {
       </div>
     </main>
 
+    <Transition name="characters-backdrop">
+      <div v-show="isCharacterListVisible && isMobileLayout" class="characters-backdrop"
+        @click="isCharacterListVisible = false" />
+    </Transition>
+
     <Transition name="characters">
-      <aside v-show="isCharacterListVisible" id="characters-list" :aria-label="t('preview.characters')"
-        :style="{ '--characters-width': `${charactersWidth}vw` }">
-        <div class="resize-divider resize-characters" :title="t('preview.resize')" role="separator"
+      <aside v-show="isCharacterListVisible" id="characters-list" :class="{ 'mobile-drawer': isMobileLayout }"
+        :aria-label="t('preview.characters')" :style="{ '--characters-width': `${charactersWidth}vw` }">
+        <div v-if="!isMobileLayout" class="resize-divider resize-characters" :title="t('preview.resize')" role="separator"
           :aria-label="t('preview.resizeCharacters')" aria-orientation="vertical" @pointerdown="startCharactersResize"
           @pointermove="moveCharactersResize" @pointerup="charactersResize = null"
           @pointercancel="charactersResize = null" @lostpointercapture="charactersResize = null">
           <EllipsisVertical :size="12" aria-hidden="true" />
         </div>
         <div id="characters-content">
-          <CharactersList :visible="isCharacterListVisible" />
+          <CharactersList :visible="isCharacterListVisible" :mobile="isMobileLayout"
+            @close="isCharacterListVisible = false" @select="onCharacterSelect" />
         </div>
       </aside>
     </Transition>
@@ -309,8 +332,30 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   flex: 1;
+  height: 100%;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.characters-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.characters-backdrop-enter-active,
+.characters-backdrop-leave-active {
+  transition: opacity 200ms ease-out;
+}
+
+.characters-backdrop-enter-from,
+.characters-backdrop-leave-to {
+  opacity: 0;
 }
 
 #workspace {
@@ -321,7 +366,10 @@ onUnmounted(() => {
 }
 
 #content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -358,20 +406,55 @@ onUnmounted(() => {
   border-left-width: 0;
 }
 
+#characters-list.mobile-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  flex: none;
+  width: min(100vw, 420px);
+  max-width: 100%;
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: -8px 0 32px rgb(0 0 0 / 0.35);
+}
+
+#characters-list.mobile-drawer #characters-content {
+  width: 100%;
+}
+
+#characters-list.mobile-drawer.characters-enter-active,
+#characters-list.mobile-drawer.characters-leave-active {
+  transition: transform 220ms ease-out;
+}
+
+#characters-list.mobile-drawer.characters-enter-from,
+#characters-list.mobile-drawer.characters-leave-to {
+  flex-basis: auto;
+  transform: translateX(100%);
+  border-left-width: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   #characters-list.characters-enter-active,
-  #characters-list.characters-leave-active {
+  #characters-list.characters-leave-active,
+  .characters-backdrop-enter-active,
+  .characters-backdrop-leave-active {
     transition: none;
   }
 }
 
 #preview-grid {
   display: grid;
+  flex: 1;
   gap: 8px;
   padding: 8px;
   width: 100%;
   height: 100%;
+  min-height: 0;
 }
 
 .preview-row {
@@ -384,6 +467,7 @@ onUnmounted(() => {
 
 .preview-cell {
   position: relative;
+  display: flex;
   min-width: 0;
   min-height: 0;
 }
@@ -471,6 +555,23 @@ onUnmounted(() => {
 .resize-divider:hover svg,
 .resize-divider:active svg {
   opacity: 1;
+}
+
+@media (max-width: 768px) {
+  #preview-grid {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .preview-row {
+    gap: 4px;
+  }
+}
+
+@media (pointer: coarse) {
+  .resize-divider svg {
+    opacity: 0.45;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

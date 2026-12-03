@@ -1111,6 +1111,15 @@ watch(() => props.show, async (show) => {
 }
 
 @media (max-width: 620px) {
+  .settings-container {
+    padding: 10px;
+  }
+
+  .settings-panel {
+    height: min(88dvh, 620px);
+    max-height: calc(100dvh - 20px);
+  }
+
   .settings-body {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr);
@@ -1130,12 +1139,26 @@ watch(() => props.show, async (show) => {
     padding: 7px 10px;
   }
 
+  .settings-content {
+    padding: 12px;
+  }
+
   .setting-row {
     flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .compact-select,
+  .segmented-control {
+    max-width: 100%;
   }
 
   .slider-control {
     width: 100%;
+  }
+
+  .settings-footer {
+    padding: 10px 12px;
   }
 }
 

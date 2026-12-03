@@ -147,7 +147,7 @@ async function apply(id: number | null) {
   flex-direction: column;
   width: 860px;
   max-width: 100%;
-  height: min(640px, calc(100vh - 40px));
+  height: min(640px, calc(100dvh - 40px));
   background: var(--surface-app);
   border: 1px solid var(--border-default);
   border-radius: 8px;
@@ -324,5 +324,41 @@ async function apply(id: number | null) {
 .background-item:not(:disabled):hover,
 .background-item:focus-visible {
   border-color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .backgrounds-container {
+    padding: 10px;
+  }
+
+  .backgrounds-panel {
+    height: min(640px, calc(100dvh - 20px));
+  }
+
+  .backgrounds-header {
+    padding: 12px 14px 8px;
+  }
+
+  .backgrounds-tools {
+    padding: 0 14px;
+    flex-wrap: wrap;
+  }
+
+  .backgrounds-search {
+    min-width: 190px;
+  }
+
+  .backgrounds-hint {
+    margin: 8px 14px;
+  }
+
+  .backgrounds-scroll {
+    padding: 0 14px 14px;
+  }
+
+  .backgrounds-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+  }
 }
 </style>

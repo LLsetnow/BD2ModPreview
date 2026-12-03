@@ -694,10 +694,16 @@ export function usePreview(
 						anchorY: 0,
 					});
 			},
-			capturePointer: (pointerId) => canvas.setPointerCapture(pointerId),
+			capturePointer: (pointerId) => {
+				try {
+					canvas.setPointerCapture(pointerId);
+				} catch {}
+			},
 			releasePointer: (pointerId) => {
-				if (canvas.hasPointerCapture(pointerId))
-					canvas.releasePointerCapture(pointerId);
+				try {
+					if (canvas.hasPointerCapture(pointerId))
+						canvas.releasePointerCapture(pointerId);
+				} catch {}
 			},
 			setPanningCursor: (panning) => {
 				canvas.style.cursor = panning ? "grabbing" : "";
@@ -710,7 +716,29 @@ export function usePreview(
 			if (pointerController === controller) pointerController = null;
 		});
 
-		const cancelPointer = (event: PointerEvent) => {
+		const activeTouches = new Map<number, { x: number; y: number }>();
+		let pinchState: { midX: number; midY: number; distance: number } | null = null;
+		let multiTouchSuppressSingle = false;
+		let lastTouchTap: { time: number; x: number; y: number } | null = null;
+		let singleTouchStart: { id: number; x: number; y: number; moved: boolean } | null = null;
+
+		const getPinchMetrics = () => {
+			const [first, second] = [...activeTouches.values()];
+			if (!first || !second) return null;
+			return {
+				midX: (first.x + second.x) / 2,
+				midY: (first.y + second.y) / 2,
+				distance: Math.hypot(second.x - first.x, second.y - first.y),
+			};
+		};
+
+		const cancelPointer = (event: PointerEvent, removeTouch = false) => {
+			if (removeTouch && event.pointerType === "touch") {
+				activeTouches.delete(event.pointerId);
+				if (activeTouches.size < 2) pinchState = null;
+				if (activeTouches.size === 0) multiTouchSuppressSingle = false;
+				if (singleTouchStart?.id === event.pointerId) singleTouchStart = null;
+			}
 			datingInteraction.releaseMarker(event);
 			minigame.cancel(event.pointerId);
 			controller.cancel(event.pointerId);
@@ -722,6 +750,10 @@ export function usePreview(
 		window.addEventListener(
 			"blur",
 			() => {
+				activeTouches.clear();
+				pinchState = null;
+				multiTouchSuppressSingle = false;
+				singleTouchStart = null;
 				minigame.cancel();
 				controller.cancel();
 				standing.stopAudio();
@@ -732,6 +764,45 @@ export function usePreview(
 		canvas.addEventListener(
 			"pointerdown",
 			(event) => {
+				if (event.pointerType === "touch") {
+					activeTouches.set(event.pointerId, {
+						x: event.clientX,
+						y: event.clientY,
+					});
+
+					if (activeTouches.size >= 2 && !minigame.enabled.value) {
+						event.preventDefault();
+						if (!multiTouchSuppressSingle) {
+							multiTouchSuppressSingle = true;
+							singleTouchStart = null;
+							lastTouchTap = null;
+							for (const pointerId of activeTouches.keys()) {
+								datingInteraction.releaseMarker({ pointerId } as PointerEvent);
+								controller.cancel(pointerId);
+							}
+							datingInteraction.cancelHold();
+							datingInteraction.cancelDrag();
+						}
+						for (const pointerId of activeTouches.keys()) {
+							if (!canvas.hasPointerCapture(pointerId)) {
+								try {
+									canvas.setPointerCapture(pointerId);
+								} catch {}
+							}
+						}
+						pinchState = getPinchMetrics();
+						return;
+					}
+
+					if (multiTouchSuppressSingle) return;
+					singleTouchStart = {
+						id: event.pointerId,
+						x: event.clientX,
+						y: event.clientY,
+						moved: false,
+					};
+				}
+
 				if (controller.pointerDown(event) && event.button !== 2)
 					event.preventDefault();
 			},
@@ -745,6 +816,63 @@ export function usePreview(
 		canvas.addEventListener(
 			"pointermove",
 			(event) => {
+				if (event.pointerType === "touch" && activeTouches.has(event.pointerId)) {
+					activeTouches.set(event.pointerId, {
+						x: event.clientX,
+						y: event.clientY,
+					});
+
+					if (
+						singleTouchStart?.id === event.pointerId &&
+						Math.hypot(
+							event.clientX - singleTouchStart.x,
+							event.clientY - singleTouchStart.y,
+						) > 10
+					) {
+						singleTouchStart.moved = true;
+					}
+
+					if (pinchState && activeTouches.size >= 2 && !minigame.enabled.value) {
+						const next = getPinchMetrics();
+						if (next && camera && pinchState.distance > 10 && next.distance > 10) {
+							const rect = canvas.getBoundingClientRect();
+							const x = next.midX - rect.left - rect.width / 2;
+							const y = rect.height / 2 - (next.midY - rect.top);
+							const oldZoom = camera.zoom;
+							const zoom = Math.min(
+								defaultZoom * 100,
+								Math.max(
+									defaultZoom * 0.001,
+									oldZoom * (pinchState.distance / next.distance),
+								),
+							);
+
+							camera.x += x * (oldZoom - zoom);
+							camera.y += y * (oldZoom - zoom);
+							camera.zoom = zoom;
+
+							const dx = next.midX - pinchState.midX;
+							const dy = next.midY - pinchState.midY;
+							camera.x -= dx * camera.zoom;
+							camera.y += dy * camera.zoom;
+
+							if (rect.width && rect.height && oldZoom > 0) {
+								previewerStore.broadcastCameraChange(id, {
+									zoomRatio: zoom / oldZoom,
+									dx: dx / rect.width,
+									dy: dy / rect.height,
+									anchorX: x / rect.width,
+									anchorY: y / rect.height,
+								});
+							}
+						}
+						if (next) pinchState = next;
+						return;
+					}
+
+					if (multiTouchSuppressSingle) return;
+				}
+
 				controller.pointerMove(event);
 			},
 			{ signal },
@@ -753,6 +881,44 @@ export function usePreview(
 		canvas.addEventListener(
 			"pointerup",
 			(event) => {
+				if (event.pointerType === "touch") {
+					activeTouches.delete(event.pointerId);
+					if (activeTouches.size < 2) pinchState = null;
+
+					if (multiTouchSuppressSingle) {
+						if (canvas.hasPointerCapture(event.pointerId)) {
+							canvas.releasePointerCapture(event.pointerId);
+						}
+						if (activeTouches.size === 0) multiTouchSuppressSingle = false;
+						return;
+					}
+
+					if (
+						singleTouchStart?.id === event.pointerId &&
+						!singleTouchStart.moved &&
+						!datingInteraction.enabled.value &&
+						!minigame.enabled.value
+					) {
+						const now = performance.now();
+						if (
+							lastTouchTap &&
+							now - lastTouchTap.time <= 300 &&
+							Math.hypot(
+								event.clientX - lastTouchTap.x,
+								event.clientY - lastTouchTap.y,
+							) <= 28
+						) {
+							lastTouchTap = null;
+							singleTouchStart = null;
+							controller.pointerUp(event);
+							runControl({ type: "fit" });
+							return;
+						}
+						lastTouchTap = { time: now, x: event.clientX, y: event.clientY };
+					}
+					if (singleTouchStart?.id === event.pointerId) singleTouchStart = null;
+				}
+
 				controller.pointerUp(event);
 			},
 			{ signal },
@@ -768,8 +934,18 @@ export function usePreview(
 			{ signal },
 		);
 
-		canvas.addEventListener("lostpointercapture", cancelPointer, { signal });
-		canvas.addEventListener("pointercancel", cancelPointer, { signal });
+		canvas.addEventListener("lostpointercapture", (event) => cancelPointer(event, false), { signal });
+		canvas.addEventListener("pointercancel", (event) => cancelPointer(event, true), { signal });
+
+		const preventNativePinch = (event: TouchEvent) => {
+			if (event.touches.length >= 2 && !minigame.enabled.value) {
+				event.preventDefault();
+			}
+		};
+		canvas.addEventListener("touchstart", preventNativePinch, { signal, passive: false });
+		canvas.addEventListener("touchmove", preventNativePinch, { signal, passive: false });
+		canvas.addEventListener("gesturestart", (event) => event.preventDefault(), { signal, passive: false });
+		canvas.addEventListener("gesturechange", (event) => event.preventDefault(), { signal, passive: false });
 
 		canvas.addEventListener(
 			"wheel",

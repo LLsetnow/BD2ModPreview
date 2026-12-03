@@ -161,7 +161,7 @@ function getModTypeLabel(modType: string) {
     flex-direction: column;
     width: 896px;
     max-width: 100%;
-    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
     background: var(--surface-app);
     border: 1px solid var(--border-default);
     border-radius: 8px;
@@ -327,6 +327,34 @@ function getModTypeLabel(modType: string) {
 .panel-visible {
     opacity: 1;
     transform: scale(1);
+}
+
+@media (max-width: 600px) {
+    .history-container {
+        padding: 10px;
+    }
+
+    .history-panel {
+        max-height: calc(100dvh - 20px);
+    }
+
+    .history-header {
+        padding: 12px 16px;
+    }
+
+    .history-content {
+        padding: 4px 16px 16px;
+    }
+
+    .history-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .history-actions {
+        justify-content: flex-end;
+    }
 }
 
 * {

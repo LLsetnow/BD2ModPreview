@@ -3,7 +3,7 @@
 	lang="ts"
 >
 import { computed, onMounted, ref, watch } from 'vue'
-import { Plus, Search, ChevronDown, Info } from '@lucide/vue'
+import { Plus, Search, ChevronDown, Info, X } from '@lucide/vue'
 
 import { usePreviewDrag, type PreviewDropTarget } from '../composables/usePreviewDrag'
 
@@ -30,6 +30,12 @@ const {
 } = useNetworkStatus()
 const props = defineProps<{
 	visible?: boolean
+	mobile?: boolean
+}>()
+
+const emit = defineEmits<{
+	close: []
+	select: []
 }>()
 
 const visibleOnce = computed(() => props.visible || alreadyOpened.value)
@@ -162,7 +168,11 @@ const ENDPOINTS = {
 
 function startCharacterDrag(event: PointerEvent, character: Character) {
 	draggedMinigame.value = null
-	if (event.button !== 0) return
+	if (event.pointerType === 'touch' || event.button !== 0) {
+		hasDragged.value = false
+		return
+	}
+	event.preventDefault()
 	const card = event.currentTarget as HTMLElement
 	const bounds = card.getBoundingClientRect()
 	const image = getComputedStyle(card.querySelector('img')!)
@@ -240,6 +250,7 @@ function characterClicked(char: Character, target?: PreviewDropTarget) {
 	}
 	if (target) previewerStore.openDroppedPreview(title, source, target)
 	else previewerStore.openPreview(title, source)
+	emit('select')
 }
 
 function getThumbnail(character: Character) {
@@ -271,10 +282,15 @@ function minigameClicked(game: MinigameCard, target?: PreviewDropTarget) {
 	}
 	if (target) previewerStore.openDroppedPreview(`${game.title} - ${game.name}`, source, target)
 	else previewerStore.openPreview(`${game.title} - ${game.name}`, source)
+	emit('select')
 }
 
 function startMinigameDrag(event: PointerEvent, game: MinigameCard) {
-	if (event.button !== 0) return
+	if (event.pointerType === 'touch' || event.button !== 0) {
+		hasDragged.value = false
+		return
+	}
+	event.preventDefault()
 	const card = event.currentTarget as HTMLElement
 	const bounds = card.getBoundingClientRect()
 	const image = getComputedStyle(card.querySelector('img')!)
@@ -297,7 +313,13 @@ onMounted(async () => {
 </script>
 
 <template>
-	<div class="characters-list">
+	<div class="characters-list" :class="{ mobile: props.mobile }">
+		<div v-if="props.mobile" class="mobile-drawer-header">
+			<span class="mobile-drawer-title">{{ t('preview.characters') }}</span>
+			<button type="button" class="preview-close-button" :aria-label="t('preview.close')" @click="emit('close')">
+				<X :size="18" aria-hidden="true" />
+			</button>
+		</div>
 		<Teleport to="body">
 			<div v-if="isDragging && dropTarget" class="preview-drop-target" :style="{
 				left: dropTarget.left + 'px', top: dropTarget.top + 'px',
@@ -386,7 +408,7 @@ onMounted(async () => {
 							:class="{ dragging: isDragging && hasDragged && draggedMinigame?.gameId === game.gameId && draggedMinigame?.id === game.id }"
 							role="button" tabindex="0" @click="!hasDragged && minigameClicked(game)"
 							@keydown.enter.prevent="minigameClicked(game)" @keydown.space.prevent="minigameClicked(game)"
-							@pointerdown.prevent="startMinigameDrag($event, game)" @pointermove="moveDrag"
+							@pointerdown="startMinigameDrag($event, game)" @pointermove="moveDrag"
 							@pointerup="finishDrag" @pointercancel="cancelDrag" @lostpointercapture="cancelDrag"
 							@keydown.esc="cancelDrag" @dragstart.prevent>
 							<img v-if="visibleOnce" loading="lazy" draggable="false" :src="game.thumbnail" :alt="game.title" class="character-image" />
@@ -410,7 +432,7 @@ onMounted(async () => {
 					<div class="character-grid">
 						<div v-for="character in filteredCharacters" :key="character.id"
 							@click="!hasDragged && characterClicked(character)"
-							@pointerdown.prevent="startCharacterDrag($event, character)" @pointermove="moveDrag"
+							@pointerdown="startCharacterDrag($event, character)" @pointermove="moveDrag"
 							@pointerup="finishDrag" @pointercancel="cancelDrag" @lostpointercapture="cancelDrag"
 							@keydown.esc="cancelDrag" @dragstart.prevent
 							:class="{ dragging: isDragging && hasDragged && draggedCharacter?.id === character.id }"
@@ -436,6 +458,55 @@ onMounted(async () => {
 	flex-direction: column;
 	background: var(--surface-app);
 	color: var(--text-primary);
+}
+
+.mobile-drawer-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-shrink: 0;
+	padding: 8px 10px 8px 14px;
+	border-bottom: 1px solid var(--border-default);
+	background: var(--surface-panel);
+}
+
+.mobile-drawer-title {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.characters-list.mobile .tabs-row {
+	padding: 10px 8px;
+}
+
+.characters-list.mobile .characters-tabs {
+	margin-bottom: 4px;
+}
+
+.characters-list.mobile .characters-content {
+	gap: 10px;
+}
+
+.characters-list.mobile .search-input {
+	padding: 10px 12px 10px 36px;
+}
+
+.characters-list.mobile .search-icon {
+	padding-left: 10px;
+}
+
+.characters-list.mobile .search-icon svg {
+	width: 18px;
+	height: 18px;
+}
+
+.characters-list.mobile .sort-select {
+	min-width: 96px;
+	padding: 10px 32px 10px 12px;
+}
+
+.characters-list.mobile .sort-arrow {
+	padding-right: 8px;
 }
 
 .character-ghost {
@@ -651,7 +722,9 @@ onMounted(async () => {
 }
 
 .character-scroll {
+	container-type: inline-size;
 	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
 	flex: 1;
 	min-height: 0;
 	padding-right: 4px;
@@ -671,18 +744,36 @@ onMounted(async () => {
 .character-grid {
 	display: grid;
 	grid-template-columns: repeat(1, minmax(0, 1fr));
-	gap: 16px;
+	gap: 12px;
 }
 
-@media (min-width: 640px) {
+@container (min-width: 260px) {
 	.character-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
 	}
 }
 
-@media (min-width: 1280px) {
+@container (min-width: 480px) {
 	.character-grid {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 16px;
+	}
+}
+
+@container (max-width: 420px) {
+	.character-caption {
+		padding: 24px 8px 8px;
+	}
+
+	.character-name {
+		font-size: 13px;
+		line-height: 18px;
+	}
+
+	.character-costume {
+		font-size: 12px;
+		line-height: 16px;
 	}
 }
 
@@ -709,8 +800,10 @@ onMounted(async () => {
 	transition: transform 300ms ease-in-out;
 }
 
-.character-card:hover .character-image {
-	transform: scale(1.15);
+@media (hover: hover) {
+	.character-card:hover .character-image {
+		transform: scale(1.15);
+	}
 }
 
 .preview-drop-target {

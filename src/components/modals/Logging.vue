@@ -119,7 +119,7 @@ function handleCopy() {
   flex-direction: column;
   width: 896px;
   max-width: 100%;
-  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   background: var(--surface-app);
   border: 1px solid var(--border-default);
   border-radius: 8px;
@@ -247,6 +247,40 @@ function handleCopy() {
 .panel-visible {
   opacity: 1;
   transform: scale(1);
+}
+
+@media (max-width: 600px) {
+  .logs-container {
+    padding: 10px;
+  }
+
+  .logs-panel {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .logs-header {
+    padding: 12px 16px;
+  }
+
+  .logs-content {
+    padding: 4px 16px 16px;
+  }
+
+  .log-row {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
+  }
+
+  .log-level {
+    width: auto;
+    text-align: left;
+  }
+
+  .log-message {
+    flex-basis: 100%;
+  }
 }
 
 * {

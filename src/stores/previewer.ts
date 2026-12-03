@@ -67,7 +67,11 @@ export const usePreviewerStore = defineStore("previewer", () => {
 		{},
 	);
 	const previewers = ref<Previewer[]>([]);
-	const previewLimitReached = computed(() => previewers.value.length >= 12);
+	const singleWindowMode = ref(false);
+	const maxPreviews = computed(() => (singleWindowMode.value ? 1 : 12));
+	const previewLimitReached = computed(
+		() => previewers.value.length >= maxPreviews.value,
+	);
 	const globalAnimation = ref("");
 	const premultipliedAlpha = ref(false);
 	const restartCount = ref(0);
@@ -89,6 +93,16 @@ export const usePreviewerStore = defineStore("previewer", () => {
 			? Math.max(...previewers.value.map((p) => p.pos.row))
 			: 0,
 	);
+
+	function setSingleWindowMode(enabled: boolean): void {
+		singleWindowMode.value = enabled;
+		if (enabled && previewers.value.length > 1) {
+			previewers.value.splice(1);
+			if (previewers.value[0]) {
+				previewers.value[0].pos = { row: 0, column: 0 };
+			}
+		}
+	}
 
 	function getPreview(id: string): Previewer | undefined {
 		return previewers.value.find((p) => p.id === id);
@@ -124,6 +138,14 @@ export const usePreviewerStore = defineStore("previewer", () => {
 		source: SpineSource | null = null,
 		position?: Position | null,
 	): string | null {
+		if (singleWindowMode.value && previewers.value.length > 0) {
+			const current = previewers.value[0]!;
+			if (source) {
+				current.title = title;
+				current.source = source;
+			}
+			return current.id;
+		}
 		const empty = previewers.value.find((p) => !p.source);
 		if (source && empty && !position) {
 			empty.title = title;
@@ -167,6 +189,11 @@ export const usePreviewerStore = defineStore("previewer", () => {
 		source: SpineSource,
 		target: PreviewDropTarget,
 	) {
+		if (singleWindowMode.value && previewers.value.length > 0) {
+			previewers.value[0]!.title = title;
+			previewers.value[0]!.source = source;
+			return;
+		}
 		const empty = target.previewId
 			? getPreview(target.previewId)
 			: undefined;
@@ -265,6 +292,8 @@ export const usePreviewerStore = defineStore("previewer", () => {
 	return {
 		previewers,
 		savedSequences,
+		singleWindowMode: readonly(singleWindowMode),
+		setSingleWindowMode,
 		previewLimitReached: readonly(previewLimitReached),
 		restartCount,
 		premultipliedAlpha: readonly(premultipliedAlpha),

@@ -216,7 +216,7 @@ function selectBackground(event: Event) {
   align-items: center;
   gap: 8px;
   flex-wrap: nowrap;
-  padding: 10px 12px;
+  padding: max(10px, env(safe-area-inset-top)) 12px 10px;
   border-bottom: 1px solid var(--border-default);
 }
 
@@ -316,6 +316,8 @@ input[type="color"] {
   position: absolute;
   width: 280px;
   max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
   padding: 12px;
   border: 1px solid var(--border-default);
   border-radius: 6px;
@@ -518,10 +520,13 @@ input[type="color"] {
   .toolbar-row {
     padding-left: 8px;
     padding-right: 8px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 8px;
   }
 
   .animation-select {
     flex: 1;
+    max-width: none;
   }
 }
 
@@ -537,7 +542,19 @@ input[type="color"] {
   }
 
   .animation-select {
-    min-width: 70px;
+    min-width: 90px;
+    flex: 1 1 100px;
+  }
+}
+
+@media (pointer: coarse) {
+  button,
+  select {
+    height: 36px;
+  }
+
+  .icon-button {
+    width: 36px;
   }
 }
 

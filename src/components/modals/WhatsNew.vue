@@ -4,6 +4,7 @@
 >
 import { useI18n } from "vue-i18n"
 import { openUrl } from "@tauri-apps/plugin-opener"
+import { isDesktopApp } from "../../utils/platform"
 import { X, Info } from "@lucide/vue"
 import {
     Dialog,
@@ -23,6 +24,11 @@ defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+function openIssues() {
+    if (isDesktopApp) void openUrl("https://github.com/bruhnn/BD2ModManager/issues")
+    else window.open("https://github.com/bruhnn/BD2ModManager/issues", "_blank", "noopener,noreferrer")
+}
 
 const otherUpdates = [
     "datingControls",
@@ -191,7 +197,7 @@ const versions = [
                                     <Info class="github-icon" aria-hidden="true" />
 
                                     <button type="button" class="github-link"
-                                        @click="openUrl('https://github.com/bruhnn/BD2ModManager/issues')">
+                                        @click="openIssues">
                                         {{ t("whatsNew.issue") }}
                                     </button>
                                 </div>
@@ -238,7 +244,7 @@ const versions = [
     flex-direction: column;
     width: 100%;
     max-width: 896px;
-    max-height: 90vh;
+    max-height: 90dvh;
     overflow: hidden;
     background: var(--surface-dialog);
     border: 1px solid var(--border-default);
@@ -506,7 +512,7 @@ const versions = [
     }
 
     .updates-panel {
-        max-height: 95vh;
+        max-height: 95dvh;
     }
 
     .updates-header,
