@@ -48,3 +48,10 @@ export function libraryAssetUrl(base: string, root: string, remote: string) {
     return `${base.replace(/\/?$/, '/')}${path.split('/').map(encodeURIComponent).join('/')}?library=${encodeURIComponent(root)}`
   } catch { return remote }
 }
+
+export function officialSpinePath(url: string, libraryBase: string) {
+  const prefix = [...prefixes, libraryBase.replace(/\/?$/, '/')].find(base => url.startsWith(base))
+  if (!prefix) return null
+  const path = decodeURIComponent(url.slice(prefix.length).split(/[?#]/)[0]!)
+  return /^(spine|spine-4\.2)\//.test(path) ? path : null
+}

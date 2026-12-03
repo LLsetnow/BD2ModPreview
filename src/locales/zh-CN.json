@@ -225,6 +225,8 @@
         "progress": "动画进度",
         "previewAnimation": "预览动画",
         "previewLayers": "此预览的图层",
+        "openInModder": "在 BD Modder 中打开",
+        "openInModderFailed": "无法在 BD Modder 中打开。",
         "saveScreenshot": "保存截图",
         "closeLayers": "关闭图层",
         "searchLayersLabel": "搜索图层",

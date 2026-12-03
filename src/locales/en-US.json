@@ -259,6 +259,8 @@
         "progress": "Animation progress",
         "previewAnimation": "Preview animation",
         "previewLayers": "Layers for this preview",
+        "openInModder": "Open in BD Modder",
+        "openInModderFailed": "Could not open in BD Modder.",
         "saveScreenshot": "Save screenshot",
         "closeLayers": "Close layers",
         "searchLayersLabel": "Search layers",

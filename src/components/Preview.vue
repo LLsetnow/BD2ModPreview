@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n"
 import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, Scan, Camera, Flame, GripVertical, PanelRightClose, PanelBottomClose, Play, Pause, Repeat, Volume2, VolumeX, Hand, Eye, EyeOff, Check, Circle, LoaderCircle, Clapperboard, Images, ChevronDown, ChevronRight, FolderOpen, Focus, Image, Layers, Maximize, Palette, Shirt, Pencil, Plus, RotateCcw, SkipBack, Trash2, X } from "@lucide/vue"
 import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue"
 import { onClickOutside } from "@vueuse/core"
-import { computed, nextTick, ref, useTemplateRef, watch } from "vue"
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue"
 
 import { usePreviewDrag } from "../composables/usePreviewDrag"
 import { usePreview } from "../composables/usePreview"
@@ -120,7 +120,33 @@ const {
   playSequence,
   stopSequence,
   takeScreenshot,
+  openInModder,
 } = usePreview(props.previewId, playerContainer)
+
+const modderAvailable = ref(false)
+const openingModder = ref(false)
+const modderError = ref("")
+async function refreshModderAvailability() {
+  modderAvailable.value = await invoke<boolean>("is_modder_available").catch(() => false)
+}
+async function editInModder() {
+  if (openingModder.value) return
+  openingModder.value = true
+  modderError.value = ""
+  try {
+    await openInModder()
+  } catch (cause) {
+    modderError.value = String(cause)
+  } finally {
+    openingModder.value = false
+  }
+}
+onMounted(() => {
+  void refreshModderAvailability()
+  window.addEventListener("focus", refreshModderAvailability)
+})
+onUnmounted(() => window.removeEventListener("focus", refreshModderAvailability))
+watch(source, () => { modderError.value = "" })
 
 const standingVoiceHint = computed(() => {
   if (!uiStore.standingAudio) return t('standingInteraction.muted')
@@ -1033,6 +1059,12 @@ const poseErrorMessage = computed(() => {
         @click="layersOpen = !layersOpen; animationsOpen = false">
         <Layers :size="16" aria-hidden="true" />
       </button>
+      <button v-if="modderAvailable" type="button" :title="t('preview.openInModder')"
+        :aria-label="t('preview.openInModder')" :aria-busy="openingModder"
+        :disabled="openingModder || isLoading || !source || !!error" @click="editInModder">
+        <LoaderCircle v-if="openingModder" :size="16" class="modder-spinner" aria-hidden="true" />
+        <Pencil v-else :size="16" aria-hidden="true" />
+      </button>
       <Teleport to="body">
         <div v-if="layersOpen" ref="layersPopover" :style="layerStyles" class="preview-tracks preview-layers"
           role="dialog" :aria-label="t('preview.layers') + ': ' + title"
@@ -1074,11 +1106,26 @@ const poseErrorMessage = computed(() => {
         </div>
       </Teleport>
     </div>
+    <p v-if="modderError" class="modder-error" role="alert">
+      {{ t('preview.openInModderFailed') }} {{ modderError }}
+    </p>
 
   </div>
 </template>
 
 <style scoped>
+.modder-error {
+  margin: 4px 8px;
+  color: var(--error);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.modder-spinner {
+  animation: modder-spin 1s linear infinite;
+}
+@keyframes modder-spin {
+  to { transform: rotate(360deg); }
+}
 .preview-titlebar-action:disabled {
   opacity: .4;
   cursor: default;

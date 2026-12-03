@@ -4,6 +4,7 @@ mod download;
 mod dating_audio;
 mod game_backgrounds;
 mod asset_library;
+mod modder;
 mod errors;
 mod types;
 mod utils;
@@ -95,6 +96,8 @@ pub fn run() {
             dating_audio::get_dating_audio,
             asset_library::set_asset_library_root,
             asset_library::get_shared_asset_library_root,
+            modder::is_modder_available,
+            modder::open_in_modder,
             game_backgrounds::get_game_background,
             game_backgrounds::has_game_backgrounds,
             get_user_locale,

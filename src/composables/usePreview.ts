@@ -6,7 +6,7 @@ import {
 } from "./previewErrors";
 import { computed, onUnmounted, ref, Ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { invoke } from "@tauri-apps/api/core";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { usePreviewerStore, type PreviewControl, type PreviewBackground } from "../stores/previewer";
 import { useHistory } from "./useHistory";
 import { useLogger } from "./useLogger";
@@ -16,7 +16,7 @@ import { useIllustrationBackground } from "./useIllustrationBackground";
 import { useAssetLibraryStore } from '../stores/assetLibrary';
 import { useUIStore } from "../stores/ui";
 import { resolveVariantFromList } from "../utils/animationVariant";
-import { spineAssetCandidates } from '../utils/assetLibraryUrls';
+import { officialSpinePath, spineAssetCandidates } from '../utils/assetLibraryUrls';
 import { useMinigameInteractions } from "./useMinigameInteractions";
 import { useDatingInteractions } from "./useDatingInteractions";
 import { useStandingInteractions } from "./useStandingInteractions";
@@ -1709,6 +1709,39 @@ export function usePreview(
 		},
 	);
 
+	async function openInModder() {
+		const player = spinePlayer;
+		const input = source.value;
+		if (!player || !input) return;
+
+		const assets = player.spineAssets;
+		const pose = datingInteraction.group.value?.skeleton;
+		let skeleton = assets.skeletonFilename;
+		let atlas = assets.atlasFilename;
+		if (input.type === "folder") {
+			if (pose && !skeleton.startsWith(pose + ".")) {
+				skeleton = [pose + ".skel", pose + ".json"].find(name => assets.rawData?.[name]) ?? "";
+				atlas = pose + ".atlas";
+			}
+		} else {
+			const base = convertFileSrc("", "bd2library");
+			skeleton = officialSpinePath(skeleton, base) ?? "";
+			atlas = officialSpinePath(atlas, base) ?? "";
+			if (pose && skeleton && !skeleton.split("/").pop()?.startsWith(pose + ".")) {
+				const parent = skeleton.split("/").slice(0, -2).join("/");
+				skeleton = `${parent}/${pose}/${pose}.skel`;
+				atlas = `${parent}/${pose}/${pose}.atlas`;
+			}
+		}
+		if (!skeleton || !atlas) throw new Error(t("preview.missingAssets"));
+		await invoke("open_in_modder", {
+			folder: input.type === "folder" ? input.path : null,
+			skeleton,
+			atlas,
+			animation: player.animationState.getCurrent(0)?.animation?.name ?? currentAnimation.value,
+		});
+	}
+
 	onUnmounted(destroyPlayer);
 
 	return {
@@ -1785,6 +1818,7 @@ export function usePreview(
 		fitCharacter: () => runControl({ type: "fit" }),
 		centerCharacter: () => runControl({ type: "center" }),
 		takeScreenshot,
+		openInModder,
 		skins,
 		skin,
 		layers,
