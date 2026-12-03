@@ -11,6 +11,7 @@ import { DatingPoint, DatingScene, DatingGroup } from "../types/dating";
 import { useAssetLibraryStore } from "../stores/assetLibrary";
 import { useUIStore } from "../stores/ui";
 import { loadDatingScene } from "../utils/datingScenes";
+import { isDesktopApp } from "../utils/platform";
 import { resolveDragRadius, resolvePointTrigger } from "../utils/datingDrag";
 import { resolveVariantAnimation } from "../utils/animationVariant";
 
@@ -211,7 +212,7 @@ export function useDatingInteractions(
 			loadedScene = null;
 			if (currentDating) load(player, skeletonFilename);
 		}
-		if (!id || !root) return;
+		if (!id || (isDesktopApp && !root)) return;
 
 		const request = new AbortController();
 		onCleanup(() => request.abort());
