@@ -20,6 +20,7 @@ import { officialSpinePath, spineAssetCandidates } from '../utils/assetLibraryUr
 import { useMinigameInteractions } from "./useMinigameInteractions";
 import { useDatingInteractions } from "./useDatingInteractions";
 import { useStandingInteractions } from "./useStandingInteractions";
+import { PreviewPointerController } from "../utils/previewPointerControls";
 import type {
 	SpineAssetsData,
 	SpinePlayer,
@@ -108,6 +109,7 @@ export function usePreview(
 	let initialCamera: { x: number; y: number; zoom: number } | null = null;
 	let defaultZoom = 1;
 	let cameraListeners: AbortController | null = null;
+	let pointerController: PreviewPointerController<PointerEvent> | null = null;
 	const preview = computed(() => previewerStore.getPreview(id));
 	const isLoading = computed(() => preview.value?.isLoading ?? false);
 	const title = computed(() => preview.value?.title ?? "");
@@ -657,39 +659,81 @@ export function usePreview(
 
 		const canvas = player.canvas;
 
+		cameraListeners?.abort();
 		cameraListeners = new AbortController();
 
 		const { signal } = cameraListeners;
-		let drag: { id: number; x: number; y: number; startX: number; startY: number; click: boolean; moved: boolean } | null = null;
+		const controller = new PreviewPointerController<PointerEvent>({
+			isDatingEnabled: () => datingInteraction.enabled.value,
+			isSequenceActive: () => Boolean(activeSequence.value),
+			tryInteractionPointerDown: (event) =>
+				minigame.pointerDown(event) || datingInteraction.pointerDown(event),
+			tryInteractionPointerMove: (event) =>
+				minigame.pointerMove(event) || datingInteraction.pointerMove(event),
+			tryInteractionPointerUp: (event) =>
+				minigame.pointerUp(event) || datingInteraction.pointerUp(event),
+			onInteractionStarted: () => {
+				settings.value!.paused = false;
+				player.play();
+			},
+			hitTestStanding: (event) => standing.hitTest(event),
+			onStandingClick: () => standing.click(),
+			onPan: (dx, dy) => {
+				if (!camera) return;
+				camera.x -= dx * camera.zoom;
+				camera.y += dy * camera.zoom;
+
+				const width = canvas.clientWidth;
+				const height = canvas.clientHeight;
+				if (width && height)
+					previewerStore.broadcastCameraChange(id, {
+						zoomRatio: 1,
+						dx: dx / width,
+						dy: dy / height,
+						anchorX: 0,
+						anchorY: 0,
+					});
+			},
+			capturePointer: (pointerId) => canvas.setPointerCapture(pointerId),
+			releasePointer: (pointerId) => {
+				if (canvas.hasPointerCapture(pointerId))
+					canvas.releasePointerCapture(pointerId);
+			},
+			setPanningCursor: (panning) => {
+				canvas.style.cursor = panning ? "grabbing" : "";
+			},
+		});
+		pointerController = controller;
+
+		signal.addEventListener("abort", () => {
+			controller.dispose();
+			if (pointerController === controller) pointerController = null;
+		});
+
+		const cancelPointer = (event: PointerEvent) => {
+			datingInteraction.releaseMarker(event);
+			minigame.cancel(event.pointerId);
+			controller.cancel(event.pointerId);
+			datingInteraction.cancelHold();
+			datingInteraction.cancelDrag();
+		};
 
 		canvas.style.touchAction = "none";
-		window.addEventListener("blur", () => { minigame.cancel(); drag = null; standing.stopAudio(); }, { signal });
+		window.addEventListener(
+			"blur",
+			() => {
+				minigame.cancel();
+				controller.cancel();
+				standing.stopAudio();
+			},
+			{ signal },
+		);
 
 		canvas.addEventListener(
 			"pointerdown",
 			(event) => {
-				if (event.button !== 0 && event.button !== 1) return;
-
-				if (
-					!activeSequence.value &&
-					(minigame.pointerDown(event) || datingInteraction.pointerDown(event))
-				) {
-					settings.value!.paused = false;
-					player.play();
-
-					return;
-				}
-
-				event.preventDefault();
-				canvas.setPointerCapture(event.pointerId);
-
-				drag = {
-					id: event.pointerId,
-					x: event.clientX,
-					y: event.clientY,
-					startX: event.clientX, startY: event.clientY,
-					click: event.button === 0 && standing.hitTest(event), moved: false,
-				};
+				if (controller.pointerDown(event) && event.button !== 2)
+					event.preventDefault();
 			},
 			{ signal },
 		);
@@ -701,33 +745,7 @@ export function usePreview(
 		canvas.addEventListener(
 			"pointermove",
 			(event) => {
-				if (minigame.pointerMove(event) || datingInteraction.pointerMove(event))
-					return;
-				if (!camera || !drag || drag.id !== event.pointerId) return;
-
-				if (!drag.moved) {
-					if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= 6) return;
-					drag.moved = true;
-				}
-				const dx = event.clientX - drag.x;
-				const dy = event.clientY - drag.y;
-
-				camera.x -= dx * camera.zoom;
-				camera.y += dy * camera.zoom;
-				drag.x = event.clientX;
-				drag.y = event.clientY;
-
-				const width = canvas.clientWidth;
-				const height = canvas.clientHeight;
-
-				if (width && height)
-					previewerStore.broadcastCameraChange(id, {
-						zoomRatio: 1,
-						dx: dx / width,
-						dy: dy / height,
-						anchorX: 0,
-						anchorY: 0,
-					});
+				controller.pointerMove(event);
 			},
 			{ signal },
 		);
@@ -735,40 +753,23 @@ export function usePreview(
 		canvas.addEventListener(
 			"pointerup",
 			(event) => {
-				if (minigame.pointerUp(event) || datingInteraction.pointerUp(event))
-					return;
-				if (drag?.id !== event.pointerId) return;
-				const pressed = drag;
-				drag = null;
-				canvas.releasePointerCapture(event.pointerId);
-				if (pressed.click && !pressed.moved && Math.hypot(event.clientX - pressed.startX, event.clientY - pressed.startY) <= 6 && standing.hitTest(event)) standing.click();
+				controller.pointerUp(event);
 			},
 			{ signal },
 		);
 
 		canvas.addEventListener(
-			"lostpointercapture",
+			"contextmenu",
 			(event) => {
-				datingInteraction.releaseMarker(event);
-				minigame.cancel(event.pointerId);
-				drag = null;
-				datingInteraction.cancelHold();
-				datingInteraction.cancelDrag();
+				if (!controller.shouldSuppressContextMenu()) return;
+				event.preventDefault();
+				event.stopPropagation();
 			},
 			{ signal },
 		);
 
-		canvas.addEventListener(
-			"pointercancel",
-			(event) => {
-				datingInteraction.releaseMarker(event);
-				minigame.cancel(event.pointerId);
-				drag = null;
-				datingInteraction.cancelHold();
-				datingInteraction.cancelDrag();
-			},
-			{ signal },
-		);
+		canvas.addEventListener("lostpointercapture", cancelPointer, { signal });
+		canvas.addEventListener("pointercancel", cancelPointer, { signal });
 
 		canvas.addEventListener(
 			"wheel",
@@ -1080,6 +1081,8 @@ export function usePreview(
 					datingInteraction.updateMarkers(
 						playerContainer.value.getBoundingClientRect(),
 					);
+				if (pointerController?.panning)
+					player.canvas.style.cursor = "grabbing";
 
 				if (!highlightedLayer.value) return;
 
