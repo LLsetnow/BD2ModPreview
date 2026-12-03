@@ -5,6 +5,7 @@ import { useLogger } from './useLogger'
 import type { Scene } from './useGameCutscene'
 import type { SkillAudioTimeline, DecodedSkillClip, SkillVoiceLanguage } from '../types/skillAudio'
 import { SkillAudioScheduler, skillTimelineKey, validSkillAudioTimeline } from '../utils/skillAudio'
+import { isDesktopApp } from '../utils/platform'
 
 export function useGameCutsceneAudio(getTime: () => number) {
   const library = useAssetLibraryStore(), ui = useUIStore(), { logMessage } = useLogger()
@@ -39,7 +40,7 @@ export function useGameCutsceneAudio(getTime: () => number) {
     try {
       await library.ready()
       if (current !== generation) return
-      if (!library.activeRoot) { status.value = 'missing'; return }
+      if (isDesktopApp && !library.activeRoot) { status.value = 'missing'; return }
       const timelinePaths = [
         'audio/cutscene/timelines/' + loadedId + '.json',
         'audio/cutscene/timelines/spine-4.2/' + loadedId + '.json',
