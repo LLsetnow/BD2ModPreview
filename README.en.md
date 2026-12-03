@@ -4,6 +4,8 @@
 
 A lightweight Spine animation previewer for **Brown Dust 2** mods, used by [BD2ModManager](https://github.com/bruhnn/BD2ModManager).
 
+The `online` branch adds a browser preview mode. Open the character list to load official Spine assets on demand from [Brown-Dust-2-Asset](https://github.com/LLsetnow/Brown-Dust-2-Asset). The web mode cannot read local mod folders or connect to BD2ModManager. To enable Pages, set **Settings → Pages → Build and deployment** to **GitHub Actions**; subsequent pushes to `online` deploy automatically.
+
 This fork adds costume backgrounds for standing illustrations, click interactions with character voices, and synchronized sound effects and dialogue for game skill cutscenes.
 
 ## Standing illustrations: display and backgrounds

@@ -156,6 +156,8 @@
         "missingAssets": "文件夹中缺少骨骼或图集。",
         "unsupportedSkeleton": "不支持的骨骼文件格式。",
         "chooseFolder": "选择要预览的文件夹",
+        "webPreviewTitle": "选择角色开始预览",
+        "webChooseCharacter": "从左侧角色栏选择角色，即可按需从 Brown-Dust-2-Asset 加载素材。",
         "openFolder": "打开文件夹",
         "recentFolders": "最近的文件夹",
         "fit": "适应角色大小",

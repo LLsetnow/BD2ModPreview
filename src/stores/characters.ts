@@ -42,7 +42,7 @@ export const useCharactersStore = defineStore("characters", () => {
 
 	async function loadCharacters() {
 		await library.ready()
-		for (const url of [library.localUrl("characters.json"), "/data/characters.json"]) {
+		for (const url of [library.localUrl("characters.json"), `${import.meta.env.BASE_URL}data/characters.json`]) {
 			try {
 				const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000) })
 				if (!response.ok) throw new Error(`HTTP ${response.status}`)

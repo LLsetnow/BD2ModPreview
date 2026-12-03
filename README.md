@@ -4,6 +4,8 @@
 
 用于预览**《棕色尘埃 2》Mod** 的轻量级 Spine 动画查看器，可由 [BD2ModManager](https://github.com/bruhnn/BD2ModManager) 启动。
 
+`online` 分支提供浏览器预览模式：打开左侧角色列表即可按需从 [Brown-Dust-2-Asset](https://github.com/LLsetnow/Brown-Dust-2-Asset) 加载官方 Spine 素材。网页模式不支持读取本地 Mod 文件夹或连接 BD2ModManager。首次启用 Pages 时，在仓库 **Settings → Pages → Build and deployment** 中将来源设为 **GitHub Actions**；之后推送 `online` 分支会自动发布。
+
 本分支新增立绘服装背景、人物点击动作与角色语音，以及与技能过场动画同步的音效和台词。
 
 ## 立绘：静态展示与背景

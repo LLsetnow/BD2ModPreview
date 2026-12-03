@@ -26,6 +26,7 @@ import { useHistory } from "../composables/useHistory"
 import type { HistoryItem } from "../types/history"
 
 import { fileName, type LoadCause } from "../composables/previewErrors"
+import { isDesktopApp } from "../utils/platform"
 
 const errorIcons = { network: WifiOff, skeletonMissing: FileQuestion, atlasMissing: FileQuestion, textureMissing: ImageOff, textureFailed: ImageOff, unreadable: FileWarning, invalid: FileWarning, unknown: CircleAlert }
 function errorIcon(cause: LoadCause) { return errorIcons[cause] }
@@ -342,15 +343,22 @@ async function saveScreenshot() {
 
     const name = (title.value || "preview").replace(/[\\/:*?"<>|]+/g, "_").trim()
 
-    const path = await save({
-      defaultPath: `${name}_${stamp}.png`,
-      filters: [{ name: "PNG", extensions: ["png"] }],
-    })
-
-    if (!path) return
-
-    await writeFile(path, new Uint8Array(await png.arrayBuffer()))
-    logMessage("Screenshot saved: " + path, "success")
+    if (isDesktopApp) {
+      const path = await save({
+        defaultPath: `${name}_${stamp}.png`,
+        filters: [{ name: "PNG", extensions: ["png"] }],
+      })
+      if (!path) return
+      await writeFile(path, new Uint8Array(await png.arrayBuffer()))
+      logMessage("Screenshot saved: " + path, "success")
+    } else {
+      const url = URL.createObjectURL(png)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = `${name}_${stamp}.png`
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    }
   } catch (error) {
     logMessage("Failed to save screenshot: " + String(error), "error")
   } finally {
@@ -606,12 +614,12 @@ const poseErrorMessage = computed(() => {
     <div v-if="!source" class="empty-preview">
       <div class="empty-content">
         <div class="empty-header">
-          <h3 class="empty-title">{{ t('preview.chooseFolder') }}</h3>
-          <button type="button" :disabled="isOpening" @click="selectFolder" class="open-folder">
+          <h3 class="empty-title">{{ t(isDesktopApp ? 'preview.chooseFolder' : 'preview.webPreviewTitle') }}</h3>
+          <button v-if="isDesktopApp" type="button" :disabled="isOpening" @click="selectFolder" class="open-folder">
             <FolderOpen :size="16" aria-hidden="true" />{{ t('preview.openFolder') }}
           </button>
         </div>
-        <div v-if="recentFolders.length" class="recent-section">
+        <div v-if="isDesktopApp && recentFolders.length" class="recent-section">
           <button type="button" class="recent-toggle" :aria-expanded="recentExpanded"
             :aria-controls="'recent-folders-' + props.previewId" @click="recentExpanded = !recentExpanded">
             <ChevronDown :size="16" :class="{ collapsed: !recentExpanded }" aria-hidden="true" />
@@ -623,6 +631,7 @@ const poseErrorMessage = computed(() => {
               @clicked="openRecentFolder" />
           </div>
         </div>
+        <p v-if="!isDesktopApp" class="web-preview-hint">{{ t('preview.webChooseCharacter') }}</p>
       </div>
     </div>
     <div v-if="cutsceneActive" class="cutscene-notices" role="status">
@@ -1036,10 +1045,10 @@ const poseErrorMessage = computed(() => {
             </button>
           </div>
           <div class="skill-audio-options">
-            <button type="button" @click="chooseAudioFolder">
+            <button v-if="isDesktopApp" type="button" @click="chooseAudioFolder">
               {{ settings?.audioFolder ? t("skillAudio.changeFolder") : t("skillAudio.chooseFolder") }}
             </button>
-            <p v-if="settings?.audioFolder" class="skill-audio-folder" :title="settings.audioFolder">
+            <p v-if="isDesktopApp && settings?.audioFolder" class="skill-audio-folder" :title="settings.audioFolder">
               {{ audioFolderName }} · {{ t("skillAudio.filesFound", { count: settings.audioAssets.length }) }}
             </p>
             <label for="sequence-audio-select">{{ t("skillAudio.sequenceTrack") }}</label>
@@ -1050,7 +1059,7 @@ const poseErrorMessage = computed(() => {
                 {{ asset.relativePath }}
               </option>
             </select>
-            <p class="skill-audio-help">{{ t("skillAudio.help") }}</p>
+            <p v-if="isDesktopApp" class="skill-audio-help">{{ t("skillAudio.help") }}</p>
           </div>
         </div>
       </Teleport>
@@ -1059,7 +1068,7 @@ const poseErrorMessage = computed(() => {
         @click="layersOpen = !layersOpen; animationsOpen = false">
         <Layers :size="16" aria-hidden="true" />
       </button>
-      <button v-if="modderAvailable" type="button" :title="t('preview.openInModder')"
+      <button v-if="isDesktopApp && modderAvailable" type="button" :title="t('preview.openInModder')"
         :aria-label="t('preview.openInModder')" :aria-busy="openingModder"
         :disabled="openingModder || isLoading || !source || !!error" @click="editInModder">
         <LoaderCircle v-if="openingModder" :size="16" class="modder-spinner" aria-hidden="true" />

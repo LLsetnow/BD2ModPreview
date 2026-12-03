@@ -26,6 +26,7 @@ import { useGameBackgroundStore } from '../../stores/gameBackgrounds'
 import { usePreviewerStore } from '../../stores/previewer'
 import { useLogger } from '../../composables/useLogger'
 import type { PlaybackVariant } from '../../utils/animationVariant'
+import { isDesktopApp } from '../../utils/platform'
 
 type SettingsTab = 'general' | 'audio' | 'dating' | 'backgrounds'
 
@@ -76,21 +77,20 @@ function openLogs() {
 
 async function openIssues() {
   try {
-    await openUrl('https://github.com/bruhnn/BD2ModManager/issues')
+    if (isDesktopApp) await openUrl('https://github.com/bruhnn/BD2ModManager/issues')
+    else window.open('https://github.com/bruhnn/BD2ModManager/issues', '_blank', 'noopener,noreferrer')
   } catch (error) {
     logMessage(`Failed to open GitHub issues: ${error}`, 'error')
   }
 }
 
 onMounted(async () => {
-  getVersion().then((v) => {
-    appVersion.value = v
-  })
+  appVersion.value = isDesktopApp ? await getVersion() : 'Online'
 })
 
 watch(() => props.show, async (show) => {
   if (show) {
-    alwaysOnTop.value = await getCurrentWindow().isAlwaysOnTop()
+    if (isDesktopApp) alwaysOnTop.value = await getCurrentWindow().isAlwaysOnTop()
   }
 })
 </script>
@@ -188,7 +188,7 @@ watch(() => props.show, async (show) => {
                         </select>
                       </label>
 
-                      <label class="setting-row interactive">
+                      <label v-if="isDesktopApp" class="setting-row interactive">
                         <span class="row-label">
                           <span class="row-title">{{ t('controls.appSettings.alwaysOnTop') }}</span>
                           <small>{{ t('preview.onTopHelp') }}</small>

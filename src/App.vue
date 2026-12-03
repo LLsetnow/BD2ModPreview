@@ -19,6 +19,7 @@ import { useAssetLibraryStore } from "./stores/assetLibrary"
 import { useModManagerStore } from "./stores/modManager"
 import { useUIStore } from "./stores/ui"
 import { useLogger } from "./composables/useLogger"
+import { isDesktopApp } from "./utils/platform"
 import Toolbar from "./components/Toolbar.vue"
 import Settings from "./components/modals/Settings.vue"
 import WhatsNew from "./components/modals/WhatsNew.vue"
@@ -30,7 +31,7 @@ import CharactersList from "./components/CharactersList.vue"
 import Backgrounds from "./components/modals/Backgrounds.vue"
 
 // [TODO] move to rust
-saveWindowState(StateFlags.ALL)
+if (isDesktopApp) saveWindowState(StateFlags.ALL)
 
 let unlistenDragDrop: UnlistenFn | undefined
 const { logMessage, clearLogs } = useLogger()
@@ -42,7 +43,7 @@ const assetLibrary = useAssetLibraryStore()
 const previewerStore = usePreviewerStore()
 const { t } = useI18n()
 
-const isCharacterListVisible = ref(false)
+const isCharacterListVisible = ref(!isDesktopApp)
 const charactersWidth = ref(40)
 const charactersResize = ref<{ start: number, width: number } | null>(null)
 
@@ -62,6 +63,7 @@ function moveCharactersResize(event: PointerEvent) {
 const { dropTarget: folderDropTarget, moveDrag: moveFolderDrag, cancelDrag: cancelFolderDrag } = usePreviewDrag(() => {}, true)
 
 async function initializeDragAndDrop(): Promise<void> {
+  if (!isDesktopApp) return
   try {
     unlistenDragDrop = await getCurrentWebview().onDragDropEvent(event => {
       const payload = event.payload
@@ -100,6 +102,7 @@ async function initializeDragAndDrop(): Promise<void> {
 }
 
 async function loadFromCli(): Promise<void> {
+  if (!isDesktopApp) return
   try {
     const matches = await getMatches()
 
@@ -192,10 +195,12 @@ onMounted(async () => {
   await uiStore.loadLanguage()
 
   async function initializeAssetData() {
-    try {
-      await modManager.initialize()
-    } catch (error) {
-      logMessage(`Could not connect to Mod Manager: ${error}`, 'warning')
+    if (isDesktopApp) {
+      try {
+        await modManager.initialize()
+      } catch (error) {
+        logMessage(`Could not connect to Mod Manager: ${error}`, 'warning')
+      }
     }
     await Promise.allSettled([assetCatalog.load(), charactersStore.loadCharacters()])
   }
@@ -206,7 +211,7 @@ onMounted(async () => {
     initializeAssetData(),
   ])
 
-  await uiStore.shouldShowWhatsNew()
+  if (isDesktopApp) await uiStore.shouldShowWhatsNew()
 
   if (previewerStore.previewers.length === 0) {
     previewerStore.openPreview(t('preview.newPreview'))
@@ -214,7 +219,7 @@ onMounted(async () => {
 
   await nextTick()
 
-  await getCurrentWindow().show()
+  if (isDesktopApp) await getCurrentWindow().show()
 
   logMessage('Application initialized successfully.', "success")
 })

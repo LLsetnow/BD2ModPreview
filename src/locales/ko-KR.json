@@ -156,6 +156,8 @@
         "missingAssets": "폴더에 스켈레톤 또는 아틀라스가 없습니다.",
         "unsupportedSkeleton": "지원하지 않는 스켈레톤 형식입니다.",
         "chooseFolder": "미리볼 폴더 선택",
+        "webPreviewTitle": "캐릭터를 선택해 미리보기",
+        "webChooseCharacter": "왼쪽 캐릭터 목록에서 선택하면 Brown-Dust-2-Asset에서 에셋을 불러옵니다.",
         "openFolder": "폴더 열기",
         "recentFolders": "최근 폴더",
         "fit": "캐릭터를 화면에 맞추기",

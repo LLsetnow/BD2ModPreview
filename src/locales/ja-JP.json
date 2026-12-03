@@ -156,6 +156,8 @@
         "missingAssets": "フォルダーにスケルトンまたはアトラスがありません。",
         "unsupportedSkeleton": "未対応のスケルトン形式です。",
         "chooseFolder": "プレビューするフォルダーを選択",
+        "webPreviewTitle": "キャラクターを選んでプレビュー",
+        "webChooseCharacter": "左側のキャラクター一覧から選ぶと、Brown-Dust-2-Asset から素材を読み込みます。",
         "openFolder": "フォルダーを開く",
         "recentFolders": "最近のフォルダー",
         "fit": "キャラクターを画面に収める",

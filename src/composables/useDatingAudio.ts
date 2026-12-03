@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useLogger } from "./useLogger";
 import { useUIStore } from "../stores/ui";
 import { useAssetLibraryStore } from '../stores/assetLibrary';
+import { isDesktopApp } from '../utils/platform';
 import type { DatingPoint, DatingAudio } from "../types/dating";
 
 const downloads = new Map<string, Promise<string>>();
@@ -11,9 +12,18 @@ function download(hash: string, libraryRoot: string) {
 	const key = `${libraryRoot}|${hash}`;
 	let request = downloads.get(key);
 	if (!request) {
-		request = invoke<{ data: string; failures: string[] }>(
-			"get_dating_audio",
-			{ hash },
+		request = (isDesktopApp
+			? invoke<{ data: string; failures: string[] }>("get_dating_audio", { hash })
+			: fetch(`https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/audio/dating/${hash}.ogg`)
+				.then(async response => {
+					if (!response.ok) throw new Error(`HTTP ${response.status}`)
+					const bytes = new Uint8Array(await response.arrayBuffer())
+					let binary = ''
+					for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+						binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000))
+					}
+					return { data: btoa(binary), failures: [] }
+				})
 		).then((result) => {
 			for (const failure of result.failures)
 				useLogger().logMessage(

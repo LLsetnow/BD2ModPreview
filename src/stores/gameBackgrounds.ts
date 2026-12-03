@@ -3,6 +3,7 @@ import { ref, watch } from "vue";
 import { useAssetLibraryStore } from './assetLibrary';
 import { useLocalStorage } from "@vueuse/core";
 import { invoke } from "@tauri-apps/api/core";
+import { isDesktopApp } from '../utils/platform'
 
 export interface BackgroundPrompt {
 	key: string;
@@ -24,7 +25,9 @@ export const useGameBackgroundStore = defineStore("gameBackgrounds", () => {
 		const key = `${library.activeRoot}|${hash}`;
 		let request = loaded.get(key);
 		if (!request) {
-			request = library.ready().then(() => invoke<string>("get_game_background", { hash }));
+			request = library.ready().then(() => isDesktopApp
+				? invoke<string>("get_game_background", { hash })
+				: `https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/backgrounds/cutscene/${hash}.webp`);
 			request.catch(() => loaded.delete(key));
 			loaded.set(key, request);
 		}
@@ -41,6 +44,7 @@ export const useGameBackgroundStore = defineStore("gameBackgrounds", () => {
 		await library.ready();
 		if (
 			mode.value === "always" ||
+			!isDesktopApp ||
 			(await invoke<boolean>("has_game_backgrounds", { hashes }))
 		) {
 			decided.add(key);

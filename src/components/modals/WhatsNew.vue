@@ -59,12 +59,12 @@ const versions = [
             {
                 title: "whatsNew.gameCutscenesTitle",
                 description: "whatsNew.gameCutscenesDescription",
-                video: "/docs/gameCutscene.mp4"
+                video: `${import.meta.env.BASE_URL}docs/gameCutscene.mp4`
             },
             {
                 title: "whatsNew.backgroundsPanelTitle",
                 description: "whatsNew.backgroundsPanelDescription",
-                image: "/docs/gameBackgrounds.jpg"
+                image: `${import.meta.env.BASE_URL}docs/gameBackgrounds.jpg`
             }
         ],
         changelog: [
@@ -111,12 +111,12 @@ const versions = [
             {
                 title: "whatsNew.multiplePreviews",
                 description: "whatsNew.grid",
-                video: "/docs/resizeReorder.mp4"
+                video: `${import.meta.env.BASE_URL}docs/resizeReorder.mp4`
             },
             {
                 title: "whatsNew.datingInteractions",
                 description: "whatsNew.dating",
-                video: "/docs/datingInteractions.mp4"
+                video: `${import.meta.env.BASE_URL}docs/datingInteractions.mp4`
             }
         ],
         changelog: otherUpdates.map(item => "whatsNew." + item)
