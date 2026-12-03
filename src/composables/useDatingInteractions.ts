@@ -781,7 +781,7 @@ export function useDatingInteractions(
 		}
 		const current = drag;
 		cancelDrag();
-		if (current.started) {
+		if (current.started && !switching) {
 			playReaction(current.point.animations[1]);
 			audio.play(current.point, "click", 1);
 		}
@@ -1096,7 +1096,7 @@ export function useDatingInteractions(
 			};
 			onMotion?.();
 			const resolvedMotion = motion
-				? resolveAnim(motion, skeleton.data)
+				? resolveAnim(motion, player.skeleton.data)
 				: "";
 			if (resolvedMotion && player.skeleton.data.findAnimation(resolvedMotion)) {
 				transition = player.animationState.setAnimation(
