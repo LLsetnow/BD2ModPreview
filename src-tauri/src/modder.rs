@@ -4,13 +4,8 @@ use std::{
     fs,
     path::{Path, PathBuf},
     process::Command,
-    sync::atomic::{AtomicU64, Ordering},
-    time::{SystemTime, UNIX_EPOCH},
 };
 use tauri::{AppHandle, Manager};
-
-const MAX_ASSET: u64 = 64 * 1024 * 1024;
-static EXPORT_ID: AtomicU64 = AtomicU64::new(0);
 
 fn executable() -> Option<PathBuf> {
     let path = PathBuf::from(std::env::var_os("BD2_MODDER_EXE")?);
@@ -45,34 +40,32 @@ fn atlas_pages(bytes: &[u8]) -> Result<Vec<&str>, String> {
     Ok(pages)
 }
 
-fn read_asset(directory: &Path, file: &str) -> Result<Vec<u8>, String> {
-    let path = directory.join(name(file)?);
-    let metadata = fs::symlink_metadata(&path).map_err(|error| format!("{file}: {error}"))?;
-    if !metadata.is_file() || metadata.len() > MAX_ASSET {
-        return Err(format!("Unsupported Spine asset file: {file}"));
-    }
-    fs::read(path).map_err(|error| format!("{file}: {error}"))
-}
-
-fn local_project(directory: &Path, skeleton: &str, atlas: &str) -> Result<bool, String> {
-    let mut atlas_count = 0;
-    let mut skeleton_count = 0;
-    for entry in fs::read_dir(directory).map_err(|error| error.to_string())? {
-        let path = entry.map_err(|error| error.to_string())?.path();
-        match path.extension().and_then(|extension| extension.to_str()) {
-            Some(extension) if extension.eq_ignore_ascii_case("atlas") => atlas_count += 1,
-            Some(extension) if extension.eq_ignore_ascii_case("skel") => skeleton_count += 1,
-            _ => {}
+fn clean_path(path: PathBuf) -> PathBuf {
+    #[cfg(windows)]
+    if let Some(value) = path.to_str() {
+        if let Some(stripped) = value.strip_prefix(r"\\?\") {
+            if !stripped.starts_with(r"UNC\") {
+                return PathBuf::from(stripped);
+            }
         }
     }
-    Ok(atlas_count == 1 && skeleton_count <= usize::from(skeleton.to_ascii_lowercase().ends_with(".skel"))
-        && directory.join(skeleton).is_file() && directory.join(atlas).is_file())
+    path
+}
+
+fn resolve_local_directory(folder: &str, skeleton: &str, atlas: &str) -> Result<PathBuf, String> {
+    let directory = fs::canonicalize(folder).map_err(|error| error.to_string())?;
+    let skeleton = name(skeleton)?;
+    let atlas = name(atlas)?;
+    if !directory.join(skeleton).is_file() || !directory.join(atlas).is_file() {
+        return Err("Missing Spine skeleton or atlas in the selected folder.".into());
+    }
+    Ok(clean_path(directory))
 }
 
 fn official_file(path: &str) -> Result<(&str, &str), String> {
     let (directory, file) = path.rsplit_once('/').ok_or("Missing Spine asset directory")?;
     if !(directory.starts_with("spine/") || directory.starts_with("spine-4.2/")) {
-        return Err("Only official Spine library assets can be copied.".into());
+        return Err("Only official Spine library assets can be opened.".into());
     }
     for part in directory.split('/') {
         name(part)?;
@@ -89,14 +82,13 @@ async fn download_asset(root: &Path, directory: &str, file: &str) -> Result<Vec<
     Ok(response.into_body())
 }
 
-fn edit_copy(app: &AppHandle, skeleton: &str) -> Result<PathBuf, String> {
-    let root = app.path().app_local_data_dir().map_err(|error| error.to_string())?.join("modder-projects");
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|error| error.to_string())?.as_millis();
-    let id = EXPORT_ID.fetch_add(1, Ordering::Relaxed);
-    let basename = Path::new(skeleton).file_stem().and_then(|name| name.to_str()).ok_or("Invalid skeleton name")?;
-    let project = root.join(format!("{now}-{}-{id}", std::process::id())).join(basename);
-    fs::create_dir_all(&project).map_err(|error| error.to_string())?;
-    Ok(project)
+fn resolve_official_directory(root: &Path, directory: &str) -> Result<PathBuf, String> {
+    let root_canonical = fs::canonicalize(root).map_err(|error| error.to_string())?;
+    let target = fs::canonicalize(root_canonical.join(directory)).map_err(|error| error.to_string())?;
+    if !target.starts_with(&root_canonical) || !target.is_dir() {
+        return Err("Asset folder is outside the selected library.".into());
+    }
+    Ok(clean_path(target))
 }
 
 #[tauri::command]
@@ -109,22 +101,7 @@ pub async fn open_in_modder(
 ) -> Result<(), String> {
     let exe = executable().ok_or("BD Modder is not installed. Open Mod Loader in BD2ModManager to install it.")?;
     let project = if let Some(folder) = folder {
-        let directory = fs::canonicalize(folder).map_err(|error| error.to_string())?;
-        let skeleton = name(&skeleton)?;
-        let atlas = name(&atlas)?;
-        if local_project(&directory, skeleton, atlas)? {
-            directory
-        } else {
-            let atlas_bytes = read_asset(&directory, atlas)?;
-            let pages = atlas_pages(&atlas_bytes)?;
-            let project = edit_copy(&app, skeleton)?;
-            fs::write(project.join(skeleton), read_asset(&directory, skeleton)?).map_err(|error| error.to_string())?;
-            for page in pages {
-                fs::write(project.join(page), read_asset(&directory, page)?).map_err(|error| error.to_string())?;
-            }
-            fs::write(project.join(atlas), atlas_bytes).map_err(|error| error.to_string())?;
-            project
-        }
+        resolve_local_directory(&folder, &skeleton, &atlas)?
     } else {
         let (directory, skeleton) = official_file(&skeleton)?;
         let (atlas_directory, atlas) = official_file(&atlas)?;
@@ -137,15 +114,11 @@ pub async fn open_in_modder(
         fs::create_dir_all(&root).map_err(|error| error.to_string())?;
         let atlas_bytes = download_asset(&root, directory, atlas).await?;
         let pages = atlas_pages(&atlas_bytes)?;
-        let project = edit_copy(&app, skeleton)?;
-        fs::write(project.join(skeleton), download_asset(&root, directory, skeleton).await?)
-            .map_err(|error| error.to_string())?;
+        let _ = download_asset(&root, directory, skeleton).await?;
         for page in pages {
-            let bytes = download_asset(&root, directory, page).await?;
-            fs::write(project.join(page), bytes).map_err(|error| error.to_string())?;
+            let _ = download_asset(&root, directory, page).await?;
         }
-        fs::write(project.join(atlas), atlas_bytes).map_err(|error| error.to_string())?;
-        project
+        resolve_official_directory(&root, directory)?
     };
     let mut command = Command::new(exe);
     command.arg("--open").arg(project);
@@ -154,4 +127,32 @@ pub async fn open_in_modder(
     }
     command.spawn().map_err(|error| error.to_string())?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_local_and_official_directories_in_place() {
+        let root = std::env::temp_dir().join(format!("bd2-modder-test-{}", std::process::id()));
+        let local = root.join("local_mod");
+        let official_dir = root.join("library").join("spine-4.2/illust/illust_dating/illust_dating23_1");
+        fs::create_dir_all(&local).unwrap();
+        fs::create_dir_all(&official_dir).unwrap();
+        fs::write(local.join("char.skel"), b"skel").unwrap();
+        fs::write(local.join("char.atlas"), b"atlas").unwrap();
+
+        let resolved_local = resolve_local_directory(local.to_str().unwrap(), "char.skel", "char.atlas").unwrap();
+        assert_eq!(resolved_local, clean_path(fs::canonicalize(&local).unwrap()));
+        assert!(resolve_local_directory(local.to_str().unwrap(), "missing.skel", "char.atlas").is_err());
+
+        let (dir, skel) = official_file("spine-4.2/illust/illust_dating/illust_dating23_1/illust_dating23_1.skel").unwrap();
+        assert_eq!(dir, "spine-4.2/illust/illust_dating/illust_dating23_1");
+        assert_eq!(skel, "illust_dating23_1.skel");
+        let resolved_official = resolve_official_directory(&root.join("library"), dir).unwrap();
+        assert_eq!(resolved_official, clean_path(fs::canonicalize(&official_dir).unwrap()));
+
+        fs::remove_dir_all(root).unwrap();
+    }
 }
