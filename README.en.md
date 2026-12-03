@@ -38,6 +38,16 @@ Skill dialogue shares the standing voice language and voice volume settings. **S
 
 **The GIFs are silent.** The application plays voices and effects from the configured local audio library.
 
+## Playback Version Settings (V1 / V2 / V3)
+
+In **Settings → Playback version**, you can switch the animation playback version. Changes apply to **standing illustrations, skill cutscenes, and dating interactions**:
+
+- **V1**: `18-`
+- **V2**: `18+`
+- **V3**: `19+` (**default**)
+
+If a character or animation does not have a matching `_v2` or `_v3` variant, the preview automatically falls back to the base animation.
+
 ## Local asset library
 
 In **Settings**, select the root of your Brown-Dust-2-Asset folder. Recognized character Mods can reuse the original costume backgrounds and audio from that library.
