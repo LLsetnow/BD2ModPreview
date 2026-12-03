@@ -697,9 +697,9 @@ const poseErrorMessage = computed(() => {
         <div v-for="marker in datingMarkers" :key="marker.key" class="dating-point-layer"
           :style="{ color: marker.drag ? uiStore.datingPointStyle.dragColor : uiStore.datingPointStyle.clickColor }">
           <div v-if="showDatingAreas" class="dating-area" :style="marker.box" />
-          <div v-if="(showDatingAreas || marker.dragging) && marker.zoneBox" class="dating-zone"
+          <div v-if="showDatingAreas && marker.zoneBox" class="dating-zone"
             :style="marker.zoneBox" />
-          <template v-if="showDatingAreas || marker.dragging">
+          <template v-if="showDatingAreas">
             <div v-for="(dest, index) in marker.destinations" :key="index" class="dating-destination"
               :class="{ active: dest.active, ready: dest.ready }" :style="dest.box" />
           </template>
