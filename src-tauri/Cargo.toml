@@ -1,6 +1,6 @@
 [package]
 name = "bd2modpreview"
-version = "1.0.12"
+version = "1.0.13"
 description = "A minimal Spine animation viewer used internally by BD2ModManager."
 authors = ["bruhnn"]
 edition = "2021"
