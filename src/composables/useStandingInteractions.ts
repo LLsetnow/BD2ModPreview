@@ -7,6 +7,7 @@ import { useUIStore } from '../stores/ui'
 import { useLogger } from './useLogger'
 import { standingSkeleton, containsTriangle } from '../utils/standingInteractions'
 import { resolveVariantAnimation } from '../utils/animationVariant'
+import { isDesktopApp } from '../utils/platform'
 
 
 const catalogs = new Map<string, Promise<StandingVoiceCatalog>>()
@@ -89,7 +90,7 @@ export function useStandingInteractions(options: { canInteract: () => boolean; b
     if (!skeletonId || !ui.standingAudio || !ui.standingInteractions) return
     await library.ready()
     if (current !== generation) return
-    if (!library.activeRoot) { audioStatus.value = 'missing'; return }
+    if (isDesktopApp && !library.activeRoot) { audioStatus.value = 'missing'; return }
     audioStatus.value = 'loading'
     try {
       const root = library.activeRoot
