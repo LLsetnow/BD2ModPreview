@@ -35,11 +35,12 @@ export function resolveDragRadius(
 
 /**
  * Resolves what happens when a dating point triggers a transition/motion.
- * Supports both switching to `nextGroup` and playing `motions[destination]`
- * directly on the current group when `nextGroup` is 0.
+ * When `nextGroup` is 0 in scenes that omit explicit target IDs (such as
+ * illust_dating23), a transition motion advances to the next sequential group
+ * when available, or plays on the current group otherwise.
  */
 export function resolvePointTrigger(
-	point: Pick<DatingPoint, "nextGroup" | "motions">,
+	point: Pick<DatingPoint, "group" | "nextGroup" | "motions">,
 	destination: number,
 	groups: readonly DatingGroup[],
 ): DatingPointTrigger | null {
@@ -49,6 +50,12 @@ export function resolvePointTrigger(
 		return { type: "group", group: nextGroup, motion };
 	}
 	if (motion) {
+		const currentIndex = groups.findIndex((entry) => entry.id === point.group);
+		const sequentialNext =
+			currentIndex >= 0 ? groups[currentIndex + 1] : undefined;
+		if (sequentialNext) {
+			return { type: "group", group: sequentialNext, motion };
+		}
 		return { type: "motion", motion };
 	}
 	return null;

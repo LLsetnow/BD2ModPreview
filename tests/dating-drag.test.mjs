@@ -37,24 +37,38 @@ test('resolveDragRadius does not double-scale if scene already uses Spine-scaled
   assert.equal(resolveDragRadius(scene.points[1], scene), 90)
 })
 
-test('resolvePointTrigger resolves group transitions and same-group motions when nextGroup is 0', () => {
+test('resolvePointTrigger resolves explicit group transitions and sequential poses when nextGroup is 0', () => {
   const groups = [
     { id: 1, animation: 'idle1' },
     { id: 2, animation: 'idle2' },
+    { id: 3, animation: 'idle3' },
   ]
 
   assert.deepEqual(
-    resolvePointTrigger({ nextGroup: 2, motions: ['motion1_18'] }, 0, groups),
+    resolvePointTrigger({ group: 1, nextGroup: 2, motions: ['motion1_18'] }, 0, groups),
     { type: 'group', group: groups[1], motion: 'motion1_18' },
   )
 
+  // illust_dating23 Pose 1 -> Pose 2 (nextGroup: 0 with motion1_3)
   assert.deepEqual(
-    resolvePointTrigger({ nextGroup: 0, motions: ['motion1_3'] }, 0, groups),
-    { type: 'motion', motion: 'motion1_3' },
+    resolvePointTrigger({ group: 1, nextGroup: 0, motions: ['motion1_3'] }, 0, groups),
+    { type: 'group', group: groups[1], motion: 'motion1_3' },
+  )
+
+  // illust_dating23 Pose 2 -> Pose 3 (nextGroup: 0 with motion2_20)
+  assert.deepEqual(
+    resolvePointTrigger({ group: 2, nextGroup: 0, motions: ['motion2_20'] }, 0, groups),
+    { type: 'group', group: groups[2], motion: 'motion2_20' },
+  )
+
+  // Final group with nextGroup: 0 plays motion in place
+  assert.deepEqual(
+    resolvePointTrigger({ group: 3, nextGroup: 0, motions: ['motion3_1'] }, 0, groups),
+    { type: 'motion', motion: 'motion3_1' },
   )
 
   assert.equal(
-    resolvePointTrigger({ nextGroup: 0, motions: [] }, 0, groups),
+    resolvePointTrigger({ group: 1, nextGroup: 0, motions: [] }, 0, groups),
     null,
   )
 })
