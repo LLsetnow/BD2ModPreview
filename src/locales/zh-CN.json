@@ -484,6 +484,14 @@
         "cache": "已下载缓存：{size}",
         "clear": "清除缓存"
     },
+    "playbackVariantSettings": {
+        "title": "播放版本",
+        "label": "动画播放版本",
+        "help": "V1 是 18-，V2 是 18+，V3 是 19+。默认播放 V3 版本；若角色没有对应变体则自动使用原版。",
+        "v1": "V1 (18-)",
+        "v2": "V2 (18+)",
+        "v3": "V3 (19+)"
+    },
     "backgroundsPanel": {
         "title": "游戏背景",
         "open": "游戏背景…",

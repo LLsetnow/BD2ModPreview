@@ -14,6 +14,8 @@ import { useGameCutscene } from "./useGameCutscene";
 import { useGameBackgroundStore } from "../stores/gameBackgrounds";
 import { useIllustrationBackground } from "./useIllustrationBackground";
 import { useAssetLibraryStore } from '../stores/assetLibrary';
+import { useUIStore } from "../stores/ui";
+import { resolveVariantFromList } from "../utils/animationVariant";
 import { spineAssetCandidates } from '../utils/assetLibraryUrls';
 import { useMinigameInteractions } from "./useMinigameInteractions";
 import { useDatingInteractions } from "./useDatingInteractions";
@@ -36,6 +38,7 @@ export function usePreview(
 ) {
 	const previewerStore = usePreviewerStore();
 	const library = useAssetLibraryStore();
+	const ui = useUIStore();
 
 	const { logMessage } = useLogger();
 	const { addToHistory } = useHistory();
@@ -1331,7 +1334,7 @@ export function usePreview(
 		const initialAnimation =
 			source.value?.type === "url" ? source.value.initialAnimation : undefined;
 
-		const animation =
+		const baseAnimation =
 			initialAnimation && animations.includes(initialAnimation)
 				? initialAnimation
 				: ((preview.value.settings.followGlobalAnimation &&
@@ -1340,6 +1343,9 @@ export function usePreview(
 						: preview.value.settings.currentAnimation) ??
 					animations[0] ??
 					null);
+		const animation = baseAnimation
+			? resolveVariantFromList(animations, baseAnimation, ui.playbackVariant)
+			: null;
 
 		if (animation) {
 			preview.value.settings.currentAnimation = animation;
@@ -1688,6 +1694,20 @@ export function usePreview(
 			return toPng(frame);
 		}
 	}
+
+	watch(
+		() => ui.playbackVariant,
+		(variant) => {
+			if (!spinePlayer || !preview.value || datingInteraction.enabled.value || cutscene.active.value) return;
+			const current = preview.value.settings.currentAnimation ?? allAnimations.value[0];
+			if (!current) return;
+			const resolved = resolveVariantFromList(allAnimations.value, current, variant);
+			if (resolved !== current && allAnimations.value.includes(resolved)) {
+				preview.value.settings.currentAnimation = resolved;
+				spinePlayer.setAnimation(resolved, preview.value.settings.loopAnimation);
+			}
+		},
+	);
 
 	onUnmounted(destroyPlayer);
 

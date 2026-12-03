@@ -6,6 +6,7 @@ import { useAssetCatalogStore } from '../stores/assetCatalog'
 import { useUIStore } from '../stores/ui'
 import { useLogger } from './useLogger'
 import { standingSkeleton, containsTriangle } from '../utils/standingInteractions'
+import { resolveVariantAnimation } from '../utils/animationVariant'
 
 
 const catalogs = new Map<string, Promise<StandingVoiceCatalog>>()
@@ -60,7 +61,9 @@ export function useStandingInteractions(options: { canInteract: () => boolean; b
   function stop() {
     const wasPlaying = playingMotion.value
     cancelMotion()
-    if (wasPlaying && player && idle) player.animationState.setAnimation(0, idle, true)
+    if (wasPlaying && player && idle) {
+      player.animationState.setAnimation(0, resolveVariantAnimation(player.skeleton.data, idle, ui.playbackVariant), true)
+    }
   }
 
   function bufferFor(clip: StandingVoiceClip) {
@@ -148,10 +151,12 @@ export function useStandingInteractions(options: { canInteract: () => boolean; b
     if (!enabled.value || !player || !options.canInteract()) return false
     options.beforePlay()
     motionEntry = null; playingMotion.value = true
-    const entry = player.animationState.setAnimation(0, motion, false)
+    const resolvedMotion = resolveVariantAnimation(player.skeleton.data, motion, ui.playbackVariant)
+    const resolvedIdle = resolveVariantAnimation(player.skeleton.data, idle, ui.playbackVariant)
+    const entry = player.animationState.setAnimation(0, resolvedMotion, false)
     motionEntry = entry; playingMotion.value = true
     entry.listener = { complete: () => { if (motionEntry === entry) { motionEntry = null; playingMotion.value = false } } }
-    player.animationState.addAnimation(0, idle, true, 0)
+    player.animationState.addAnimation(0, resolvedIdle, true, 0)
     player.play()
     void playRandomVoice()
     return true

@@ -223,6 +223,17 @@ watch(() => props.show, async (show) => {
                   </select>
                 </label>
               </section>
+              <section class="playback-variant-settings">
+                <h3>{{ t('playbackVariantSettings.title') }}</h3>
+                <label class="settings-field">
+                  <span>{{ t('playbackVariantSettings.label') }}<small>{{ t('playbackVariantSettings.help') }}</small></span>
+                  <select v-model="uiStore.playbackVariant">
+                    <option value="v1">{{ t('playbackVariantSettings.v1') }}</option>
+                    <option value="v2">{{ t('playbackVariantSettings.v2') }}</option>
+                    <option value="v3">{{ t('playbackVariantSettings.v3') }}</option>
+                  </select>
+                </label>
+              </section>
             </div>
             <footer class="settings-footer">
               <span class="app-version">

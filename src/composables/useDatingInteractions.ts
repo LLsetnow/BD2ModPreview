@@ -9,7 +9,9 @@ import { useTimeoutFn } from "@vueuse/core";
 import type { SpinePlayer } from "../types/spine";
 import { DatingPoint, DatingScene, DatingGroup } from "../types/dating";
 import { useAssetLibraryStore } from "../stores/assetLibrary";
+import { useUIStore } from "../stores/ui";
 import { loadDatingScene } from "../utils/datingScenes";
+import { resolveVariantAnimation } from "../utils/animationVariant";
 
 import { useDatingAudio } from "./useDatingAudio";
 
@@ -21,7 +23,12 @@ export function useDatingInteractions(
 	onError: (message: string) => void = () => {},
 ) {
 	const library = useAssetLibraryStore();
+	const ui = useUIStore();
 	const audio = useDatingAudio();
+	const resolveAnim = (
+		name: string,
+		skeletonData = player?.skeleton.data,
+	) => resolveVariantAnimation(skeletonData, name, ui.playbackVariant);
 	const poseLoadFailed = ref(false);
 	const poseError = shallowRef<{
 		issue: LoadIssue;
@@ -296,7 +303,7 @@ export function useDatingInteractions(
 
 		const animation = player.animationState.getCurrent(0)?.animation.name;
 		const next = currentDating?.groups.find(
-			(g) => g.animation === animation,
+			(g) => g.animation === animation || resolveAnim(g.animation) === animation,
 		);
 
 		if (!next || group.value === next) return;
@@ -490,13 +497,14 @@ export function useDatingInteractions(
 	}
 
 	function playReaction(animation: string) {
-		if (!player?.skeleton.data.findAnimation(animation)) return;
+		const resolved = resolveAnim(animation);
+		if (!player?.skeleton.data.findAnimation(resolved)) return;
 
 		const state = player!.animationState;
 
 		state.clearTrack(1);
 		player!.skeleton.setToSetupPose();
-		reaction = state.setAnimation(1, animation, false);
+		reaction = state.setAnimation(1, resolved, false);
 		reaction.mixDuration = 0;
 		state.apply(player!.skeleton);
 		updateSpinePose(player!.skeleton);
@@ -801,7 +809,7 @@ export function useDatingInteractions(
 		}
 		if (hold) {
 			if (!hold.loopStarted && (!reaction || reaction.isComplete())) {
-				const animation = hold.point.hold.loop[hold.destination];
+				const animation = resolveAnim(hold.point.hold.loop[hold.destination]);
 				if (animation && player.skeleton.data.findAnimation(animation))
 					player.animationState.setAnimation(2, animation, true);
 				audio.play(hold.point, "loop", hold.destination);
@@ -991,12 +999,16 @@ export function useDatingInteractions(
 			const loaded = await loadGroupSkeleton(next);
 			if (request !== generation || player !== currentPlayer) return;
 			const skeleton = loaded?.skeleton ?? player.skeleton;
-			if (!skeleton.data.findAnimation(next.animation))
+			const resolvedIdle = resolveAnim(next.animation, skeleton.data);
+			if (!skeleton.data.findAnimation(resolvedIdle))
 				throw new Error(`Missing dating animation: ${next.animation}`);
+			const resolvedSwitch = next.switchAnimation
+				? resolveAnim(next.switchAnimation, skeleton.data)
+				: "";
 			if (
 				!initial &&
-				next.switchAnimation &&
-				!skeleton.data.findAnimation(next.switchAnimation)
+				resolvedSwitch &&
+				!skeleton.data.findAnimation(resolvedSwitch)
 			)
 				throw new Error(
 					`Missing dating animation: ${next.switchAnimation}`,
@@ -1030,16 +1042,16 @@ export function useDatingInteractions(
 				)
 					tool.value = next.tools[0]?.id ?? 0;
 				applyTool();
-				if (!initial && next.switchAnimation) {
+				if (!initial && resolvedSwitch) {
 					transition = player.animationState.setAnimation(
 						0,
-						next.switchAnimation,
+						resolvedSwitch,
 						false,
 					);
 					transition.mixDuration = 0;
 					const idle = player.animationState.addAnimation(
 						0,
-						next.animation,
+						resolvedIdle,
 						true,
 						0,
 					);
@@ -1047,24 +1059,27 @@ export function useDatingInteractions(
 					idle.listener = {
 						start: () => {
 							transition = null;
-							onAnimation(next.animation);
+							onAnimation(resolvedIdle);
 						},
 					};
-					onAnimation(next.switchAnimation);
+					onAnimation(resolvedSwitch);
 				} else {
 					transition = null;
-					player.animationState.setAnimation(0, next.animation, true);
-					onAnimation(next.animation);
+					player.animationState.setAnimation(0, resolvedIdle, true);
+					onAnimation(resolvedIdle);
 				}
 				player.animationState.apply(player.skeleton);
 				updateSpinePose(player.skeleton);
 				switching = false;
 			};
 			onMotion?.();
-			if (motion && player.skeleton.data.findAnimation(motion)) {
+			const resolvedMotion = motion
+				? resolveAnim(motion, skeleton.data)
+				: "";
+			if (resolvedMotion && player.skeleton.data.findAnimation(resolvedMotion)) {
 				transition = player.animationState.setAnimation(
 					0,
-					motion,
+					resolvedMotion,
 					false,
 				);
 				transition.mixDuration = 0;
@@ -1193,6 +1208,15 @@ export function useDatingInteractions(
 		player.canvas.style.cursor =
 			markerPress?.drag && markerPress.down ? "grabbing" : cursor;
 	}
+
+	watch(
+		() => ui.playbackVariant,
+		() => {
+			if (enabled.value && group.value && player && !switching) {
+				void startGroup(group.value, "", true);
+			}
+		},
+	);
 
 	return {
 		poseLoadFailed,

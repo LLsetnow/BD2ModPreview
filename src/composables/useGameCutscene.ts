@@ -1,9 +1,11 @@
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useLogger } from "./useLogger";
 import { useGameCutsceneAudio } from "./useGameCutsceneAudio";
 import type { SpinePlayer } from "../types/spine";
 import { loadCutscene } from "../utils/cutsceneData";
 import { useGameBackgroundStore } from "../stores/gameBackgrounds";
+import { useUIStore } from "../stores/ui";
+import { resolveVariantAnimation } from "../utils/animationVariant";
 import type { GameBackgroundInfo } from "../types/background";
 
 export type Scene = {
@@ -114,6 +116,7 @@ export function useGameCutscene(
 ) {
 	const { logMessage } = useLogger();
 	const backgroundStore = useGameBackgroundStore();
+	const ui = useUIStore();
 	const incomplete = ref(false);
 	const backgroundImages = ref<
 		{
@@ -256,9 +259,10 @@ export function useGameCutscene(
 		if (
 			!tracks.length ||
 			!tracks.every((track) =>
-				track.clips.every((clip) =>
-					assets.get(timeline.nodes[track.node].asset ?? "")!.data.findAnimation(clip.name),
-				),
+				track.clips.every((clip) => {
+					const data = assets.get(timeline.nodes[track.node].asset ?? "")!.data;
+					return data.findAnimation(resolveVariantAnimation(data, clip.name, ui.playbackVariant));
+				}),
 			)
 		) {
 			for (const manager of managers) manager.dispose();
@@ -443,6 +447,11 @@ export function useGameCutscene(
 						: settings.mixDuration
 					: null;
 				let entry;
+				const clipName = resolveVariantAnimation(
+					skeleton.data,
+					clip.name,
+					ui.playbackVariant,
+				);
 				if (
 					!state.getCurrent(index) &&
 					duration !== null &&
@@ -451,14 +460,14 @@ export function useGameCutscene(
 					state.setEmptyAnimation(index, 0);
 					entry = state.addAnimation(
 						index,
-						clip.name,
+						clipName,
 						clip.loop ?? false,
 						0,
 					);
 				} else {
 					entry = state.setAnimation(
 						index,
-						clip.name,
+						clipName,
 						clip.loop ?? false,
 					);
 				}
@@ -889,6 +898,13 @@ void main() {
 			texture,
 		);
 	}
+
+	watch(
+		() => ui.playbackVariant,
+		() => {
+			if (active.value) animationTime = -1;
+		},
+	);
 
 	function draw() {
 		if (!player || !active.value || !scene) return false;

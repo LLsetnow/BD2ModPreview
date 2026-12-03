@@ -5,6 +5,7 @@ import { ref, readonly, watch } from 'vue'
 import { getVersion } from '@tauri-apps/api/app';
 import { useI18n } from 'vue-i18n';
 import { invoke } from '@tauri-apps/api/core';
+import type { PlaybackVariant } from '../utils/animationVariant';
 
 export const useUIStore = defineStore('ui', () => {
   const { locale } = useI18n()
@@ -19,6 +20,7 @@ export const useUIStore = defineStore('ui', () => {
   const skillSfxAudio = useLocalStorage('SKILL_SFX_AUDIO', true)
   const skillSfxVolume = useLocalStorage('SKILL_SFX_VOLUME', 80)
   const datingPointStyle = useLocalStorage('DATING_POINT_STYLE', { clickColor: '#ffffff', dragColor: '#ffffff', size: 100 }, { mergeDefaults: true })
+  const playbackVariant = useLocalStorage<PlaybackVariant>('PLAYBACK_VARIANT', 'v3')
 
   const theme = useLocalStorage('APP_THEME', 'dark-3')
   const language = useLocalStorage<string>('APP_LANGUAGE', 'en_US', { writeDefaults: false })
@@ -101,6 +103,7 @@ export const useUIStore = defineStore('ui', () => {
 
   return {
     datingPointStyle,
+    playbackVariant,
     datingAudio,
     standingInteractions,
     standingAudio,

@@ -76,6 +76,14 @@
     "illustrationShow": "Automatically show matching illustration backgrounds",
     "illustrationShowHelp": "Use the costume’s original background for standing illustrations. You can switch it off in each preview."
   },
+  "playbackVariantSettings": {
+    "title": "Playback version",
+    "label": "Animation playback version",
+    "help": "V1 is 18-, V2 is 18+, and V3 is 19+. Defaults to V3; falls back to the base animation if a character has no matching variant.",
+    "v1": "V1 (18-)",
+    "v2": "V2 (18+)",
+    "v3": "V3 (19+)"
+  },
     "datingPointSettings": {"click": "Click points", "drag": "Drag points", "colorHelp": "Color of the indicator and area box.", "size": "Point size", "sizeHelp": "Changes the indicator size, not the interaction area.", "reset": "Reset to default"},
     "whatsNew": {
         "screenshot": "Save any preview as a PNG image from the right-click menu.",
