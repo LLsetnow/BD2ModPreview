@@ -1,3 +1,4 @@
+# Static Vite site deployment for the online branch.
 name: Deploy GitHub Pages
 
 on:
