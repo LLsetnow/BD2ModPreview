@@ -220,7 +220,7 @@ export function useDatingAudio() {
 			);
 		});
 		void playEvents(
-			[voice ? `event:/Voices/${voice}_KR` : undefined, sound("FX")],
+			[voice, sound("FX")],
 			loops,
 		);
 	}
