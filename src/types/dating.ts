@@ -92,5 +92,9 @@ export interface DatingRegion {
 
 export interface DatingAudio {
   points: Record<string, Record<string, string[] | number | number[]>>
-  events: Record<string, { file: string; loop: boolean }>
+  events: Record<string, {
+    file: string
+    loop: boolean
+    languages?: Partial<Record<'ja-JP' | 'ko-KR', string>>
+  }>
 }

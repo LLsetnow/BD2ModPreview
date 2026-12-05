@@ -75,7 +75,9 @@ export function useDatingAudio() {
 		clearTimeout(completedTimer);
 		const hashes = [
 			...new Set(
-				Object.values(scene?.events ?? {}).map((clip) => clip.file),
+				Object.values(scene?.events ?? {}).map(
+					(clip) => clip.languages?.[ui.standingVoiceLanguage] ?? clip.file,
+				),
 			),
 		];
 		audioProgress.value = {
@@ -142,7 +144,8 @@ export function useDatingAudio() {
 		if (!ui.datingAudio || !scene || !context) return;
 		const clips = events.flatMap((event, index) => {
 			const clip = event ? scene?.events[event] : undefined;
-			const buffer = clip ? buffers.get(clip.file) : undefined;
+			const file = clip?.languages?.[ui.standingVoiceLanguage] ?? clip?.file;
+			const buffer = file ? buffers.get(file) : undefined;
 			return buffer ? [{ buffer, loop: loops[index] ?? false }] : [];
 		});
 		if (!clips.length) return;
@@ -200,6 +203,14 @@ export function useDatingAudio() {
 			return names?.[index];
 		};
 		const voice = sound("Voice");
+		const voiceEvent = voice
+			? [
+					voice,
+					`event:/Voices/${voice}_${ui.standingVoiceLanguage === "ko-KR" ? "KR" : "JP"}`,
+					`event:/Voices/${voice}_KR`,
+					`event:/Voices/${voice}_JP`,
+				].find((event) => scene?.events[event])
+			: undefined;
 		const loops = ["Voice", "FX"].map((kind) => {
 			const flags = row[
 				`isLoopLongPressLoop${kind === "FX" ? "Fx" : kind}`
@@ -210,14 +221,14 @@ export function useDatingAudio() {
 			);
 		});
 		void playEvents(
-			[voice ? `event:/Voices/${voice}_KR` : undefined, sound("FX")],
+			[voiceEvent, sound("FX")],
 			loops,
 		);
 	}
 
 	watch(
-		() => ui.datingAudio,
-		(value) => {
+		() => [ui.datingAudio, ui.standingVoiceLanguage] as const,
+		([value]) => {
 			if (value) void preload();
 			else {
 				stop();

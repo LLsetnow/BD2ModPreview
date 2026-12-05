@@ -682,6 +682,20 @@ export function useDatingInteractions(
 			drag.started = true;
 			playReaction(drag.point.animations[0]);
 			audio.play(drag.point, "click", 0);
+			// The published dating23 prefab includes this tool14 drag point but
+			// its destination RectTransforms are not present in the exported scene
+			// data. Treat the deliberate drag gesture itself as the transition so
+			// the interaction remains usable without guessed destination geometry.
+			if (
+				sceneId.value === "illust_dating23" &&
+				drag.point.group === 3 &&
+				drag.point.id === 27 &&
+				drag.point.tool === 14
+			) {
+				changeGroup(drag.point);
+				event.preventDefault();
+				return true;
+			}
 		}
 		const bone = player.skeleton.findBone(drag.point.bone);
 		const world = position(event);

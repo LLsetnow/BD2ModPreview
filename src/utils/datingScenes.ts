@@ -4,8 +4,6 @@ function restoreDating23Tool14(scene: DatingScene) {
 	if (scene.points.some(point => point.group === 3 && point.id === 27 && point.tool === 14)) return;
 
 	const corners = [[-500, -2500], [-500, 2500], [500, 2500], [500, -2500]];
-	const targetLeft = [[-2760, -2304], [-2760, 2696], [-1260, 2696], [-1260, -2304]];
-	const targetRight = [[1253, -2294], [1253, 2706], [2753, 2706], [2753, -2294]];
 	const point: DatingPoint = {
 		id: 27,
 		key: "1918110050921433625",
@@ -23,14 +21,8 @@ function restoreDating23Tool14(scene: DatingScene) {
 		nextGroup: 4,
 		motions: ["motion3_27", "motion3_27"],
 		collider: corners.map(corner => [...corner]),
-		destinations: [
-			{ bone: "idle3", corners: targetLeft },
-			{ bone: "idle3", corners: targetRight },
-		],
-		zone: {
-			bone: "idle3",
-			corners: [[-2465, -2301], [-2465, 2699], [2535, 2699], [2535, -2301]],
-		},
+		destinations: [],
+		zone: null,
 		gauge: {
 			IsOn: false,
 			InteractableMinMaxRange: { x: 0, y: 100 },
