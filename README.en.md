@@ -50,7 +50,7 @@ If a character or animation does not have a matching `_v2` or `_v3` variant, the
 
 ## Local asset library
 
-In **Settings**, select the root of your Brown-Dust-2-Asset folder. Recognized character Mods can reuse the original costume backgrounds and audio from that library.
+Preview uses the shared asset library configured in BD2ModManager when available. With no shared directory configured, Preview creates a `Brown-Dust-2-Asset` folder for assets downloaded on demand. The release creates it beside `BD2ModPreview.exe`, and development mode creates it in the project root. Recognized character Mods can reuse the original costume backgrounds and audio from that library.
 
 The relevant layout is:
 

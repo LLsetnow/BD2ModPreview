@@ -1,4 +1,4 @@
-use crate::asset_library::{self, AssetLibrary};
+use crate::asset_library::{self, AssetLibrary, AssetLibraryRoot};
 use percent_encoding::{utf8_percent_encode, NON_ALPHANUMERIC};
 use std::{
     fs,
@@ -73,7 +73,7 @@ fn official_file(path: &str) -> Result<(&str, &str), String> {
     Ok((directory, name(file)?))
 }
 
-async fn download_asset(root: &Path, directory: &str, file: &str) -> Result<Vec<u8>, String> {
+async fn download_asset(root: &AssetLibraryRoot, directory: &str, file: &str) -> Result<Vec<u8>, String> {
     let encoded = utf8_percent_encode(file, NON_ALPHANUMERIC);
     let response = asset_library::serve(Some(root.to_owned()), format!("{directory}/{encoded}")).await;
     if !response.status().is_success() {
@@ -108,17 +108,22 @@ pub async fn open_in_modder(
         if directory != atlas_directory {
             return Err("The skeleton and atlas are in different folders.".into());
         }
-        let root = app.state::<AssetLibrary>().root().unwrap_or(
-            app.path().app_cache_dir().map_err(|error| error.to_string())?.join("modder-sources"),
-        );
-        fs::create_dir_all(&root).map_err(|error| error.to_string())?;
+        let root = if let Some(root) = app.state::<AssetLibrary>().selection() {
+            root
+        } else {
+            AssetLibraryRoot {
+                path: app.path().app_cache_dir().map_err(|error| error.to_string())?.join("modder-sources"),
+                shared: false,
+            }
+        };
+        fs::create_dir_all(&root.path).map_err(|error| error.to_string())?;
         let atlas_bytes = download_asset(&root, directory, atlas).await?;
         let pages = atlas_pages(&atlas_bytes)?;
         let _ = download_asset(&root, directory, skeleton).await?;
         for page in pages {
             let _ = download_asset(&root, directory, page).await?;
         }
-        resolve_official_directory(&root, directory)?
+        resolve_official_directory(&root.path, directory)?
     };
     let mut command = Command::new(exe);
     command.arg("--open").arg(project);

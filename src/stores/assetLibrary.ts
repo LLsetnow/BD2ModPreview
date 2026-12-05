@@ -4,7 +4,7 @@ import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { libraryAssetUrl } from '../utils/assetLibraryUrls'
 
 export const useAssetLibraryStore = defineStore('assetLibrary', () => {
-  const rootDirectory = ref('')
+  const rootDirectory = ref<string | null>(null)
   const activeRoot = ref('')
   const error = ref('')
   let ready: Promise<void> = Promise.resolve()
@@ -12,9 +12,9 @@ export const useAssetLibraryStore = defineStore('assetLibrary', () => {
   let generation = 0
   watch(rootDirectory, directory => {
     const request = ++generation
-    ready = invoke('set_asset_library_root', { directory }).then(() => {
+    ready = invoke<string>('set_asset_library_root', { directory: directory ?? '' }).then(root => {
       if (request !== generation) return
-      activeRoot.value = directory.trim(); error.value = ''
+      activeRoot.value = root; error.value = ''
     }).catch(cause => {
       if (request !== generation) return
       activeRoot.value = ''; error.value = String(cause)
@@ -32,7 +32,7 @@ export const useAssetLibraryStore = defineStore('assetLibrary', () => {
     return initializing ??= (async () => {
       try {
         const directory = await invoke<string | null>('get_shared_asset_library_root')
-        if (!rootDirectory.value && directory) rootDirectory.value = directory
+        if (rootDirectory.value === null) rootDirectory.value = directory ?? ''
         await ready
       } catch (cause) {
         error.value = String(cause)

@@ -56,7 +56,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(asset_library::AssetLibrary::default())
         .register_asynchronous_uri_scheme_protocol("bd2library", |context, request, responder| {
-            let root = context.app_handle().state::<asset_library::AssetLibrary>().root();
+            let root = context.app_handle().state::<asset_library::AssetLibrary>().selection();
             let path = request.uri().path().to_string();
             tauri::async_runtime::spawn(async move {
                 responder.respond(asset_library::serve(root, path).await);

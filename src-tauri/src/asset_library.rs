@@ -6,19 +6,24 @@ static TEMP_FILE_ID: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Default)]
 pub struct AssetLibrary {
-    root: Mutex<Option<PathBuf>>,
+    root: Mutex<Option<AssetLibraryRoot>>,
+}
+
+#[derive(Clone)]
+pub struct AssetLibraryRoot {
+    pub(crate) path: PathBuf,
+    pub(crate) shared: bool,
 }
 
 impl AssetLibrary {
-    pub fn root(&self) -> Option<PathBuf> { self.root.lock().ok().and_then(|root| root.clone()) }
-    fn set_root(&self, directory: &str) -> Result<(), String> {
-        let result = validate_root(directory);
-        let mut current = self.root.lock().map_err(|e| e.to_string())?;
-        match result {
-            Ok(root) => { *current = root; Ok(()) },
-            Err(error) => { *current = None; Err(error) },
-        }
+    pub fn selection(&self) -> Option<AssetLibraryRoot> {
+        self.root.lock().ok()?.clone()
     }
+
+    pub fn root(&self) -> Option<PathBuf> {
+        self.selection().map(|root| root.path)
+    }
+
     pub fn file(&self, relative: &str) -> Option<PathBuf> {
         let root = self.root()?;
         let path = fs::canonicalize(root.join(relative)).ok()?;
@@ -26,19 +31,47 @@ impl AssetLibrary {
     }
 }
 
-fn validate_root(directory: &str) -> Result<Option<PathBuf>, String> {
-    if directory.trim().is_empty() { return Ok(None); }
-    let path = Path::new(directory.trim());
+fn validate_root(path: &Path) -> Result<PathBuf, String> {
     if !path.is_absolute() { return Err("Choose an absolute asset library folder".into()); }
     fs::create_dir_all(path).map_err(|e| format!("Could not create asset library: {e}"))?;
     let root = fs::canonicalize(path).map_err(|e| format!("Could not open asset library: {e}"))?;
     if !root.is_dir() { return Err("Choose an asset library folder".into()); }
-    Ok(Some(root))
+    Ok(root)
+}
+
+fn preview_directory() -> Result<PathBuf, String> {
+    if tauri::is_dev() {
+        return Ok(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."));
+    }
+    let executable = std::env::current_exe().map_err(|e| e.to_string())?;
+    executable.parent()
+        .map(Path::to_path_buf)
+        .ok_or_else(|| "Could not locate BD2ModPreview".into())
+}
+
+fn select_root(
+    directory: &str,
+    preview_directory: impl FnOnce() -> Result<PathBuf, String>,
+) -> Result<AssetLibraryRoot, String> {
+    let directory = directory.trim();
+    let shared = !directory.is_empty();
+    let path = if shared {
+        PathBuf::from(directory)
+    } else {
+        preview_directory()?.join("Brown-Dust-2-Asset")
+    };
+    Ok(AssetLibraryRoot {
+        path: validate_root(&path)?,
+        shared,
+    })
 }
 
 #[tauri::command]
-pub fn set_asset_library_root(state: tauri::State<AssetLibrary>, directory: String) -> Result<(), String> {
-    state.set_root(&directory)
+pub fn set_asset_library_root(state: tauri::State<AssetLibrary>, directory: String) -> Result<String, String> {
+    let mut current = state.root.lock().map_err(|e| e.to_string())?;
+    let selected = select_root(&directory, preview_directory);
+    *current = selected.as_ref().ok().cloned();
+    selected.map(|root| root.path.to_string_lossy().into_owned())
 }
 
 #[tauri::command]
@@ -120,15 +153,16 @@ fn response(status: u16, content_type: &str, bytes: Vec<u8>) -> Response<Vec<u8>
         .header("Cache-Control", "no-store").body(bytes).expect("valid asset response")
 }
 
-pub async fn serve(root: Option<PathBuf>, encoded: String) -> Response<Vec<u8>> {
+pub async fn serve(root: Option<AssetLibraryRoot>, encoded: String) -> Response<Vec<u8>> {
     let relative = match relative_path(&encoded) { Ok(path) => path, Err(error) => return response(400, "text/plain", error.into_bytes()) };
     let Some(content_type) = mime(&relative) else { return response(400, "text/plain", b"Unsupported asset type".to_vec()) };
-    let Some(root) = root else { return response(503, "text/plain", b"Asset library is not configured".to_vec()) };
-    // Manager installs these catalogs together after choosing the game version.
-    // An individual Preview request must never replace one with a newer file.
-    let manager_catalog = matches!(relative.as_str(),
-        "catalog-manifest.json" | "characters.json" | "index.json" | "modmanager.json" | "modpreview.json"
-        | "audio/char/index.json" | "audio/cutscene/index.json" | "audio/dating/index.json");
+    let Some(AssetLibraryRoot { path: root, shared }) = root else {
+        return response(503, "text/plain", b"Asset library is not configured".to_vec());
+    };
+    let version_catalog = matches!(relative.as_str(),
+        "catalog-manifest.json" | "characters.json" | "index.json" | "modmanager.json" | "modpreview.json");
+    let manager_catalog = version_catalog || matches!(relative.as_str(),
+        "audio/char/index.json" | "audio/cutscene/index.json" | "audio/dating/index.json");
     let local_relative = relative.clone();
     let local_root = root.clone();
     match tauri::async_runtime::spawn_blocking(move || -> Result<Option<Vec<u8>>, String> {
@@ -153,18 +187,26 @@ pub async fn serve(root: Option<PathBuf>, encoded: String) -> Response<Vec<u8>> 
         Err(error) => return response(500, "text/plain", error.to_string().into_bytes()),
         _ => {},
     }
-    if manager_catalog && !matches!(relative.as_str(), "audio/char/index.json" | "audio/cutscene/index.json" | "audio/dating/index.json") {
+    // Manager installs the catalog files together for the selected game version.
+    if shared && version_catalog {
         return response(404, "text/plain", format!("Asset catalog has not been installed: {relative}").into_bytes());
     }
     if manager_catalog && root.join("catalog-manifest.json").exists() {
         return response(404, "text/plain", format!("Asset catalog is pending an update: {relative}").into_bytes());
     }
     let client = reqwest::Client::builder().timeout(Duration::from_secs(30)).build().unwrap_or_default();
-    for base in ["https://raw.githubusercontent.com/LLsetnow/Brown-Dust-2-Asset/refs/heads/master/", "https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/"] {
+    let github = "https://raw.githubusercontent.com/LLsetnow/Brown-Dust-2-Asset/refs/heads/master/";
+    let cdn = "https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/";
+    let sources = if version_catalog { [cdn, github] } else { [github, cdn] };
+    for base in sources {
         if let Ok(remote) = client.get(format!("{base}{relative}")).send().await {
             if remote.status().is_success() && remote.content_length().unwrap_or(0) <= 64 * 1024 * 1024 {
                 if let Ok(bytes) = remote.bytes().await {
                     if bytes.len() <= 64 * 1024 * 1024 {
+                        // Standalone Preview requests the current catalog on startup.
+                        if version_catalog {
+                            return response(200, content_type, bytes.to_vec());
+                        }
                         let downloaded = bytes.to_vec();
                         let root = root.clone();
                         let relative = relative.clone();
@@ -199,11 +241,31 @@ mod tests {
         let root = std::env::temp_dir().join(format!("bd2-library-test-{}", std::process::id()));
         fs::create_dir_all(root.join("ui")).unwrap();
         fs::write(root.join("ui/texture page.png"), b"local asset").unwrap();
-        let canonical = validate_root(root.to_str().unwrap()).unwrap().unwrap();
+        let canonical = validate_root(&root).unwrap();
         assert_eq!(read_local(&canonical, "ui/texture page.png").unwrap().unwrap(), b"local asset");
         assert!(read_local(&canonical, "ui/missing.png").unwrap().is_none());
-        assert!(validate_root("relative").is_err());
-        assert!(validate_root("").unwrap().is_none());
+        assert!(validate_root(Path::new("relative")).is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn creates_a_preview_cache_only_when_the_shared_directory_is_unset() {
+        let root = std::env::temp_dir().join(format!("bd2-preview-cache-test-{}", std::process::id()));
+        let cache = root.join("Brown-Dust-2-Asset");
+        let shared = root.join("shared");
+
+        let selected = select_root(shared.to_str().unwrap(), || panic!("shared directory takes priority")).unwrap();
+        assert!(selected.shared);
+        assert_eq!(selected.path, fs::canonicalize(&shared).unwrap());
+        assert!(!cache.exists());
+
+        let selected = select_root("  ", || Ok(root.clone())).unwrap();
+        assert!(!selected.shared);
+        assert_eq!(selected.path, fs::canonicalize(&cache).unwrap());
+        let relative = "spine-4.2/char/example/example.atlas";
+        save_local(&selected.path, relative, b"downloaded asset").unwrap();
+        assert_eq!(fs::read(cache.join(relative)).unwrap(), b"downloaded asset");
+        assert!(!shared.join(relative).exists());
         fs::remove_dir_all(root).unwrap();
     }
 }
