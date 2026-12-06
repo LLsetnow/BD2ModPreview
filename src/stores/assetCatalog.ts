@@ -73,16 +73,21 @@ export const useAssetCatalogStore = defineStore('assetCatalog', () => {
   const { logMessage } = useLogger()
   const catalog = shallowRef<PreviewAssetCatalog | null>(null)
   let request: Promise<PreviewAssetCatalog | null> | undefined
-  let requestedRoot = ''
+  let requestedDirectory: string | null = null
   let generation = 0
 
   async function load(): Promise<PreviewAssetCatalog | null> {
+    const directory = library.rootDirectory
+    if (requestedDirectory !== directory) {
+      requestedDirectory = directory
+      catalog.value = null
+      request = undefined
+      generation++
+    }
     await library.ready()
-    const root = String(library.activeRoot || '')
-    if (catalog.value && requestedRoot === root) return catalog.value
-    if (request && requestedRoot === root) return request
-    if (requestedRoot !== root) catalog.value = null
-    requestedRoot = root
+    if (directory !== library.rootDirectory) return null
+    if (catalog.value) return catalog.value
+    if (request) return request
     const current = ++generation
     request = (async () => {
       try {
@@ -92,11 +97,13 @@ export const useAssetCatalogStore = defineStore('assetCatalog', () => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const value = await response.json()
         if (!isCatalog(value)) throw new Error('Invalid modpreview.json catalog')
-        if (current === generation) catalog.value = value
+        if (current !== generation) return null
+        catalog.value = value
         return value
       } catch (error) {
+        if (current !== generation) return null
         logMessage(`Could not load asset catalog: ${String(error)}`, 'warning')
-        return current === generation ? catalog.value : null
+        return null
       } finally {
         if (current === generation) request = undefined
       }

@@ -95,7 +95,6 @@ pub fn run() {
             ipc::enable_mod_on_bd2mm,
             dating_audio::get_dating_audio,
             asset_library::set_asset_library_root,
-            asset_library::get_shared_asset_library_root,
             modder::is_modder_available,
             modder::open_in_modder,
             game_backgrounds::get_game_background,
