@@ -92,6 +92,7 @@
         "datingAudio": "为约会互动添加了韩语语音和音效，可在设置中开启或关闭。",
         "previewErrors": "预览错误提示更加清晰，说明失败原因，并提供文件详情和重试按钮。",
         "versionLabel": "版本",
+        "releaseHistory": "查看 GitHub 发布记录",
         "changelog": "更新日志",
         "pointAppearance": "在设置中自定义点击和拖动互动点的颜色与大小。区域框使用相同的颜色。",
         "dragPosition": "对于支持保留位置的互动，拖动后会停留在松开时的位置。",

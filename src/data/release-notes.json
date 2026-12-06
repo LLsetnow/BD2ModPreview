@@ -1,0 +1,46 @@
+[
+  {
+    "tag_name": "v1.0.14",
+    "body_html": "<h2>更新内容</h2>\n<ul>\n<li>Preview 可以独立运行并缓存美术资源。未配置共享素材库时，按需下载的素材会保存到程序目录下的 <code>Brown-Dust-2-Asset</code>。已配置共享素材库时，Preview 优先使用共享目录。</li>\n<li>修复部分约会姿势工具无法触发、约会语音加载失败，以及互动结束时姿势未正确切换的问题。</li>\n</ul>\n<h2>Windows x64 下载</h2>\n<ul>\n<li><code>BD2ModPreview.exe</code> 为便携版，可直接运行。</li>\n<li><code>BD2ModPreview_1.0.14_x64-setup.exe</code> 和 <code>BD2ModPreview_1.0.14_x64_en-US.msi</code> 为安装版。</li>\n</ul>"
+  },
+  {
+    "tag_name": "v1.0.13",
+    "body_html": "<ul>\n<li><strong>约会互动鼠标控制</strong>：左键专注交互点击与拖拽（不再触发画布平移），右键单机打开上下文菜单、右键长按或拖动用于平移画布。</li>\n<li><strong>拖拽目标与姿势切换优化</strong>：完善拖拽区域限制与多目标碰撞命中反馈，兼容未按 Spine 比例缩放的拖拽半径（如 <code>illust_dating23</code>），支持 <code>nextGroup</code> 为 0 且配置过渡动作时的顺序姿势切换。</li>\n<li><strong>互动区域框显示控制</strong>：仅在开启「显示互动区域」开关时显示交互区域框、拖拽范围框与目的区域框。</li>\n<li><strong>设置界面优化</strong>：支持设置弹窗内容在窗口高度较小时滚动浏览。</li>\n</ul>"
+  },
+  {
+    "tag_name": "v1.0.12",
+    "body_html": "<p>「在 BD Modder 中打开」统一直接打开原始路径（本地 MOD 原文件夹或官方素材库/缓存目录），不再向 <code>modder-projects</code> 复制临时单姿势副本。</p>"
+  },
+  {
+    "tag_name": "v1.0.11",
+    "body_html": "<p>在图层按钮右侧添加「在 BD Modder 中打开」，由管理器检测到 BD Modder 时显示。<br>\n支持直接打开本地 MOD，官方素材会创建可编辑副本，并传递当前 Spine 动画。</p>"
+  },
+  {
+    "tag_name": "v1.0.10",
+    "body_html": "<h2>更新内容</h2>\n<ul>\n<li>重新设计设置窗口，按类别组织选项。</li>\n<li>增加 V1、V2、V3 播放版本设置，适用于立绘、技能动画和约会内容。默认使用 V3，缺少所选变体时回退到原动画。</li>\n<li>更新内置离线角色目录。</li>\n</ul>\n<p>Windows x64 提供便携版 <code>BD2ModPreview.exe</code>、NSIS 安装包和 MSI 安装包。BD2ModManager 自动更新使用便携版。</p>"
+  },
+  {
+    "tag_name": "v1.0.9",
+    "body_html": "<h2>更新内容</h2>\n<ul>\n<li>移除赞助提示、机器码读取、激活码表单及远程授权请求。</li>\n<li>从已配置的素材库加载约会互动场景。已有 audio/dating 场景 JSON 仍可使用。</li>\n<li>配套 BD2ModManager 4.3.5。Windows x64 提供独立可执行文件、NSIS 安装包和 MSI 安装包。</li>\n</ul>"
+  },
+  {
+    "tag_name": "v1.0.8",
+    "body_html": "<p>从 ModManager 配置的素材库读取共享 JSON，涵盖角色、立绘、技能、约会、背景及小游戏。技能时间轴按需加载，支持本地缓存。</p>\n<p>实现： <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6539294478\" data-permission-text=\"Title is private\" data-url=\"https://github.com/LLsetnow/BD2ModPreview/issues/2\" data-hovercard-type=\"pull_request\" data-hovercard-url=\"/LLsetnow/BD2ModPreview/pull/2/hovercard\" href=\"https://github.com/LLsetnow/BD2ModPreview/pull/2\">#2</a></p>"
+  },
+  {
+    "tag_name": "v1.0.7",
+    "body_html": "<p><strong>Full Changelog</strong>: <a class=\"commit-link\" href=\"https://github.com/LLsetnow/BD2ModPreview/compare/v1.0.6...v1.0.7\"><tt>v1.0.6...v1.0.7</tt></a></p>"
+  },
+  {
+    "tag_name": "v1.0.6",
+    "body_html": ""
+  },
+  {
+    "tag_name": "v1.0.5-local.2",
+    "body_html": "<h1>BD2ModPreview 1.0.5-local.2</h1>\n<p>Windows x64 release.</p>\n<h2>Changes</h2>\n<ul>\n<li>Receive the asset library path from BD2ModManager when opened from the manager, and use that path as the live resource root.</li>\n<li>Download missing assets, voice files, backgrounds, and dating audio from <a href=\"https://github.com/LLsetnow/Brown-Dust-2-Asset\">LLsetnow/Brown-Dust-2-Asset</a> into the selected library.</li>\n<li>Keep downloaded resource files in the configured asset library instead of AppData.</li>\n</ul>\n<h2>Downloads</h2>\n<ul>\n<li>BD2ModPreview_1.0.5-local.2_x64-setup.exe is the Windows installer.</li>\n<li>BD2ModPreview.exe is the standalone executable used by BD2ModManager to open/update ModPreview.</li>\n<li>Verify both downloads with SHA256SUMS.txt.</li>\n</ul>"
+  },
+  {
+    "tag_name": "v1.0.5-local.1",
+    "body_html": "<p>Windows x64 本地分支版本：1.0.5-local.1</p>\n<ul>\n<li>移除动画菜单中的“完整播放技能”按钮，保留普通动画、自定义序列和音频预览。</li>\n<li>设置页统一为一个可选择的素材库根目录，支持从 Brown-Dust-2-Asset 本地读取模型、纹理、头像、约会音频和背景；文件缺失时保留在线回退。</li>\n<li>缺失骨骼的模组优先从素材库补全；约会音频与过场背景继续校验哈希。</li>\n<li>保留已授权约会配置的 JSON 导出，并可选择导出位置。</li>\n</ul>\n<p>使用说明：</p>\n<ul>\n<li>安装版：下载 BD2ModPreview_1.0.5-local.1_x64-setup.exe。</li>\n<li>独立运行或供 Manager 使用：下载 BD2ModPreview.exe。</li>\n<li>在设置中选择素材库根目录（例如 F:\\Neowiz\\Brown-Dust-2-Asset-master）。素材和已授权配置不随安装包发布。</li>\n</ul>\n<p>验证：前端类型检查与生产构建通过，Rust 单元测试 3 项通过，资产 URL 测试 4 项通过；SHA256SUMS.txt 可用于核对下载文件。</p>"
+  }
+]
