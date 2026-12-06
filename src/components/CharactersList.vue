@@ -194,8 +194,9 @@ function getCharacterUrl(character: Character, type: keyof typeof ENDPOINTS): { 
 		}
 		case 'dating': {
 			const name = `illust_dating${character.dating_id}`
-			const assets = assetCatalog.catalog?.datingAssets ?? (fallbackDatingAssets as Record<string, string[]>)
-			const skeleton = assets[name]?.[0] ?? name
+			const skeleton = assetCatalog.catalog?.datingAssets[name]?.[0]
+				?? (fallbackDatingAssets as Record<string, string[]>)[name]?.[0]
+				?? name
 			filename = `${skeleton}/${skeleton}`
 			break
 		}

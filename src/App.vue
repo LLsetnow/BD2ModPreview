@@ -182,6 +182,10 @@ function moveResize(event: PointerEvent) {
   target[index + 1] = pair - first
 }
 
+watch(() => assetLibrary.rootDirectory, () => {
+  void Promise.allSettled([assetCatalog.load(), charactersStore.loadCharacters()])
+})
+
 onMounted(async () => {
   clearLogs()
 
@@ -191,19 +195,11 @@ onMounted(async () => {
   await loadFromCli()
   await uiStore.loadLanguage()
 
-  async function initializeAssetData() {
-    try {
-      await modManager.initialize()
-    } catch (error) {
-      logMessage(`Could not connect to Mod Manager: ${error}`, 'warning')
-    }
-    await Promise.allSettled([assetCatalog.load(), charactersStore.loadCharacters()])
-  }
-
-  // Asset metadata is loaded after Mod Manager supplies the configured shared asset directory.
   void Promise.allSettled([
     initializeDragAndDrop(),
-    initializeAssetData(),
+    modManager.initialize().catch(error => {
+      logMessage(`Could not connect to Mod Manager: ${error}`, 'warning')
+    }),
   ])
 
   await uiStore.shouldShowWhatsNew()

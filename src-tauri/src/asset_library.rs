@@ -74,13 +74,6 @@ pub fn set_asset_library_root(state: tauri::State<AssetLibrary>, directory: Stri
     selected.map(|root| root.path.to_string_lossy().into_owned())
 }
 
-#[tauri::command]
-pub fn get_shared_asset_library_root() -> Option<String> {
-    let directory = PathBuf::from(std::env::var_os("APPDATA")?).join("LLsetnow").join("BD2AssetLibrary");
-    let value = fs::read_to_string(directory.join("root.txt")).ok()?;
-    Path::new(value.trim()).is_absolute().then(|| value.trim().to_owned())
-}
-
 fn relative_path(encoded: &str) -> Result<String, String> {
     let path = percent_decode_str(encoded).decode_utf8().map_err(|_| "Invalid asset path")?;
     let path = path.trim_start_matches('/');

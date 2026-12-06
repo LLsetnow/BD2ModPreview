@@ -113,6 +113,7 @@
             "datingAudio": "Added Korean voices and sound effects to dating interactions. You can turn them on or off in Settings.",
             "previewErrors": "Clearer preview errors explain what failed, with file details and a Retry button.",
         "versionLabel": "Version",
+        "releaseHistory": "View GitHub releases",
         "changelog": "Changelog",
         "pointAppearance": "Customize click and drag point colors and size in Settings. Area boxes use the same colors.",
         "dragPosition": "Dragging now keeps the released position for interactions that support it.",

@@ -3,6 +3,8 @@
     lang="ts"
 >
 import { useI18n } from "vue-i18n"
+import { getVersion } from "@tauri-apps/api/app"
+import { openReleaseLink, useReleaseNotes } from "../../composables/useReleaseNotes"
 import { openUrl } from "@tauri-apps/plugin-opener"
 import { X, Info } from "@lucide/vue"
 import {
@@ -14,7 +16,7 @@ import {
     TransitionChild
 } from "@headlessui/vue"
 
-defineProps<{
+const props = defineProps<{
     show: boolean
 }>()
 
@@ -24,104 +26,11 @@ defineEmits<{
 
 const { t } = useI18n()
 
-const otherUpdates = [
-    "datingControls",
-    "assetLoadingFix",
-    "groupCameraFix",
-    "minigames",
-    "controls",
-    "syncGroups",
-    "sequences",
-    "layers",
-    "cutscenes",
-    "modManager",
-    "interface",
-    "themes",
-    "folders",
-    "characters",
-    "cutsceneVisibilityFix",
-    "datingFixes"
-]
+const releaseNotes = useReleaseNotes(() => props.show, getVersion)
 
-const versions = [
-    {
-        version: "1.0.5-beta.1",
-        highlights: [],
-        changelog: [
-            "whatsNew.screenshot",
-            "whatsNew.loadChecklist",
-            "whatsNew.translatedErrors"
-        ]
-    },
-    {
-        version: "1.0.4",
-        highlights: [
-            {
-                title: "whatsNew.gameCutscenesTitle",
-                description: "whatsNew.gameCutscenesDescription",
-                video: "/docs/gameCutscene.mp4"
-            },
-            {
-                title: "whatsNew.backgroundsPanelTitle",
-                description: "whatsNew.backgroundsPanelDescription",
-                image: "/docs/gameBackgrounds.jpg"
-            }
-        ],
-        changelog: [
-            "whatsNew.cutsceneLook",
-            "whatsNew.recordedCutscenes",
-            "whatsNew.downloadedBackgrounds"
-        ]
-    },
-    {
-        version: "1.0.3",
-        highlights: [],
-        changelog: [
-            "whatsNew.cutsceneUpdates",
-            "whatsNew.newCutscenes",
-            "whatsNew.audioRetry",
-            "whatsNew.gameBackgrounds",
-            "whatsNew.backgroundsPanel",
-            "whatsNew.framingFix",
-            "whatsNew.skeletonPaths"
-        ]
-    },
-    {
-        version: "1.0.2",
-        highlights: [],
-        changelog: [
-            "whatsNew.datingAudio",
-            "whatsNew.minigameAudio",
-            "whatsNew.previewErrors"
-        ]
-    },
-    {
-        version: "1.0.1",
-        highlights: [],
-        changelog: [
-            "whatsNew.pointAppearance",
-            "whatsNew.dragPosition",
-            "whatsNew.compactControls",
-            "whatsNew.settingsScrolling"
-        ]
-    },
-    {
-        version: "1.0.0",
-        highlights: [
-            {
-                title: "whatsNew.multiplePreviews",
-                description: "whatsNew.grid",
-                video: "/docs/resizeReorder.mp4"
-            },
-            {
-                title: "whatsNew.datingInteractions",
-                description: "whatsNew.dating",
-                video: "/docs/datingInteractions.mp4"
-            }
-        ],
-        changelog: otherUpdates.map(item => "whatsNew." + item)
-    }
-]
+function openNoteLink(event: MouseEvent) {
+    openReleaseLink(event, openUrl)
+}
 
 </script>
 
@@ -149,39 +58,16 @@ const versions = [
                         </div>
 
                         <DialogDescription as="div" class="updates-content">
-                            <section v-for="(release, index) in versions" :key="release.version"
-                                class="version" :class="{ latest: index === 0 }">
+                            <section v-for="(release, index) in releaseNotes" :key="release.version"
+                                class="version" :class="{ latest: index === 0 }" @click="openNoteLink">
                                 <div class="version-label">
                                     <span class="version-dot" aria-hidden="true" />
                                     <h3 class="version-number">
                                         <span class="version-caption">{{ t("whatsNew.versionLabel") }}</span>
-                                        {{ release.version }}
+                                        <a :href="release.url" class="release-version-link">{{ release.version }}</a>
                                     </h3>
                                 </div>
-
-                                <div class="updates-sections">
-                                    <section v-for="highlight in release.highlights" :key="highlight.title"
-                                        class="update-feature">
-                                        <h4 class="feature-title">{{ t(highlight.title) }}</h4>
-                                        <p class="feature-description">
-                                            {{ t(highlight.description) }}
-                                        </p>
-                                        <img v-if="highlight.image" :src="highlight.image" class="update-video" alt="" />
-                                        <video v-else :src="highlight.video" class="update-video" autoplay muted loop
-                                            playsinline preload="metadata" disablepictureinpicture />
-                                    </section>
-
-                                    <section class="updates-section">
-                                        <h4 v-if="release.highlights.length" class="feature-title">
-                                            {{ t("whatsNew.changelog") }}
-                                        </h4>
-                                        <ul class="updates-list" :class="{ 'changelog-only': !release.highlights.length }">
-                                            <li v-for="item in release.changelog" :key="item" class="update-item">
-                                                {{ t(item) }}
-                                            </li>
-                                        </ul>
-                                    </section>
-                                </div>
+                                <div class="release-body" v-html="release.html" />
                             </section>
                         </DialogDescription>
 
@@ -191,8 +77,8 @@ const versions = [
                                     <Info class="github-icon" aria-hidden="true" />
 
                                     <button type="button" class="github-link"
-                                        @click="openUrl('https://github.com/bruhnn/BD2ModManager/issues')">
-                                        {{ t("whatsNew.issue") }}
+                                        @click="openUrl('https://github.com/LLsetnow/BD2ModPreview/releases')">
+                                        {{ t("whatsNew.releaseHistory") }}
                                     </button>
                                 </div>
 
@@ -209,6 +95,51 @@ const versions = [
 </template>
 
 <style scoped>
+.release-version-link,
+.release-body :deep(a) {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.release-body :deep(img) {
+    max-width: 100%;
+    height: auto;
+}
+
+.release-body :deep(pre) {
+    overflow-x: auto;
+}
+
+.release-body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.release-body :deep(> * + *) {
+    margin-top: 8px;
+}
+
+.release-body :deep(h1),
+.release-body :deep(h2),
+.release-body :deep(h3) {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.release-body :deep(ul),
+.release-body :deep(ol) {
+    padding-inline-start: 1.4em;
+}
+
+.release-body :deep(ul) {
+    list-style: disc;
+}
+
+.release-body :deep(ol) {
+    list-style: decimal;
+}
+
 :global(.updates-modal) {
     position: relative;
     z-index: 10000;
@@ -346,69 +277,6 @@ const versions = [
 }
 
 
-.updates-sections {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-}
-
-.update-feature {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 0;
-}
-
-.feature-title {
-    font-size: 16px;
-    line-height: 24px;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.feature-description {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--text-secondary);
-}
-
-
-.update-video {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--border-default);
-    border-radius: 8px;
-    background: transparent;
-}
-
-
-.updates-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 12px;
-    padding-left: 20px;
-    list-style: disc;
-}
-
-.updates-list.changelog-only {
-    margin-top: 0;
-}
-
-.update-item {
-    padding-left: 4px;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--text-primary);
-}
-
-.update-item::marker {
-    color: var(--text-secondary);
-}
-
-
 .updates-footer {
     flex-shrink: 0;
     padding: 16px 24px;
@@ -523,9 +391,6 @@ const versions = [
         font-size: 18px;
     }
 
-    .updates-sections {
-        gap: 24px;
-    }
 
     .footer-content {
         gap: 12px;

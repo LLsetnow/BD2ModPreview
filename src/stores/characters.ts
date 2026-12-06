@@ -20,6 +20,7 @@ export const useCharactersStore = defineStore("characters", () => {
 
 	const characters = shallowRef<Character[]>([]);
 	const datingMap = shallowRef<DatingMap>({});
+	let loadGeneration = 0;
 
 	function getLocalizedName(names: LocalizedName) {
 		const language: Record<string, keyof LocalizedName> = {
@@ -41,7 +42,9 @@ export const useCharactersStore = defineStore("characters", () => {
 	}
 
 	async function loadCharacters() {
+		const generation = ++loadGeneration;
 		await library.ready()
+		if (generation !== loadGeneration) return
 		for (const url of [library.localUrl("characters.json"), "/data/characters.json"]) {
 			try {
 				const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000) })
@@ -51,10 +54,12 @@ export const useCharactersStore = defineStore("characters", () => {
 					!data.dating || typeof data.dating !== "object" || Array.isArray(data.dating)) {
 					throw new Error("Invalid characters.json catalog")
 				}
+				if (generation !== loadGeneration) return
 				characters.value = data.characters
 				datingMap.value = data.dating
 				return
 			} catch (error) {
+				if (generation !== loadGeneration) return
 				logMessage(`Could not read character catalog from ${url}: ${error}`, "warning")
 			}
 		}
