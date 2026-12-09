@@ -1,4 +1,12 @@
 {
+  "macPreview": {
+    "releaseNotes": "Open local Spine mods, compare animations, and browse official resources from the same macOS workspace.",
+    "openFile": "Open Mod File",
+    "officialResources": "Official Resources",
+    "modFiles": "Mod files",
+    "noAssets": "No Spine animations or images were found. Select a Mod folder, archive, or file.",
+    "openFailed": "Could not open the selected Mod. Check that the files are readable and the archive is intact."
+  },
   "loadError": {
   "titles": {
     "network": "Network error",

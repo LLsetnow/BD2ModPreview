@@ -3,6 +3,7 @@
     lang="ts"
 >
 import { useI18n } from "vue-i18n"
+import { isMac } from "../../utils/platform"
 import { getVersion } from "@tauri-apps/api/app"
 import { openReleaseLink, useReleaseNotes } from "../../composables/useReleaseNotes"
 import { openUrl } from "@tauri-apps/plugin-opener"
@@ -58,6 +59,9 @@ function openNoteLink(event: MouseEvent) {
                         </div>
 
                         <DialogDescription as="div" class="updates-content">
+                            <section v-if="isMac" class="version latest">
+                                <div class="release-body"><p>{{ t("macPreview.releaseNotes") }}</p></div>
+                            </section>
                             <section v-for="(release, index) in releaseNotes" :key="release.version"
                                 class="version" :class="{ latest: index === 0 }" @click="openNoteLink">
                                 <div class="version-label">

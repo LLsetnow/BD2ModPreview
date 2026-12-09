@@ -5,7 +5,9 @@ use crate::utils::{detect_folder_type, file_to_data_uri};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use std::collections::HashMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(not(target_os = "macos"))]
+use std::path::PathBuf;
 use tauri::{AppHandle, Emitter};
 
 #[tauri::command]
@@ -17,45 +19,70 @@ pub fn get_user_locale() -> String {
 pub fn get_spine_assets(folder_path: String) -> Result<SpineAssetData, Error> {
     let dir_path = Path::new(&folder_path);
 
-    let mut raw_data = HashMap::new();
-    let mut skel_path: Option<PathBuf> = None;
-    let mut atlas_path: Option<PathBuf> = None;
-
     if !dir_path.exists() {
         return Err(Error::DirectoryNotFound(folder_path));
     }
 
-    let entries = fs::read_dir(dir_path).map_err(|error| {
-        Error::DirectoryInvalidError(folder_path.to_string(), error.to_string())
-    })?;
+    #[cfg(not(target_os = "macos"))]
+    let (skel_file, atlas_file, raw_data) = {
+        let mut raw_data = HashMap::new();
+        let mut skel_path: Option<PathBuf> = None;
+        let mut atlas_path: Option<PathBuf> = None;
 
-    for entry in entries.filter_map(Result::ok) {
-        let path = entry.path();
-        if path.is_file() {
-            if let Some(ext) = path.extension().and_then(|s| s.to_str()) {
-                match ext {
-                    "json" | "skel" => {
-                        skel_path = Some(path.clone());
-                        let (file_name, data_uri) = file_to_data_uri(&path)?;
-                        raw_data.insert(file_name, data_uri);
+        let entries = fs::read_dir(dir_path).map_err(|error| {
+            Error::DirectoryInvalidError(folder_path.to_string(), error.to_string())
+        })?;
+
+        for entry in entries.filter_map(Result::ok) {
+            let path = entry.path();
+            if path.is_file() {
+                if let Some(ext) = path.extension().and_then(|s| s.to_str()) {
+                    match ext {
+                        "json" | "skel" => {
+                            skel_path = Some(path.clone());
+                            let (file_name, data_uri) = file_to_data_uri(&path)?;
+                            raw_data.insert(file_name, data_uri);
+                        }
+                        "atlas" => {
+                            atlas_path = Some(path.clone());
+                            let (file_name, data_uri) = file_to_data_uri(&path)?;
+                            raw_data.insert(file_name, data_uri);
+                        }
+                        "png" => {
+                            let (file_name, data_uri) = file_to_data_uri(&path)?;
+                            raw_data.insert(file_name, data_uri);
+                        }
+                        _ => {}
                     }
-                    "atlas" => {
-                        atlas_path = Some(path.clone());
-                        let (file_name, data_uri) = file_to_data_uri(&path)?;
-                        raw_data.insert(file_name, data_uri);
-                    }
-                    "png" => {
-                        let (file_name, data_uri) = file_to_data_uri(&path)?;
-                        raw_data.insert(file_name, data_uri);
-                    }
-                    _ => {}
                 }
             }
         }
-    }
 
-    let skel_file = skel_path.ok_or(Error::MissingSkeletonOrJson)?;
-    let atlas_file = atlas_path.ok_or(Error::MissingAtlas)?;
+        let skel_file = skel_path.ok_or(Error::MissingSkeletonOrJson)?;
+        let atlas_file = atlas_path.ok_or(Error::MissingAtlas)?;
+        (skel_file, atlas_file, raw_data)
+    };
+    #[cfg(target_os = "macos")]
+    let (skel_file, atlas_file, raw_data) = {
+        let (skel_file, atlas_file) = crate::local_mods::spine_pair(dir_path)
+            .map_err(|error| Error::DirectoryInvalidError(folder_path.clone(), error.to_string()))?
+            .ok_or(Error::MissingSkeletonOrJson)?;
+        let mut raw_data = HashMap::new();
+        for entry in fs::read_dir(dir_path)
+            .map_err(|error| Error::DirectoryInvalidError(folder_path.clone(), error.to_string()))?
+            .flatten()
+        {
+            let path = entry.path();
+            let extension = path.extension().and_then(|extension| extension.to_str()).unwrap_or_default();
+            if entry.file_type().is_ok_and(|kind| kind.is_file())
+                && matches!(extension.to_ascii_lowercase().as_str(), "json" | "skel" | "atlas" | "png")
+            {
+                let (name, data) = file_to_data_uri(&path)?;
+                raw_data.insert(name, data);
+            }
+        }
+        (skel_file, atlas_file, raw_data)
+    };
 
     let skeleton_filename = skel_file
         .file_name()

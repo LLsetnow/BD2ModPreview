@@ -2,7 +2,7 @@
   setup
   lang="ts"
 >
-import { History, Sparkles, Image, Clapperboard, ChevronRight, RefreshCw, Pause, Repeat, SkipBack, X, Settings, Users } from "@lucide/vue"
+import { History, Sparkles, Image, Clapperboard, ChevronRight, RefreshCw, Pause, Repeat, SkipBack, X, Settings, Users, FilePlus, FolderOpen } from "@lucide/vue"
 import { computed, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { onClickOutside } from "@vueuse/core"
@@ -14,9 +14,9 @@ import { useAssetLibraryStore } from "../stores/assetLibrary"
 import { useNetworkStatus } from "../composables/useNetworkStatus"
 import { novelBackgroundIds, novelThumbnail, loadNovelBackground } from "../data/novelBackgrounds"
 
-defineProps<{ charactersOpen: boolean }>()
+defineProps<{ charactersOpen: boolean; openingMod: boolean; macPreview: boolean }>()
 
-const emit = defineEmits<{ characters: [] }>()
+defineEmits<{ characters: []; openMod: []; openFolder: [] }>()
 const { t } = useI18n()
 const uiStore = useUIStore()
 const library = useAssetLibraryStore()
@@ -97,6 +97,14 @@ function selectBackground(event: Event) {
 <template>
   <div ref="toolbar" id="toolbar" @keydown.esc="backgroundOpen = false">
     <div class="toolbar-row">
+      <button type="button" class="icon-button" :title="t('macPreview.openFile')"
+        :aria-label="t('macPreview.openFile')" :disabled="openingMod" @click="$emit('openMod')">
+        <FilePlus :size="16" aria-hidden="true" />
+      </button>
+      <button type="button" class="icon-button" :title="t('preview.openFolder')"
+        :aria-label="t('preview.openFolder')" :disabled="openingMod" @click="$emit('openFolder')">
+        <FolderOpen :size="16" aria-hidden="true" />
+      </button>
       <button class="icon-button" :aria-label="t('preview.restartAll')" :title="t('preview.restartAll')"
         :disabled="!animations.length" @click="previewerStore.restartCount++">
         <SkipBack :size="16" />
@@ -133,9 +141,10 @@ function selectBackground(event: Event) {
           :aria-expanded="uiStore.isSettingsVisible" @click="backgroundOpen = false; uiStore.openSettings()">
           <Settings :size="16" />
         </button>
-        <button class="text-button icon-button" :aria-label="t('preview.characters')" :title="t('preview.characters')"
+        <button class="text-button icon-button" :class="{ 'official-resources-button': macPreview }" :aria-label="t(macPreview ? 'macPreview.officialResources' : 'preview.characters')" :title="t(macPreview ? 'macPreview.officialResources' : 'preview.characters')"
           :aria-expanded="charactersOpen" @click="backgroundOpen = false; $emit('characters')">
-          <Users :size="16" />
+          <Users :size="16" aria-hidden="true" />
+          <span v-if="macPreview">{{ t('macPreview.officialResources') }}</span>
         </button>
       </div>
     </div>
@@ -555,5 +564,18 @@ button[aria-pressed="true"] {
 
 .close-button:hover {
   color: var(--text-primary);
+}
+</style>
+
+<style scoped>
+.official-resources-button {
+  width: auto;
+  padding-inline: 0.6rem;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 740px) {
+  .official-resources-button span { display: none; }
 }
 </style>
