@@ -6,6 +6,18 @@ A lightweight Spine animation previewer for **Brown Dust 2** mods, used by [BD2M
 
 This fork adds costume backgrounds for standing illustrations, click interactions with character voices, and synchronized sound effects and dialogue for game skill cutscenes.
 
+## macOS
+
+Download the universal DMG from [GitHub Releases](https://github.com/LLsetnow/BD2ModPreview/releases/tag/v1.0.15-macos.1). Open a mod folder, ZIP/RAR/7z archive, or Spine file. Use **Official Resources** to browse original game assets and play animations. Supports Apple Silicon and Intel Macs on macOS 12 or newer.
+
+Install Xcode Command Line Tools and Rust, then run these commands to build a universal macOS package.
+
+```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+pnpm install --frozen-lockfile
+pnpm tauri build --target universal-apple-darwin --bundles dmg -- --locked
+```
+
 ## Standing illustrations: display and backgrounds
 
 Open a recognized standing illustration to show the character with its matching costume background. Pause the animation for a still view, pan or zoom to inspect it, and use **Illustration background** to toggle the background for that preview.

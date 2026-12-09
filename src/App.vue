@@ -11,6 +11,10 @@ import { usePreviewDrag } from './composables/usePreviewDrag'
 import { useI18n } from "vue-i18n"
 import { getCurrentWindow } from "@tauri-apps/api/window"
 import { getMatches } from '@tauri-apps/plugin-cli'
+import { invoke } from '@tauri-apps/api/core'
+import { message, open } from '@tauri-apps/plugin-dialog'
+import { openPath } from '@tauri-apps/plugin-opener'
+import { isMac } from './utils/platform'
 
 import { usePreviewerStore } from "./stores/previewer.ts"
 import { useCharactersStore } from "./stores/characters"
@@ -61,6 +65,67 @@ function moveCharactersResize(event: PointerEvent) {
 
 const { dropTarget: folderDropTarget, moveDrag: moveFolderDrag, cancelDrag: cancelFolderDrag } = usePreviewDrag(() => {}, true)
 
+interface LocalPreview {
+  name: string
+  path: string
+  image: boolean
+}
+
+const openingLocalMod = ref(false)
+
+async function openLocalMod(paths: string[], target?: { row: number; column: number; newRow: boolean }) {
+  if (openingLocalMod.value) return
+  openingLocalMod.value = true
+  try {
+    const previews: LocalPreview[] = []
+    for (const path of paths) {
+      previews.push(...await invoke<LocalPreview[]>("prepare_local_mod", { path }))
+    }
+    if (!previews.length) {
+      await message(t("macPreview.noAssets"), { title: t("macPreview.openFile"), kind: "warning" })
+      return
+    }
+
+    for (const [index, preview] of previews.entries()) {
+      if (preview.image) {
+        await openPath(preview.path)
+        continue
+      }
+      const source = { type: "folder" as const, path: preview.path }
+      if (target) {
+        previewerStore.openDroppedPreview(
+          preview.name, source,
+          index === 0 ? target : { row: target.row, column: target.column + index, newRow: false },
+        )
+      } else {
+        previewerStore.openPreview(preview.name, source)
+      }
+    }
+  } catch (error) {
+    logMessage(String(error), "error")
+    await message(t("macPreview.openFailed"), { title: t("macPreview.openFile"), kind: "error" })
+  } finally {
+    openingLocalMod.value = false
+  }
+}
+
+async function chooseLocalMod(directory: boolean) {
+  try {
+    const paths = await open({
+      directory,
+      multiple: true,
+      filters: directory ? undefined : [{
+        name: t("macPreview.modFiles"),
+        extensions: ["zip", "rar", "7z", "skel", "json", "atlas", "modfile", "png", "jpg", "jpeg", "webp"],
+      }],
+    })
+    if (paths) await openLocalMod(paths)
+  } catch (error) {
+    logMessage(String(error), "error")
+    await message(t("macPreview.openFailed"), { title: t("macPreview.openFile"), kind: "error" })
+  }
+}
+
 async function initializeDragAndDrop(): Promise<void> {
   try {
     unlistenDragDrop = await getCurrentWebview().onDragDropEvent(event => {
@@ -82,6 +147,10 @@ async function initializeDragAndDrop(): Promise<void> {
 
       cancelFolderDrag()
 
+      if (isMac) {
+        void openLocalMod(payload.paths, target ?? undefined)
+        return
+      }
       if (!target) return
 
       for (const [index, path] of payload.paths.entries()) {
@@ -122,6 +191,10 @@ async function loadFromCli(): Promise<void> {
     const pathArg = matches.args.path?.value
 
     const paths = Array.isArray(pathArg) ? pathArg : typeof pathArg === 'string' ? [pathArg] : []
+    if (isMac) {
+      if (paths.length) await openLocalMod(paths.filter((path): path is string => typeof path === "string" && !!path))
+      return
+    }
     for (const path of paths) {
       if (typeof path !== 'string' || !path) continue
       previewerStore.openPreview(path.split(/[\\/]/).filter(Boolean).pop() || path, { type: "folder", path })
@@ -192,12 +265,13 @@ onMounted(async () => {
   logMessage('Application starting...')
 
   await assetLibrary.initialize()
-  await loadFromCli()
   await uiStore.loadLanguage()
+  if (isMac) document.title = "BD2ModPreview"
+  await loadFromCli()
 
   void Promise.allSettled([
     initializeDragAndDrop(),
-    modManager.initialize().catch(error => {
+    isMac ? Promise.resolve() : modManager.initialize().catch(error => {
       logMessage(`Could not connect to Mod Manager: ${error}`, 'warning')
     }),
   ])
@@ -243,7 +317,9 @@ onUnmounted(() => {
     <!-- modals# -->
 
     <main id="main">
-      <Toolbar :characters-open="isCharacterListVisible" @characters="isCharacterListVisible = !isCharacterListVisible" />
+      <Toolbar :characters-open="isCharacterListVisible" :opening-mod="openingLocalMod" :mac-preview="isMac"
+        @characters="isCharacterListVisible = !isCharacterListVisible"
+        @open-mod="chooseLocalMod(false)" @open-folder="chooseLocalMod(true)" />
 
       <div id="workspace">
         <div id="content">

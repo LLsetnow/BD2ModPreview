@@ -7,6 +7,7 @@ import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, Sc
 import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue"
 import { onClickOutside } from "@vueuse/core"
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue"
+import { isMac } from "../utils/platform"
 
 import { usePreviewDrag } from "../composables/usePreviewDrag"
 import { usePreview } from "../composables/usePreview"
@@ -142,6 +143,7 @@ async function editInModder() {
   }
 }
 onMounted(() => {
+  if (isMac) return
   void refreshModderAvailability()
   window.addEventListener("focus", refreshModderAvailability)
 })

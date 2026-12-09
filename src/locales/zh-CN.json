@@ -1,4 +1,12 @@
 {
+  "macPreview": {
+    "releaseNotes": "在 macOS 上打开本地 Spine Mod、并排对比动画，并浏览官方资源。",
+    "openFile": "打开 Mod 文件",
+    "officialResources": "官方资源",
+    "modFiles": "Mod 文件",
+    "noAssets": "没有找到 Spine 动画或图片。请选择 Mod 文件夹、压缩包或文件。",
+    "openFailed": "无法打开所选 Mod。请检查文件是否可读、压缩包是否完整。"
+  },
     "loadError": {
         "titles": {
             "network": "网络错误",
