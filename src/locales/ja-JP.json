@@ -1,4 +1,12 @@
 {
+  "macPreview": {
+    "releaseNotes": "macOSでローカルのSpine Modを開き、アニメーションの比較や公式リソースの閲覧ができます。",
+    "openFile": "Modファイルを開く",
+    "officialResources": "公式リソース",
+    "modFiles": "Modファイル",
+    "noAssets": "Spineアニメーションまたは画像が見つかりません。Modのフォルダー、アーカイブ、またはファイルを選択してください。",
+    "openFailed": "選択したModを開けませんでした。ファイルが読み取り可能で、アーカイブが破損していないか確認してください。"
+  },
     "loadError": {
         "titles": {
             "network": "ネットワークエラー",

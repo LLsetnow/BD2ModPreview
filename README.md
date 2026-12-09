@@ -6,6 +6,18 @@
 
 本分支新增立绘服装背景、人物点击动作与角色语音，以及与技能过场动画同步的音效和台词。
 
+## macOS 版
+
+从 [GitHub Releases](https://github.com/LLsetnow/BD2ModPreview/releases/tag/v1.0.15-macos.1) 下载通用 DMG。打开 Mod 文件夹、ZIP／RAR／7z 压缩包，或单独的 Spine 文件。点击「官方资源」浏览官方立绘和动画。支持 macOS 12 及以上的 Apple Silicon 和 Intel Mac。
+
+在 macOS 上构建通用安装包，先安装 Xcode 命令行工具和 Rust，然后运行。
+
+```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+pnpm install --frozen-lockfile
+pnpm tauri build --target universal-apple-darwin --bundles dmg -- --locked
+```
+
 ## 立绘：静态展示与背景
 
 打开已识别的角色立绘后，会自动显示对应服装的背景。暂停动画即可静态查看，也可以平移、缩放画面，并通过**立绘背景**按钮切换当前预览的背景显示。
