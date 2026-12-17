@@ -18,6 +18,13 @@ import { useDatingAudio } from "./useDatingAudio";
 
 import { loadSpineSkeleton, updateSpinePose } from "../utils/spineRuntime";
 
+const DATING24_HIDDEN_GROUP_END: Readonly<Record<string, string | undefined>> = {
+	point4_8_touch: "mix4_8_end",
+	point4_16_touch: "mix4_16_end",
+	point4_22_touch: "mix4_22_end",
+	point5_14_touch: "mix5_14_end",
+};
+
 export function useDatingInteractions(
 	onAnimation: (animation: string) => void = () => {},
 	onSkeleton: (player: SpinePlayer) => void = () => {},
@@ -411,6 +418,28 @@ export function useDatingInteractions(
 				);
 			}
 		}
+	}
+
+	function closeDating24HiddenGroup(parent: DatingPoint) {
+		const end = DATING24_HIDDEN_GROUP_END[parent.bone];
+		if (
+			sceneId.value !== "illust_dating24" ||
+			!end ||
+			group.value?.id !== parent.group ||
+			parent.hidden.points.some((key) => hidden.has(key))
+		)
+			return;
+
+		const animation = player?.animationState.getCurrent(1)?.animation.name;
+		const isGroupReaction =
+			animation &&
+			currentDating?.points.some(
+				(point) =>
+					(point === parent || parent.hidden.points.includes(point.key)) &&
+					point.animations.some((name) => resolveAnim(name) === animation),
+			);
+		// The opening and child animations leave the regular hit regions offscreen.
+		if (isGroupReaction) playReaction(end);
 	}
 
 	function cancelHold(release = true) {
@@ -823,6 +852,7 @@ export function useDatingInteractions(
 				}
 				if (hold?.point.key === key) cancelHold();
 				if (drag?.point.key === key) cancelDrag();
+				if (parent) closeDating24HiddenGroup(parent);
 			}
 		const config = group.value?.gauge;
 		if (
