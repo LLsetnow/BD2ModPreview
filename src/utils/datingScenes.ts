@@ -36,6 +36,14 @@ function restoreDating23Tool14(scene: DatingScene) {
 	scene.points.push(point);
 }
 
+function restoreDating24Stage3Hold(scene: DatingScene) {
+	const point = scene.points.find((entry) => entry.bone === "point3_2_touch");
+	if (!point || point.hold?.mode) return;
+
+	// Older exports omit the one-second hold from the original prefab.
+	point.hold = { mode: 1, time: 1, loop: [], success: ["mix3_2_1_long"], fail: [] };
+}
+
 export async function loadDatingScene(
 	url: string,
 	sceneId: string,
@@ -52,5 +60,6 @@ export async function loadDatingScene(
 		throw new Error("Invalid dating scene configuration: " + sceneId);
 	}
 	if (sceneId === "illust_dating23") restoreDating23Tool14(data.scene);
+	if (sceneId === "illust_dating24") restoreDating24Stage3Hold(data.scene);
 	return data.scene;
 }
