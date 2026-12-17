@@ -2,6 +2,7 @@ import { computed, readonly } from "vue";
 import { useLocalStorage } from "@vueuse/core";
 import { SpineSource } from "../types/spine";
 import { HistoryItem } from "../types/history";
+import { areSpineSourcesEqual } from "../utils/modGrouping";
 
 const MAX_HISTORY_ITEMS = 50;
 
@@ -26,19 +27,14 @@ export function useHistory() {
 		title?: string,
 	) {
 		const index = history.value.findIndex((item) =>
-			source.type === "folder"
-				? item.source.type === "folder" &&
-					item.source.path === source.path
-				: item.source.type === "url" &&
-					item.source.skeletonUrl === source.skeletonUrl &&
-					item.source.atlasUrl === source.atlasUrl &&
-					item.source.initialAnimation === source.initialAnimation,
+			areSpineSourcesEqual(item.source, source),
 		);
 
 		if (index !== -1) {
 			const item = history.value[index];
 			history.value[index] = {
 				...item,
+				source,
 				title: title ?? item.title,
 				timestamp: new Date().toISOString(),
 			};

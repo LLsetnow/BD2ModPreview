@@ -10,6 +10,7 @@ import { useHistory } from '../../composables/useHistory'
 import { usePreviewerStore } from '../../stores/previewer'
 import { useCharactersStore } from '../../stores/characters'
 import { HistoryItem } from '../../types/history'
+import { getSourceFolderPaths } from '../../utils/modGrouping'
 
 import { formatTimeAgo } from '@vueuse/core'
 
@@ -33,10 +34,14 @@ const modTypeMap: Record<string, string> = {
 }
 
 function handleSelect(item: HistoryItem) {
+    const folderPaths = item.source.type === "folder" ? getSourceFolderPaths(item.source) : []
     const title = item.title || (item.source.type === "folder"
-        ? item.source.path.split(/[\\/]/).filter(Boolean).pop() || item.source.path
+        ? folderPaths[0]?.split(/[\\/]/).filter(Boolean).pop() || item.source.path
         : getCharacterInfo(item))
-    previewerStore.openPreview(title, { ...item.source })
+    const nextSource = item.source.type === "folder"
+        ? { ...item.source, paths: item.source.paths ? [...item.source.paths] : undefined }
+        : { ...item.source, parts: item.source.parts?.map(part => ({ ...part })) }
+    previewerStore.openPreview(title, nextSource)
     emit("close")
 }
 
@@ -97,7 +102,7 @@ function getModTypeLabel(modType: string) {
                                         <span class="history-name">{{ getCharacterInfo(item) }}</span>
 
                                         <div class="history-metadata">
-                                            <span v-if="item.source.type == 'folder'">{{ item.source.path }}</span>
+                                            <span v-if="item.source.type == 'folder'">{{ getSourceFolderPaths(item.source).join(' + ') }}</span>
                                         </div>
 
                                         <div class="history-metadata">

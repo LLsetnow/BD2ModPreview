@@ -175,6 +175,8 @@
         "resetDating": "Reset dating",
         "datingStageLabel": "Pose",
         "datingStage": "Pose {number}",
+        "partLabel": "Part",
+        "partOption": "Part {number}",
         "datingToolLabel": "Tool",
         "showAreas": "Show areas",
         "datingGauge": "Interaction gauge",

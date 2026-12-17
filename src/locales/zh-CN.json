@@ -258,6 +258,8 @@
         "resetDating": "重置约会互动",
         "datingStageLabel": "姿势",
         "datingStage": "姿势 {number}",
+        "partLabel": "部分",
+        "partOption": "第 {number} 部分",
         "datingToolLabel": "工具",
         "showAreas": "显示互动区域",
         "loadSteps": {

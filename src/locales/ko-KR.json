@@ -256,6 +256,8 @@
         "resetDating": "데이트 상호작용 초기화",
         "datingStageLabel": "포즈",
         "datingStage": "포즈 {number}",
+        "partLabel": "파트",
+        "partOption": "파트 {number}",
         "datingToolLabel": "도구",
         "showAreas": "상호작용 영역 표시",
         "loadSteps": {

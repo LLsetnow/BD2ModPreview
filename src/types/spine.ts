@@ -5,9 +5,35 @@ export interface AnimationSequence {
   steps: { animation: string; delay: number; duration: number | null; loop?: boolean }[][];
 }
 
+export interface SpineUrlPart {
+  id?: string;
+  label?: string;
+  skeletonFilename?: string;
+  skeletonUrl: string;
+  atlasUrl: string;
+  skeletonUrlFallback?: string;
+  atlasUrlFallback?: string;
+}
+
+export interface PreviewPartInfo {
+  index: number;
+  label: string;
+  partNumber?: number | null;
+  skeletonStem: string;
+  sourcePath?: string;
+}
+
 export type SpineSource =
-  | { type: "folder"; path: string }
-  | { type: "url"; initialAnimation?: string; skeletonUrl: string; atlasUrl: string, skeletonUrlFallback?: string; atlasUrlFallback?: string };
+  | { type: "folder"; path: string; paths?: readonly string[] }
+  | {
+      type: "url";
+      initialAnimation?: string;
+      skeletonUrl: string;
+      atlasUrl: string;
+      skeletonUrlFallback?: string;
+      atlasUrlFallback?: string;
+      parts?: readonly SpineUrlPart[];
+    };
 export interface SpineAssetsData {
     modType?: string | null,
     modId?: string | null,

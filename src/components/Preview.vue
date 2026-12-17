@@ -3,7 +3,7 @@
   lang="ts"
 >
 import { useI18n } from "vue-i18n"
-import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, ListTree, Scan, Camera, Flame, GripVertical, PanelRightClose, PanelBottomClose, Play, Pause, Repeat, Volume2, VolumeX, Hand, Eye, EyeOff, Check, Circle, LoaderCircle, Clapperboard, Images, ChevronDown, ChevronRight, FolderOpen, Focus, Image, Layers, Maximize, Palette, Shirt, Pencil, Plus, RotateCcw, SkipBack, Trash2, X } from "@lucide/vue"
+import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, ListTree, Scan, Camera, Flame, GripVertical, PanelRightClose, PanelBottomClose, Play, Pause, Repeat, Volume2, VolumeX, Hand, Eye, EyeOff, Check, Minus, Circle, LoaderCircle, Clapperboard, Images, ChevronDown, ChevronRight, FolderOpen, Focus, Image, Layers, Maximize, Palette, Shirt, Pencil, Plus, RotateCcw, SkipBack, Trash2, X } from "@lucide/vue"
 import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue"
 import { onClickOutside } from "@vueuse/core"
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue"
@@ -13,10 +13,11 @@ import { usePreviewDrag } from "../composables/usePreviewDrag"
 import { usePreview } from "../composables/usePreview"
 import DatingMapPanel from "./DatingMapPanel.vue"
 import SequenceEditor from "./modals/SequenceEditor.vue"
-import type { AnimationSequence, AudioAsset } from "../types/spine"
+import type { AnimationSequence, AudioAsset, SpineAssetsData } from "../types/spine"
 import { useModManagerStore } from "../stores/modManager"
 import { usePreviewerStore } from "../stores/previewer"
 import { useUIStore } from "../stores/ui"
+import { findModsForSourcePaths, getSourceFolderPaths, groupFolderPathsForPreview } from "../utils/modGrouping"
 
 import { open, save } from "@tauri-apps/plugin-dialog"
 import { writeFile } from "@tauri-apps/plugin-fs"
@@ -103,6 +104,9 @@ const {
   datingEnabled,
   showDatingPoints,
   showDatingAreas,
+  availableParts,
+  activePartIndex,
+  selectPart,
   error,
   errorInfo,
   isLoading,
@@ -254,19 +258,34 @@ const filteredLayers = computed(() => layers.value.filter(layer =>
   layer.toLowerCase().includes(layerSearch.value.trim().toLowerCase()),
 ))
 
-const managerMod = computed(() => {
-  if (source.value?.type !== "folder") return null
-
-  const path = source.value.path.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase()
-
-  return modManager.mods.find(mod => mod.path.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase() === path) ?? null
+const managerMods = computed(() => {
+  if (source.value?.type !== "folder") return []
+  return findModsForSourcePaths(getSourceFolderPaths(source.value), modManager.mods)
 })
 
-const managerDisabled = computed(() => !modManager.connected || !managerMod.value || managerMod.value.errors.length > 0 || modManager.pending.includes(managerMod.value.name))
+const hasManagerMods = computed(() => managerMods.value.length > 0)
+const managerAllEnabled = computed(() =>
+  managerMods.value.length > 0 && managerMods.value.every(mod => mod.enabled),
+)
+const managerIndeterminate = computed(() =>
+  managerMods.value.some(mod => mod.enabled) && !managerAllEnabled.value,
+)
+const managerHasErrors = computed(() =>
+  managerMods.value.some(mod => mod.errors.length > 0),
+)
+const managerPending = computed(() =>
+  managerMods.value.some(mod => modManager.pending.includes(mod.name)),
+)
+const managerDisabled = computed(() =>
+  !modManager.connected || !hasManagerMods.value || managerHasErrors.value || managerPending.value,
+)
+const managerErrorMessage = computed(() =>
+  managerMods.value.map(mod => modManager.errors[mod.name]).filter(Boolean).join("; "),
+)
 
 const managerHint = computed(() => !modManager.connected ? t("preview.managerDisconnected")
-  : !managerMod.value ? t("preview.managerUnknown")
-    : managerMod.value.errors.length ? t("preview.managerModErrors") : t("preview.managerEnable"))
+  : !hasManagerMods.value ? t("preview.managerUnknown")
+    : managerHasErrors.value ? t("preview.managerModErrors") : t("preview.managerEnable"))
 const recentFolders = computed(() => history.value.filter(item => item.source.type === "folder").slice(0, 5))
 
 const { floatingStyles: animationStyles } = useFloating(animationButton, animationPopover, {
@@ -473,8 +492,11 @@ function changeEnabled(event: Event) {
   const input = event.target as HTMLInputElement
   const enabled = input.checked
 
-  input.checked = managerMod.value?.enabled ?? false
-  if (managerMod.value && !managerDisabled.value) modManager.setEnabled(managerMod.value, enabled)
+  input.checked = managerAllEnabled.value
+  input.indeterminate = managerIndeterminate.value
+  if (hasManagerMods.value && !managerDisabled.value) {
+    modManager.setEnabled(managerMods.value, enabled)
+  }
 }
 
 function openRecentFolder(item: HistoryItem) {
@@ -483,8 +505,13 @@ function openRecentFolder(item: HistoryItem) {
   const preview = previewerStore.getPreview(props.previewId)
 
   if (!preview) return
-  preview.title = item.source.path.split(/[\\/]/).filter(Boolean).pop() || item.source.path
-  preview.source = { type: "folder", path: item.source.path }
+  const folderPaths = getSourceFolderPaths(item.source)
+  preview.title = item.title || folderPaths[0]?.split(/[\\/]/).filter(Boolean).pop() || item.source.path
+  preview.source = {
+    type: "folder",
+    path: item.source.path,
+    ...(item.source.paths?.length ? { paths: [...item.source.paths] } : {}),
+  }
 }
 
 function addPreview(direction: "right" | "bottom") {
@@ -516,15 +543,26 @@ async function selectFolder() {
   isOpening.value = true
 
   try {
-    const path = await open({ directory: true, multiple: false })
+    const selected = await open({ directory: true, multiple: true })
+    const paths = Array.isArray(selected) ? selected : selected ? [selected] : []
 
-    if (!path) return
+    if (paths.length === 0) return
 
     const preview = previewerStore.getPreview(props.previewId)
 
     if (!preview) return
-    preview.title = path.split(/[\\/]/).filter(Boolean).pop() || path
-    preview.source = { type: "folder", path }
+    const entries = await groupFolderPathsForPreview(
+      paths,
+      modManager.mods,
+      path => invoke<SpineAssetsData>("get_spine_assets", { folderPath: path }),
+    )
+    const [first, ...rest] = entries
+    if (!first) return
+    preview.title = first.title
+    preview.source = first.source
+    for (const extra of rest) {
+      previewerStore.openPreview(extra.title, extra.source)
+    }
   } catch (error) {
     logMessage(`Failed to open preview: ${error}`, "error")
   } finally {
@@ -552,9 +590,22 @@ watch([source, contextOpen, submenu], async ([value, open, menu], _previous, onC
   backgroundsLoading.value = true
 
   try {
-    const images = await invoke<[string, string][]>("get_mod_backgrounds", { folderPath: value.path })
-
-    if (!cancelled) modBackgrounds.value = images
+    const folderPaths = getSourceFolderPaths(value)
+    const lists = await Promise.all(
+      folderPaths.map(folderPath => invoke<[string, string][]>("get_mod_backgrounds", { folderPath })),
+    )
+    if (!cancelled) {
+      const seenImages = new Set<string>()
+      const merged: [string, string][] = []
+      for (const images of lists) {
+        for (const entry of images) {
+          if (seenImages.has(entry[1])) continue
+          seenImages.add(entry[1])
+          merged.push(entry)
+        }
+      }
+      modBackgrounds.value = merged
+    }
   } catch (error) {
     if (!cancelled) backgroundsError.value = true
     logMessage("Failed to load mod backgrounds: " + JSON.stringify(error), "error")
@@ -607,14 +658,17 @@ const poseErrorMessage = computed(() => {
       </div>
     </Teleport>
     <div class="preview-titlebar">
-      <label v-if="managerMod" class="mod-toggle" :title="managerHint">
-        <input :checked="managerMod?.enabled ?? false" :disabled="managerDisabled" @change="changeEnabled"
+      <label v-if="hasManagerMods" class="mod-toggle" :title="managerHint">
+        <input :checked="managerAllEnabled" :indeterminate.prop="managerIndeterminate"
+          :disabled="managerDisabled" @change="changeEnabled"
           type="checkbox" :aria-label="managerHint" class="preview-checkbox" />
-        <Check class="checkbox-tick" :size="14" :stroke-width="3" color="var(--text-on-accent)" aria-hidden="true" />
+        <Minus v-if="managerIndeterminate" class="checkbox-tick" :size="14" :stroke-width="3"
+          color="var(--text-on-accent)" aria-hidden="true" />
+        <Check v-else class="checkbox-tick" :size="14" :stroke-width="3" color="var(--text-on-accent)" aria-hidden="true" />
 
       </label>
-      <span v-if="managerMod && modManager.errors[managerMod.name]" class="mod-error" role="alert"
-        :title="modManager.errors[managerMod.name]">{{ modManager.errors[managerMod.name] }}</span>
+      <span v-if="hasManagerMods && managerErrorMessage" class="mod-error" role="alert"
+        :title="managerErrorMessage">{{ managerErrorMessage }}</span>
       <span :title="title" class="preview-name">{{ title }}</span>
       <div class="preview-sync-groups" role="group" :aria-label="t('preview.syncGroups')">
         <button v-for="group in [1, 2, 3]" :key="group" type="button" class="preview-titlebar-action"
@@ -947,7 +1001,7 @@ const poseErrorMessage = computed(() => {
             </p>
             <p v-else-if="!modBackgrounds.length" class="background-message">{{ t('preview.noBackgrounds') }}</p>
             <div v-else class="mod-backgrounds">
-              <button v-for="[name, image] in modBackgrounds" :key="name" type="button" role="menuitemradio"
+              <button v-for="[name, image] in modBackgrounds" :key="image" type="button" role="menuitemradio"
                 :aria-checked="settings.background.type === 'image' && settings.background.path === image" :title="name"
                 @click="settings.background = { type: 'image', path: image }; closeContext()">
                 <img :src="image" alt="" loading="lazy" /><span>{{ name }}</span>
@@ -1072,6 +1126,15 @@ const poseErrorMessage = computed(() => {
           </button>
         </div>
       </Teleport>
+      <select v-if="availableParts.length > 1 && !datingEnabled && !minigameEnabled"
+        class="preview-part-select" :value="activePartIndex"
+        :aria-label="t('preview.partLabel')" :title="t('preview.partLabel')"
+        @change="selectPart(Number(($event.target as HTMLSelectElement).value))">
+        <option v-for="part in availableParts" :key="part.index" :value="part.index"
+          :title="part.sourcePath || part.label">
+          {{ part.partNumber ? t('preview.partOption', { number: part.partNumber }) : part.label }}
+        </option>
+      </select>
       <button v-if="!datingEnabled && !minigameEnabled" ref="animationButton" type="button"
         class="preview-animation-select" :aria-label="t('preview.previewAnimation')" aria-haspopup="dialog"
         :aria-expanded="animationsOpen" :disabled="!allAnimations.length || datingEnabled || minigameEnabled"
@@ -1319,7 +1382,8 @@ const poseErrorMessage = computed(() => {
   display: none;
 }
 
-.preview-checkbox:checked+.checkbox-tick {
+.preview-checkbox:checked+.checkbox-tick,
+.preview-checkbox:indeterminate+.checkbox-tick {
   display: block;
 }
 
@@ -1760,7 +1824,8 @@ const poseErrorMessage = computed(() => {
   border-color: var(--state-hover);
 }
 
-.preview-checkbox:checked {
+.preview-checkbox:checked,
+.preview-checkbox:indeterminate {
   background: var(--accent);
   border-color: transparent;
 }
@@ -1883,6 +1948,12 @@ const poseErrorMessage = computed(() => {
   background: var(--surface-input);
   color: inherit;
   font-size: 12px;
+}
+
+.preview-playback .preview-part-select {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 110px;
 }
 
 .preview-playback :disabled {
@@ -2235,6 +2306,12 @@ const poseErrorMessage = computed(() => {
   .preview-playback select {
     flex: 1;
     width: 0;
+  }
+
+  .preview-playback .preview-part-select {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 96px;
   }
 }
 

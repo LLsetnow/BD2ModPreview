@@ -5,11 +5,15 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { useLogger } from "../composables/useLogger";
 import { useAssetLibraryStore } from "./assetLibrary";
 
-interface BD2Mod {
+import type { BD2ModGroup } from "../utils/modGrouping";
+
+export interface BD2Mod {
   name: string;
   path: string;
   enabled: boolean;
   errors: string[];
+  modType?: string | null;
+  modGroup?: BD2ModGroup | null;
 }
 
 interface ManagerState {
@@ -79,18 +83,35 @@ export const useModManagerStore = defineStore("modManager", () => {
     window.removeEventListener("focus", connect);
   }
 
-  async function setEnabled(mod: BD2Mod, enabled: boolean) {
-    if (!connected.value || pending.value.includes(mod.name)) return;
-    pending.value.push(mod.name);
-    delete errors.value[mod.name];
+  async function setEnabled(modOrMods: BD2Mod | BD2Mod[], enabled: boolean) {
+    const targets = Array.isArray(modOrMods) ? modOrMods : [modOrMods];
+    const targetNames = [...new Set(targets.map(mod => mod.name.trim()).filter(Boolean))];
+    if (
+      !connected.value ||
+      targetNames.length === 0 ||
+      targetNames.some(name => pending.value.includes(name))
+    ) {
+      return;
+    }
+    pending.value.push(...targetNames);
+    for (const name of targetNames) {
+      delete errors.value[name];
+    }
     try {
-      const result = await invoke<{ mods: BD2Mod[] }>("enable_mod_on_bd2mm", { modName: mod.name, enabled });
+      const result = await invoke<{ mods: BD2Mod[] }>("enable_mod_on_bd2mm", {
+        modName: targetNames.length === 1 ? targetNames[0] : undefined,
+        modNames: targetNames,
+        enabled,
+      });
       mods.value = result.mods;
     } catch (reason) {
-      errors.value[mod.name] = String(reason);
-      logMessage(errors.value[mod.name], "error");
+      const message = String(reason);
+      for (const name of targetNames) {
+        errors.value[name] = message;
+      }
+      logMessage(message, "error");
     } finally {
-      pending.value = pending.value.filter(name => name !== mod.name);
+      pending.value = pending.value.filter(name => !targetNames.includes(name));
     }
   }
 

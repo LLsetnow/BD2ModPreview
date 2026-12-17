@@ -4,9 +4,12 @@ import { Ellipsis, EllipsisVertical, Plus } from "@lucide/vue"
 import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { UnlistenFn } from '@tauri-apps/api/event'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
+import { invoke } from '@tauri-apps/api/core'
 
 
-import { usePreviewDrag } from './composables/usePreviewDrag'
+import { usePreviewDrag, type PreviewDropTarget } from './composables/usePreviewDrag'
+import type { SpineAssetsData } from './types/spine'
+import { groupFolderPathsForPreview } from './utils/modGrouping'
 
 import { useI18n } from "vue-i18n"
 import { getCurrentWindow } from "@tauri-apps/api/window"
@@ -61,6 +64,29 @@ function moveCharactersResize(event: PointerEvent) {
 
 const { dropTarget: folderDropTarget, moveDrag: moveFolderDrag, cancelDrag: cancelFolderDrag } = usePreviewDrag(() => {}, true)
 
+async function openGroupedFolders(paths: string[], dropTarget?: PreviewDropTarget): Promise<void> {
+  const validPaths = paths.filter((path): path is string => typeof path === 'string' && path.trim().length > 0)
+  if (validPaths.length === 0) return
+
+  const entries = await groupFolderPathsForPreview(
+    validPaths,
+    modManager.mods,
+    path => invoke<SpineAssetsData>('get_spine_assets', { folderPath: path }),
+  )
+
+  for (const [index, entry] of entries.entries()) {
+    if (dropTarget) {
+      previewerStore.openDroppedPreview(
+        entry.title,
+        entry.source,
+        index === 0 ? dropTarget : { row: dropTarget.row, column: dropTarget.column + index, newRow: false },
+      )
+    } else {
+      previewerStore.openPreview(entry.title, entry.source)
+    }
+  }
+}
+
 async function initializeDragAndDrop(): Promise<void> {
   try {
     unlistenDragDrop = await getCurrentWebview().onDragDropEvent(event => {
@@ -84,14 +110,7 @@ async function initializeDragAndDrop(): Promise<void> {
 
       if (!target) return
 
-      for (const [index, path] of payload.paths.entries()) {
-        // [TODO] check if we need this opendroppedrpeview or only openpreview
-        previewerStore.openDroppedPreview(
-          path.split(/[\\/]/).filter(Boolean).pop() || path,
-          { type: "folder", path },
-          index === 0 ? target : { row: target.row, column: target.column + index, newRow: false },
-        )
-      }
+      void openGroupedFolders(payload.paths, target)
     })
     logMessage('Drag and drop listener initialized')
   } catch (error) {
@@ -122,10 +141,7 @@ async function loadFromCli(): Promise<void> {
     const pathArg = matches.args.path?.value
 
     const paths = Array.isArray(pathArg) ? pathArg : typeof pathArg === 'string' ? [pathArg] : []
-    for (const path of paths) {
-      if (typeof path !== 'string' || !path) continue
-      previewerStore.openPreview(path.split(/[\\/]/).filter(Boolean).pop() || path, { type: "folder", path })
-    }
+    await openGroupedFolders(paths)
   } catch (error) {
     logMessage(`Error processing CLI arguments: ${error}`, 'error')
   }
