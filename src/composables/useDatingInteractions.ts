@@ -442,10 +442,10 @@ export function useDatingInteractions(
 		if (isGroupReaction) playReaction(end);
 	}
 
-	function cancelHold(release = true) {
+	function cancelHold(release = true, stopAudio = true) {
 		const current = hold;
 		hold = null;
-		if (current) audio.stop();
+		if (current && stopAudio) audio.stop();
 
 		if (current && player) {
 			const parent = currentDating?.points.find((p) =>
@@ -472,8 +472,10 @@ export function useDatingInteractions(
 
 		const point = hold.point;
 		const destination = hold.destination;
+		const animation = (success ? point.hold.success : point.hold.fail)[destination];
 
-		cancelHold();
+		// An early release with no hold reaction can finish playing the original tap.
+		cancelHold(true, success || point.drag || hold.loopStarted || !!animation);
 		cancelDrag();
 
 		if (
@@ -482,10 +484,6 @@ export function useDatingInteractions(
 		) {
 			changeGroup(point, destination, !point.drag);
 		} else {
-			const animation = (success ? point.hold.success : point.hold.fail)[
-				destination
-			];
-
 			if (animation) {
 				playReaction(animation);
 				audio.play(point, success ? "success" : "fail", destination);
