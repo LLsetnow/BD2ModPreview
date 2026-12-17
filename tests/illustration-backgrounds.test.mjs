@@ -11,6 +11,12 @@ test('official illustrations use the background associated with their design, in
   assert.deepEqual(findIllustrationBackground('http://bd2library.localhost/spine-4.2/char/char067203/char067203.skel?library=F%3A%2FAssets'), {
     illustration: 'illust_char067203_230', resource: 'novel_background_76', id: 76,
   })
+  assert.deepEqual(findIllustrationBackground('char004292.skel'), {
+    illustration: 'illust_char004292_235', resource: 'novel_background_39', id: 39,
+  })
+  assert.deepEqual(findIllustrationBackground('char068092.skel'), {
+    illustration: 'illust_char068092_237', resource: 'novel_background_130', id: 130,
+  })
 })
 
 test('local Mod filenames and library URLs resolve to the same illustration', () => {
@@ -31,9 +37,9 @@ test('skill, dating, NPC, unknown and malformed resources never borrow another c
   ]) assert.equal(findIllustrationBackground(filename), null, filename)
 })
 
-test('the extracted snapshot contains 208 complete mappings and records its official source', () => {
-  assert.equal(Object.keys(mapping.backgrounds).length, 208)
-  assert.equal(Object.keys(mapping.skeletons).length, 208)
+test('the extracted snapshot contains 215 complete mappings and records its official source', () => {
+  assert.equal(Object.keys(mapping.backgrounds).length, 215)
+  assert.equal(Object.keys(mapping.skeletons).length, 215)
   assert.equal(mapping.source.backgroundTable, 'CostumeDesignConceptInfoTable')
   assert.equal(mapping.source.backgroundField, 'CostumeBgResoureceName')
   for (const [illustration, background] of Object.entries(mapping.backgrounds)) {

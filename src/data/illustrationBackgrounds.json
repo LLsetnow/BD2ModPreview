@@ -6,12 +6,9 @@
     "backgroundTable": "CostumeDesignConceptInfoTable",
     "backgroundField": "CostumeBgResoureceName",
     "join": "CostumeDesignTable.Id = CostumeDesignConceptInfoTable.Id",
-    "commonSha256": "7cbb7275a9fc137592b01383113381f18d209903d34963bdd70c9ad0d5b666ba",
-    "assemblySha256": "35d67a3f7c420d8975a49a84ab08b35ff055e91ccaec20c797d9e5eb7c4afe50",
-    "skeletonField": "PrefabName",
-    "updates": [
-      {"costumeDesignId":67203,"commonSha256":"47c513cd813f22d0594962cd57fa958e0d5dc1eef7a982e68fdc2c4f76db0a71","assemblySha256":"c97848b4987e0189db1264b30eb87c6a1e46bd1d671a7e056a550b51b88ce210"}
-    ]
+    "commonSha256": "71f3b54bdc9424fc3398982d216d28d15327bb747e4f12a096374ac05207c6ff",
+    "assemblySha256": "b709bfe595baa1423ddf15e06b93100744e10ccf901e77bf01e34ce6307b7837",
+    "skeletonField": "PrefabName"
   },
   "backgrounds": {
     "illust_char000101_1": "novel_background_160",
@@ -83,10 +80,12 @@
     "illust_char003402_152": "novel_background_19",
     "illust_char003403_169": "novel_background_51",
     "illust_char003501_131": "novel_background_81",
+    "illust_char003502_231": "novel_background_39",
     "illust_char003601_138": "novel_background_85",
     "illust_char003602_176": "novel_background_47",
     "illust_char003603_175": "novel_background_84",
     "illust_char003604_196": "novel_background_121",
+    "illust_char003694_234": "novel_background_7",
     "illust_char003701_165": "novel_background_84",
     "illust_char003702_158": "novel_background_15",
     "illust_char003703_166": "novel_background_42",
@@ -105,6 +104,7 @@
     "illust_char004192_227": "novel_background_90",
     "illust_char004201_191": "novel_background_114",
     "illust_char004202_200": "novel_background_133",
+    "illust_char004292_235": "novel_background_39",
     "illust_char004301_214": "novel_background_151",
     "illust_char004302_225": "novel_background_50",
     "illust_char020001_124": "novel_background_30",
@@ -212,6 +212,7 @@
     "illust_char067502_148": "novel_background_151",
     "illust_char067503_155": "novel_background_2",
     "illust_char067504_205": "novel_background_68",
+    "illust_char067592_233": "novel_background_101",
     "illust_char067601_167": "novel_background_85",
     "illust_char067603_171": "novel_background_68",
     "illust_char067604_189": "novel_background_97",
@@ -219,9 +220,12 @@
     "illust_char067702_194": "novel_background_64",
     "illust_char067801_192": "novel_background_119",
     "illust_char067803_199": "novel_background_72",
+    "illust_char067804_232": "novel_background_101",
     "illust_char067901_222": "novel_background_35",
     "illust_char067902_226": "novel_background_90",
-    "illust_char068001_228": "novel_background_35"
+    "illust_char068001_228": "novel_background_35",
+    "illust_char068002_236": "novel_background_19",
+    "illust_char068092_237": "novel_background_130"
   },
   "skeletons": {
     "char000101": "illust_char000101_1",
@@ -293,10 +297,12 @@
     "char003402": "illust_char003402_152",
     "char003403": "illust_char003403_169",
     "char003501": "illust_char003501_131",
+    "char003502": "illust_char003502_231",
     "char003601": "illust_char003601_138",
     "char003602": "illust_char003602_176",
     "char003603": "illust_char003603_175",
     "char003604": "illust_char003604_196",
+    "char003694": "illust_char003694_234",
     "char003701": "illust_char003701_165",
     "char003702": "illust_char003702_158",
     "char003703": "illust_char003703_166",
@@ -315,6 +321,7 @@
     "char004192": "illust_char004192_227",
     "char004201": "illust_char004201_191",
     "char004202": "illust_char004202_200",
+    "char004292": "illust_char004292_235",
     "char004301": "illust_char004301_214",
     "char004302": "illust_char004302_225",
     "char020001": "illust_char020001_124",
@@ -422,6 +429,7 @@
     "char067502": "illust_char067502_148",
     "char067503": "illust_char067503_155",
     "char067504": "illust_char067504_205",
+    "char067592": "illust_char067592_233",
     "char067601": "illust_char067601_167",
     "char067603": "illust_char067603_171",
     "char067604": "illust_char067604_189",
@@ -429,8 +437,11 @@
     "char067702": "illust_char067702_194",
     "char067801": "illust_char067801_192",
     "char067803": "illust_char067803_199",
+    "char067804": "illust_char067804_232",
     "char067901": "illust_char067901_222",
     "char067902": "illust_char067902_226",
-    "char068001": "illust_char068001_228"
+    "char068001": "illust_char068001_228",
+    "char068002": "illust_char068002_236",
+    "char068092": "illust_char068092_237"
   }
 }
