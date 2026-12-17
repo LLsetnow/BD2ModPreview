@@ -2,8 +2,12 @@ import { onScopeDispose, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { useLogger } from "./useLogger";
 import { useUIStore } from "../stores/ui";
-import { useAssetLibraryStore } from '../stores/assetLibrary';
+import { useAssetLibraryStore } from "../stores/assetLibrary";
 import type { DatingPoint, DatingAudio } from "../types/dating";
+import {
+	resolveDatingAudioCues,
+	type DatingAudioAction,
+} from "../utils/datingAudio";
 
 const downloads = new Map<string, Promise<string>>();
 
@@ -36,6 +40,7 @@ export function useDatingAudio() {
 	let generation = 0;
 	let request = 0;
 	let warned = false;
+	let activePlay = false;
 	const audioProgress = ref({
 		status: "idle",
 		loaded: 0,
@@ -45,12 +50,57 @@ export function useDatingAudio() {
 	let preloadId = 0;
 	let completedTimer: ReturnType<typeof setTimeout> | undefined;
 	const buffers = new Map<string, AudioBuffer>();
+	const pendingBuffers = new Map<string, Promise<AudioBuffer>>();
 	const playing = new Set<AudioBufferSourceNode>();
 
 	function stop() {
 		request++;
-		for (const source of playing) source.stop();
+		activePlay = false;
+		for (const source of playing) {
+			try {
+				source.stop();
+			} catch {
+				// Source may already be stopped.
+			}
+			source.disconnect();
+		}
 		playing.clear();
+	}
+
+	function isActive() {
+		return activePlay || playing.size > 0;
+	}
+
+	function ensureBuffer(hash: string): Promise<AudioBuffer> {
+		const cached = buffers.get(hash);
+		if (cached) return Promise.resolve(cached);
+		const inFlight = pendingBuffers.get(hash);
+		if (inFlight) return inFlight;
+
+		const loadedGeneration = generation;
+		const root = library.activeRoot;
+		const promise = (async () => {
+			await library.ready();
+			const encoded = await download(hash, root);
+			if (loadedGeneration !== generation || library.activeRoot !== root) {
+				throw new Error("Dating audio context reset");
+			}
+			context ??= new AudioContext();
+			const bytes = Uint8Array.from(atob(encoded), (char) =>
+				char.charCodeAt(0),
+			);
+			const buffer = await context.decodeAudioData(bytes.buffer);
+			if (loadedGeneration === generation && library.activeRoot === root) {
+				buffers.set(hash, buffer);
+			}
+			return buffer;
+		})();
+
+		pendingBuffers.set(hash, promise);
+		promise.finally(() => {
+			if (pendingBuffers.get(hash) === promise) pendingBuffers.delete(hash);
+		}).catch(() => {});
+		return promise;
 	}
 
 	function load(data: DatingAudio | undefined) {
@@ -66,6 +116,7 @@ export function useDatingAudio() {
 		};
 		scene = data;
 		buffers.clear();
+		pendingBuffers.clear();
 		warned = false;
 		if (scene && ui.datingAudio) void preload();
 	}
@@ -93,20 +144,8 @@ export function useDatingAudio() {
 				if (current !== preloadId || !ui.datingAudio) return;
 				const hash = hashes[next++];
 				try {
-					if (!buffers.has(hash)) {
-						await library.ready();
-						const encoded = await download(hash, library.activeRoot);
-						if (current !== preloadId || !ui.datingAudio) return;
-						context ??= new AudioContext();
-						const bytes = Uint8Array.from(atob(encoded), (char) =>
-							char.charCodeAt(0),
-						);
-						const buffer = await context.decodeAudioData(
-							bytes.buffer,
-						);
-						if (current !== preloadId || !ui.datingAudio) return;
-						buffers.set(hash, buffer);
-					}
+					await ensureBuffer(hash);
+					if (current !== preloadId || !ui.datingAudio) return;
 					audioProgress.value.loaded++;
 				} catch (error) {
 					if (current !== preloadId || !ui.datingAudio) return;
@@ -140,25 +179,55 @@ export function useDatingAudio() {
 	async function playEvents(
 		events: (string | undefined)[],
 		loops: boolean[] = [],
+		offset?: number | (() => number | null),
 	) {
-		if (!ui.datingAudio || !scene || !context) return;
-		const clips = events.flatMap((event, index) => {
+		if (!ui.datingAudio || !scene) return;
+		const entries = events.flatMap((event, index) => {
 			const clip = event ? scene?.events[event] : undefined;
 			const file = clip?.languages?.[ui.standingVoiceLanguage] ?? clip?.file;
-			const buffer = file ? buffers.get(file) : undefined;
-			return buffer ? [{ buffer, loop: loops[index] ?? false }] : [];
+			return file ? [{ file, loop: loops[index] ?? false }] : [];
 		});
-		if (!clips.length) return;
+		if (!entries.length) return;
+
 		stop();
-		const audioContext = context;
+		activePlay = true;
 		const current = request;
 		const loaded = generation;
 		try {
+			const decoded = await Promise.all(
+				entries.map(async (entry) => {
+					try {
+						return { ...entry, buffer: await ensureBuffer(entry.file) };
+					} catch {
+						return null;
+					}
+				}),
+			);
+			if (current !== request || loaded !== generation || !ui.datingAudio)
+				return;
+
+			const clips = decoded.filter(
+				(item): item is { file: string; loop: boolean; buffer: AudioBuffer } =>
+					item !== null,
+			);
+			if (!clips.length || !context) {
+				activePlay = false;
+				return;
+			}
+			const audioContext = context;
 			if (audioContext.state !== "running") await audioContext.resume();
 			if (current !== request || loaded !== generation || !ui.datingAudio)
 				return;
+
+			const rawOffset = typeof offset === "function" ? offset() : offset;
+			if (typeof offset === "function" && rawOffset == null) {
+				activePlay = false;
+				return;
+			}
+			const pos = Math.max(0, rawOffset ?? 0);
 			const startTime = audioContext.currentTime;
 			for (const { buffer, loop } of clips) {
+				if (!loop && pos >= buffer.duration) continue;
 				const source = audioContext.createBufferSource();
 				source.buffer = buffer;
 				source.loop = loop;
@@ -166,69 +235,48 @@ export function useDatingAudio() {
 				source.onended = () => {
 					playing.delete(source);
 					source.disconnect();
+					if (!playing.size) activePlay = false;
 				};
 				playing.add(source);
-				source.start(startTime);
+				source.start(startTime, loop ? pos % buffer.duration : pos);
 			}
+			if (!playing.size) activePlay = false;
 		} catch (error) {
+			if (current === request) activePlay = false;
 			if (!warned) console.warn("Could not play dating audio:", error);
 			warned = true;
 		}
 	}
 
 	function play(
-		point: DatingPoint,
-		action: "click" | "motion" | "loop" | "success" | "fail",
+		point: Pick<DatingPoint, "group" | "id">,
+		action: DatingAudioAction,
 		index = 0,
+		animation = "",
+		offset?: number | (() => number | null),
 	) {
-		if (index < 0) return;
-		const row = scene?.points[`${point.group}:${point.id}`];
-		if (!row) return;
-		const prefix =
-			action === "click"
-				? "sound"
-				: action === "motion"
-					? "soundMotion"
-					: `longPress${action[0].toUpperCase()}${action.slice(1)}`;
-		const sound = (kind: "Voice" | "FX") => {
-			const names = row[`${prefix}${kind}Name`] as string[] | undefined;
-			if (
-				action !== "click" &&
-				action !== "motion" &&
-				row[`isLongPress${kind}AutoIndex`]
-			)
-				return names?.[0]
-					? `${names[0]}_${String(index + 1).padStart(2, "0")}`
-					: undefined;
-			return names?.[index];
-		};
-		const voice = sound("Voice");
-		const voiceEvent = voice
-			? [
-					voice,
-					`event:/Voices/${voice}_${ui.standingVoiceLanguage === "ko-KR" ? "KR" : "JP"}`,
-					`event:/Voices/${voice}_KR`,
-					`event:/Voices/${voice}_JP`,
-				].find((event) => scene?.events[event])
-			: undefined;
-		const loops = ["Voice", "FX"].map((kind) => {
-			const flags = row[
-				`isLoopLongPressLoop${kind === "FX" ? "Fx" : kind}`
-			] as number[] | undefined;
-			return (
-				action === "loop" &&
-				flags?.[row[`isLongPress${kind}AutoIndex`] ? 0 : index] === 1
-			);
-		});
+		const cues = resolveDatingAudioCues(
+			scene,
+			point,
+			action,
+			index,
+			animation,
+			ui.standingVoiceLanguage,
+		);
+		if (!cues.length) return;
 		void playEvents(
-			[voiceEvent, sound("FX")],
-			loops,
+			cues.map((cue) => cue.event),
+			cues.map((cue) => cue.loop),
+			offset,
 		);
 	}
 
 	watch(
 		() => [ui.datingAudio, ui.standingVoiceLanguage] as const,
-		([value]) => {
+		([value], [prevValue, prevLang]) => {
+			if (value && prevValue && ui.standingVoiceLanguage !== prevLang) {
+				stop();
+			}
 			if (value) void preload();
 			else {
 				stop();
@@ -238,15 +286,16 @@ export function useDatingAudio() {
 			}
 		},
 	);
-        watch(
-                () => library.activeRoot,
-                () => {
-                        if (!scene || !ui.datingAudio) return;
-                        stop();
-                        buffers.clear();
-                        void preload();
-                },
-        );
+	watch(
+		() => library.activeRoot,
+		() => {
+			if (!scene || !ui.datingAudio) return;
+			stop();
+			buffers.clear();
+			pendingBuffers.clear();
+			void preload();
+		},
+	);
 	onScopeDispose(() => {
 		stop();
 		generation++;
@@ -254,11 +303,13 @@ export function useDatingAudio() {
 		clearTimeout(completedTimer);
 		void context?.close();
 		buffers.clear();
+		pendingBuffers.clear();
 	});
 	return {
 		load,
 		play,
 		stop,
+		isActive,
 		playEvents,
 		audioProgress,
 		retryAudio: preload,

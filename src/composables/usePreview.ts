@@ -77,6 +77,12 @@ export function usePreview(
 				JSON.stringify({ source: source.value, error: message }),
 				"error",
 			),
+		(value) => {
+			if (!settings.value) return;
+			settings.value.paused = value;
+			if (value) spinePlayer?.pause();
+			else spinePlayer?.play();
+		},
 	);
 	
 	const error = ref("");
@@ -1382,6 +1388,7 @@ export function usePreview(
 
 		if (paused.value) player.pause();
 		else player.play();
+		datingInteraction.setPaused(paused.value);
 	}
 
 	function destroyPlayer() {
@@ -1534,6 +1541,7 @@ export function usePreview(
 		if (cutscene.active.value) cutscene.setPaused(paused);
 		if (paused) spinePlayer?.pause();
 		else spinePlayer?.play();
+		datingInteraction.setPaused(paused);
 	}, { flush: "sync" });
 
 	watch(
@@ -1792,6 +1800,15 @@ export function usePreview(
 		datingGaugeRange: datingInteraction.gaugeRange,
 		isDating: datingInteraction.isDating,
 		datingSceneId: datingInteraction.sceneId,
+		datingScenePoints: datingInteraction.scenePoints,
+		datingMapActiveKey: datingInteraction.activeMapKey,
+		datingMapHoveredKey: datingInteraction.hoveredMapKey,
+		datingSceneHoveredKey: datingInteraction.sceneHoveredKey,
+		datingVisibleMapKeys: datingInteraction.visibleMapKeys,
+		datingMapTimeline: datingInteraction.mapTimeline,
+		locateDatingMapPoint: datingInteraction.locateMapPoint,
+		seekDatingMapTimeline: datingInteraction.seekMapTimeline,
+		toggleDatingMapTimelinePause: datingInteraction.toggleMapTimelinePause,
 		datingAvailable: datingInteraction.available,
 		datingEnabled: datingInteraction.enabled,
 		showDatingPoints: datingInteraction.showPoints,

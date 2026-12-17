@@ -1,0 +1,197 @@
+# id|Chinese|English|Japanese|Korean|attachment tokens
+hair_clip|发夹|Hair clip|ヘアピン|머리핀|hair_pin,hairpin,hair_clip
+headband|发带|Headband|ヘアバンド|머리띠|headband,hairband,hair_band
+animal_ears|兽耳饰|Animal ears|獣耳飾り|동물 귀 장식|bunny_ear,rabbit_ear,foxear,fox_ear,cow_ear,bunny_ears,rabbit_ears
+earring|耳饰|Earring|耳飾り|귀걸이|earring,ear_ring
+choker|颈圈|Choker|チョーカー|초커|choker
+ribbon|丝带|Ribbon|リボン|리본|ribbon
+necklace|项链|Necklace|ネックレス|목걸이|necklace
+amulet|护符|Amulet|護符|부적|amulet
+belt|腰带|Belt|ベルト|허리띠|belt
+boots|靴子|Boot|ブーツ|부츠|boots,boot
+heels|高跟鞋|High heel|ハイヒール|하이힐|high_heels,high_heel
+shoes|鞋子|Shoe|靴|신발|shoe,shoes
+stocking|长袜|Stocking|ストッキング|스타킹|stocking,stockings
+socks|袜子|Sock|靴下|양말|sock,socks
+gloves|手套|Glove|手袋|장갑|glove,gloves
+skirt|裙子|Skirt|スカート|치마|skirt
+dress|连衣裙|Dress|ワンピース|원피스|dress
+cape|披风|Cape|ケープ|망토|cape
+coat|外套|Coat|コート|코트|coat,jacket
+sleeve|袖子|Sleeve|袖|소매|sleeve
+collar|衣领|Collar|襟|옷깃|collar,lapel
+shirt|上衣|Top|上衣|상의|shirt,shirts,blouse
+swimsuit|泳装|Swimsuit|水着|수영복|swimsuit,swinsuit,bikini
+hat|帽子|Hat|帽子|모자|hat
+bra|胸衣|Bra|ブラジャー|브래지어|bra,bras
+underwear|内裤|Underwear|下着|속옷|panties,panty,underwear
+obibelt|衣带|Obi sash|帯|오비|obi
+tail|尾巴|Tail|しっぽ|꼬리|tail,foxtail
+bangs|刘海|Bangs|前髪|앞머리|bang,bangs,hair_bang
+ponytail|马尾|Ponytail|ポニーテール|포니테일|ponytail,pony_tail,twintail,twin_tail,sidetail
+bun|发髻|Hair bun|お団子ヘア|올림머리|bun_hair,hair_bun
+hair|头发|Hair|髪|머리카락|hair,backhair,back_hair,front_hair
+forehead|额头|Forehead|額|이마|forehead
+eyebrow|眉毛|Eyebrow|眉|눈썹|eyebrow
+eye|眼睛|Eye|目|눈|eye,eyelight,eyelid
+cheek|脸颊|Cheek|頬|볼|cheek
+nose|鼻子|Nose|鼻|코|nose
+mouth|嘴|Mouth|口|입|mouth,lip,lips
+chin|下巴|Chin|顎|턱|chin
+ear|耳朵|Ear|耳|귀|ear
+face|脸|Face|顔|얼굴|face
+head|头部|Head|頭|머리|head
+neck|脖子|Neck|首|목|neck
+collarbone|锁骨|Collarbone|鎖骨|쇄골|collarbone
+shoulder|肩|Shoulder|肩|어깨|shoulder
+forearm|前臂|Forearm|前腕|아래팔|forearm,lowerarm,lower_arm
+elbow|肘部|Elbow|肘|팔꿈치|elbow
+wrist|手腕|Wrist|手首|손목|wrist
+finger|手指|Finger|指|손가락|finger
+hand|手|Hand|手|손|hand
+arm|手臂|Arm|腕|팔|arm
+chest|胸部|Chest|胸|가슴|chest,breast
+navel|肚脐|Navel|へそ|배꼽|navel
+abdomen|腹部|Abdomen|腹部|복부|abdomen,belly
+waist|腰部|Waist|腰|허리|waist
+hip|臀部|Hip|臀部|엉덩이|hips,hip,butt
+pelvis|骨盆处|Pelvis|骨盤付近|골반 부위|pelvis
+thigh|大腿|Thigh|太もも|허벅지|thigh,thighs
+knee|膝盖|Knee|膝|무릎|knee
+calf|小腿|Calf|ふくらはぎ|종아리|calf
+ankle|脚踝|Ankle|足首|발목|ankle
+foot|脚|Foot|足|발|foot,feet
+leg|腿|Leg|脚|다리|leg,legs
+phone|手机|Phone|スマートフォン|휴대폰|phone,smartphone
+flashlight|手电筒|Flashlight|懐中電灯|손전등|flashlight
+doll|玩偶|Doll|人形|인형|doll,mateuryosika,matryoshka
+straw_doll|稻草人偶|Straw doll|わら人形|짚 인형|straw_doll
+cushion|靠垫|Cushion|クッション|쿠션|cushion,pillow
+blanket|毯子|Blanket|毛布|담요|blanket
+towel|毛巾|Towel|タオル|수건|towel
+bottle|瓶子|Bottle|ボトル|병|bottle
+cup|杯子|Cup|カップ|컵|cup,mug
+bucket|桶|Bucket|バケツ|양동이|bucket
+tray|托盘|Tray|トレー|쟁반|tray
+firewood|柴火|Firewood|薪|장작|firewood
+fire|火焰|Fire|炎|불꽃|fire,flame
+sofa|沙发|Sofa|ソファ|소파|sofa
+chair|椅子|Chair|椅子|의자|chair
+table|桌子|Table|テーブル|탁자|table
+deck|一叠纸牌|Deck of cards|トランプの山|카드 더미|card_deck
+card_heart|红桃牌|Heart card|ハートのカード|하트 카드|card_heart
+card_diamond|方块牌|Diamond card|ダイヤのカード|다이아 카드|card_dia,card_diamond
+card_spade|黑桃牌|Spade card|スペードのカード|스페이드 카드|card_spade,card_space
+card_club|梅花牌|Club card|クラブのカード|클로버 카드|card_clover,card_club
+cards|纸牌|Playing card|トランプ|트럼프 카드|card
+wand|魔杖|Magic wand|魔法の杖|마법 지팡이|magic_stick,magic_wand
+float_ring|泳圈|Swim ring|浮き輪|튜브|swim_ring,tube
+ball|球|Ball|ボール|공|ball
+leash|牵绳|Leash|リード|리드 줄|leash
+candy|糖果|Candy|キャンディ|사탕|candy
+book|书|Book|本|책|book
+paper|纸张|Paper|紙|종이|paper
+cupboard|柜子|Cabinet|棚|수납장|cupboard,cabinet
+door|门|Door|ドア|문|door
+mirror|镜子|Mirror|鏡|거울|mirror
+water|水面|Water surface|水面|수면|bg_water,water_surface
+ice|冰面|Ice surface|氷面|얼음 표면|ice_floor,ice_crack
+wall|墙面|Wall|壁|벽면|wall
+floor|地面|Floor|床|바닥|manual_only_floor
+cuff|袖口|Cuff|袖口|소맷단|cuff
+partition|隔板|Partition|パーティション|칸막이|partition
+window|窗户|Window|窓|창문|window
+sofa_back|沙发靠背|Sofa back|ソファの背もたれ|소파 등받이|sofa_back
+sofa_arm|沙发扶手|Sofa armrest|ソファの肘掛け|소파 팔걸이|sofa_arm
+metal_nozzle|金属喷嘴|Metal nozzle|金属ノズル|금속 노즐|nozzle
+heart_accessory|心形饰件|Heart-shaped ornament|ハート型の飾り|하트 장식|heart_accessory,heart_main
+ceiling|天花板|Ceiling|天井|천장|ceiling
+neon_sign|霓虹灯牌|Neon sign|ネオンサイン|네온사인|neon_sign
+display|显示屏|Screen|ディスプレイ|화면|display,screen
+bedsheet|床单|Bedsheet|シーツ|침대 시트|bedsheet,sheet
+rope|绳子|Rope|ロープ|밧줄|rope,lope
+hair_ribbon|发带蝴蝶结|Hair ribbon|髪のリボン|머리 리본|hair_ribbon
+keyhole|锁孔|Keyhole|鍵穴|열쇠 구멍|keyhole
+beam|横梁|Beam|梁|들보|beam
+hair_flower|花朵发饰|Flower hair ornament|花の髪飾り|꽃 머리 장식|hair_flower,flower_hair
+parfait|芭菲|Parfait|パフェ|파르페|parfait
+glass|玻璃杯|Drinking glass|グラス|유리컵|glass
+sky|天空|Sky|空|하늘|sky,city_sky
+palm|棕榈树|Palm tree|ヤシの木|야자수|palm_tree,palm
+bell|铃铛|Bell|鈴|방울|bell
+stamp|印章|Stamp|スタンプ|도장|stamp
+handle|手柄|Handle|取っ手|손잡이|handle
+lid|盖子|Lid|ふた|뚜껑|lid
+strap|系带|Strap|ストラップ|끈|strap,suspender,suspenders
+string_lights|串灯|String lights|電飾|전구 조명|light_string,string_lights
+light|灯光|Light|照明|조명|manual_only_light
+illustration|卡通图案|Cartoon illustration|イラスト|만화 그림|cartoon
+back|背部|Back|背中|등|back_normal
+scissors_icon|剪刀手图标|Scissors icon|チョキのアイコン|가위 아이콘|scissors_icon,scissors
+rock_icon|拳头图标|Rock icon|グーのアイコン|바위 아이콘|rock_icon
+button|纽扣|Button|ボタン|단추|button
+tendril|触须|Tendril|触手|촉수|ttc
+talisman|符纸|Paper talisman|お札|부적 종이|talisman,charm
+innerwall|内壁纹样|Interior wall pattern|内壁の模様|내벽 무늬|inside_in_skin,inside_in
+curtain|帘布|Curtain|カーテン|커튼|curtain
+yukata|浴衣|Yukata|浴衣|유카타|yukata
+kettle|水壶|Kettle|やかん|주전자|kettle
+bucket_handle|桶把手|Bucket handle|バケツの持ち手|양동이 손잡이|bucket_handle
+counter|台面|Counter|カウンター|조리대|counter
+flower|花朵|Flower|花|꽃|flower
+hair_bow|发结|Hair bow|髪のリボン|머리 리본|hair_bow
+reins|缰绳|Reins|手綱|고삐|reins
+tail_ribbon|尾饰|Tail ribbon|しっぽ飾り|꼬리 장식|tail_ribbon
+poster|海报|Poster|ポスター|포스터|poster
+bowl|碗|Bowl|ボウル|그릇|bowl
+flask|长颈瓶|Flask|フラスコ|플라스크|flask
+lock|锁扣|Lock|留め金|잠금쇠|lock
+bell_collar|铃铛颈圈|Bell collar|鈴付き首輪|방울 목걸이|bell_collar
+belt_buckle|腰带扣|Belt buckle|ベルトのバックル|허리띠 버클|belt_buckle
+sticker|贴纸|Sticker|ステッカー|스티커|sticker
+cupcake|纸杯蛋糕|Cupcake|カップケーキ|컵케이크|cupcake
+mic|麦克风|Microphone|マイク|마이크|microphone,mic
+apron|围裙|Apron|エプロン|앞치마|apron
+board|板面|Board|板|판|board
+corset|束腰|Corset|コルセット|코르셋|corset
+picture_frame|画框|Picture frame|額縁|액자|picture_frame
+bookshelf|书架|Bookshelf|本棚|책장|bookshelf
+body|躯干|Torso|胴体|몸통|manual_only_torso_label
+folding_screen|屏风|Folding screen|屏風|병풍|folding_screen
+box|盒子|Box|箱|상자|box
+table_leg|桌腿|Table leg|テーブルの脚|탁자 다리|table_leg
+candle|蜡烛|Candle|ろうそく|양초|candle
+joystick|摇杆|Joystick|ジョイスティック|조이스틱|joystick
+paw|爪形饰件|Paw-shaped ornament|肉球型の飾り|발바닥 장식|manual_only_paw
+packet|小包装袋|Packet|小袋|작은 봉지|manual_only_packet
+slider|滑条|Slider|スライダー|슬라이더|manual_only_slider
+rock_wall|岩壁|Rock wall|岩壁|암벽|rock_wall
+antlers|鹿角饰|Antler ornament|鹿角飾り|사슴뿔 장식|antlers
+thigh_gap|双腿之间|Between the legs|両脚の間|두 다리 사이|manual_only_spacing
+top|上衣|Top|トップス|상의|manual_only_top
+heel|脚跟|Heel|かかと|뒤꿈치|heel
+sole|脚底|Sole|足裏|발바닥|sole
+toes|脚趾|Toes|つま先|발가락|toe,toes
+instep|脚背|Instep|足の甲|발등|instep
+upper_arm|上臂|Upper arm|上腕|위팔|upperarm,upper_arm
+hand_palm|掌心|Palm|手のひら|손바닥|palm
+rail|栏杆|Rail|手すり|난간|railing
+wall_panel|墙板|Wall panel|壁板|벽 패널|wall_panel
+divider|隔墙|Divider|仕切り壁|칸막이|wall_divider
+roof|屋顶|Roof|屋根|지붕|roof
+wall_corner|墙角|Wall corner|壁の角|벽 모서리|wall_corner
+window_frame|窗框|Window frame|窓枠|창틀|window_frame
+plant|盆栽|Potted plant|鉢植え|화분|potted_plant
+tray_rim|托盘边缘|Tray rim|トレーの縁|쟁반 가장자리|tray_rim
+bottle_neck|瓶颈|Bottle neck|ボトルの首|병목|bottle_neck
+bottle_base|瓶底|Bottle base|ボトルの底|병 바닥|bottle_base
+book_edge|书页边缘|Page edge|ページの縁|책장 가장자리|page_edge
+sash_knot|腰带结|Sash knot|帯の結び目|띠 매듭|sash_knot
+sock_cuff|袜口|Sock cuff|靴下の履き口|양말 입구|sock_cuff
+shoe_rim|鞋口|Shoe opening|靴の履き口|신발 입구|shoe_rim
+inner_thigh|大腿内侧|Inner thigh|太ももの内側|허벅지 안쪽|inner_thigh
+outer_thigh|大腿外侧|Outer thigh|太ももの外側|허벅지 바깥쪽|outer_thigh
+lower_back|下背部|Lower back|腰背部|허리 등쪽|lower_back
+upper_back|上背部|Upper back|上背部|등 윗부분|upper_back
+red_pen|红笔|Red pen|赤いペン|빨간 펜|tray_pen_red
+black_pen|黑笔|Black pen|黒いペン|검은 펜|tray_pen_black

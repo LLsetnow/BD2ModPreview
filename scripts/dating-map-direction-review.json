@@ -1,0 +1,841 @@
+{
+  "illust_dating1": {
+    "-3664953039392451164": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "side": "r"
+    },
+    "1786357576231114148": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "side": "l"
+    },
+    "-1338472469966924380": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l"
+    },
+    "-8533525838464330332": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "5261764818135897508": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "position": "middle"
+    },
+    "372293471387538852": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "side": "r",
+      "position": "upper"
+    },
+    "1501904897845450148": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "side": "r",
+      "position": "lower"
+    },
+    "5599759793946318244": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "side": "l"
+    },
+    "348072053850985892": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "side": "r"
+    }
+  },
+  "illust_dating2": {
+    "-2268596313103508250": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "r",
+      "position": "lower"
+    },
+    "-3453155993034531610": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "r",
+      "position": "upper"
+    }
+  },
+  "illust_dating5": {
+    "-4885814883093851574": {
+      "stage": 2,
+      "tool": 1,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l"
+    },
+    "-5909817043779268022": {
+      "stage": 2,
+      "tool": 1,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    }
+  },
+  "illust_dating6": {
+    "145399140972421213": {
+      "stage": 6,
+      "tool": 0,
+      "animation": "mix6_5_1",
+      "time": 1.12,
+      "side": "r",
+      "position": "upper"
+    },
+    "-2503145503838707619": {
+      "stage": 6,
+      "tool": 0,
+      "animation": "mix6_7_1",
+      "time": 1.1,
+      "side": "l",
+      "position": "middle"
+    },
+    "-4729190741543559075": {
+      "stage": 6,
+      "tool": 0,
+      "animation": "mix6_4_1",
+      "time": 1.0,
+      "position": "middle"
+    },
+    "1876142779207966813": {
+      "stage": 6,
+      "tool": 0,
+      "animation": "mix6_15_1",
+      "time": 1.3,
+      "side": "l",
+      "position": "upper"
+    },
+    "8561760329530663005": {
+      "stage": 6,
+      "tool": 0,
+      "animation": "mix6_27_1",
+      "time": 1.18,
+      "side": "r",
+      "position": "lower"
+    },
+    "-4028909797909864355": {
+      "stage": 6,
+      "tool": 0,
+      "animation": "mix6_15_1",
+      "time": 1.3,
+      "side": "r",
+      "position": "middle"
+    },
+    "-2125594470365994915": {
+      "stage": 6,
+      "tool": 0,
+      "animation": "mix6_30_1",
+      "time": 1.18,
+      "side": "l",
+      "position": "lower"
+    }
+  },
+  "illust_dating9": {
+    "-525987437003973559": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "position": "upper"
+    },
+    "8649954672620100681": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "mix1_15_1",
+      "time": 1.16,
+      "side": "r",
+      "position": "lower"
+    },
+    "5641744341362105417": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "mix1_15_1",
+      "time": 1.16,
+      "position": "middle"
+    },
+    "-7863077697192502199": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "mix1_10_7",
+      "time": 0.333,
+      "position": "lower"
+    }
+  },
+  "illust_dating10": {
+    "1863362309020145594": {
+      "stage": 1,
+      "tool": 13,
+      "animation": "mix1_19_3",
+      "time": 1.0,
+      "position": "upper"
+    },
+    "-604451037270026310": {
+      "stage": 1,
+      "tool": 13,
+      "animation": "mix1_20_3",
+      "time": 1.0,
+      "side": "l",
+      "position": "lower"
+    },
+    "2275889178097964986": {
+      "stage": 3,
+      "tool": 13,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "l",
+      "position": "middle"
+    },
+    "-5534988658966177862": {
+      "stage": 3,
+      "tool": 13,
+      "animation": "mix3_30_1",
+      "time": 1.08,
+      "side": "l",
+      "position": "upper"
+    }
+  },
+  "illust_dating11": {
+    "-6455251482787969385": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "position": "upper"
+    },
+    "3899885404959671959": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "l",
+      "position": "upper"
+    },
+    "-6460791642487650665": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "r",
+      "position": "upper"
+    },
+    "-4691627867028257129": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "l",
+      "position": "lower"
+    },
+    "5008712949916632727": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "r",
+      "position": "lower"
+    },
+    "-6050653577054648681": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_4_1",
+      "time": 1.72,
+      "side": "r",
+      "position": "middle"
+    },
+    "-5903253519719070057": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_7_1",
+      "time": 1.26,
+      "position": "middle"
+    },
+    "-7409776878414330217": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_5_1",
+      "time": 1.26,
+      "side": "r",
+      "position": "middle"
+    },
+    "6467817678828078743": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_6_1",
+      "time": 1.04,
+      "position": "upper"
+    },
+    "9088128310500394647": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_12_1",
+      "time": 0.5,
+      "position": "upper"
+    },
+    "6784223628327061143": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_4_1",
+      "time": 1.72,
+      "side": "l",
+      "position": "middle"
+    },
+    "-6034811848453519721": {
+      "stage": 4,
+      "tool": 0,
+      "animation": "idle4",
+      "time": 0.0,
+      "side": "r",
+      "position": "upper"
+    },
+    "1745770804741473943": {
+      "stage": 4,
+      "tool": 0,
+      "animation": "idle4",
+      "time": 0.0,
+      "side": "l",
+      "position": "upper"
+    },
+    "2043557191301924503": {
+      "stage": 4,
+      "tool": 0,
+      "animation": "mix4_1_1",
+      "time": 1.2,
+      "side": "r",
+      "position": "lower"
+    },
+    "-4667725317223676265": {
+      "stage": 4,
+      "tool": 0,
+      "animation": "mix4_2_1",
+      "time": 1.2,
+      "side": "l",
+      "position": "middle"
+    },
+    "682342382383531671": {
+      "stage": 4,
+      "tool": 0,
+      "animation": "mix4_1_1",
+      "time": 1.2,
+      "side": "l",
+      "position": "lower"
+    },
+    "-8772637937371773289": {
+      "stage": 4,
+      "tool": 0,
+      "animation": "mix4_14_1",
+      "time": 1.0,
+      "position": "middle"
+    }
+  },
+  "illust_dating12": {
+    "6717726777241000912": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "position": "upper"
+    },
+    "5523428615054711760": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "mix1_1_1",
+      "time": 0.16,
+      "side": "r"
+    },
+    "7715109555620371408": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "mix1_3_1",
+      "time": 0.16,
+      "side": "l"
+    },
+    "-5520515373206381616": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "position": "lower"
+    },
+    "-473565932346975280": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "r",
+      "position": "upper"
+    },
+    "-7489145914482992176": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "l",
+      "position": "upper"
+    },
+    "-7432003548561908784": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_23_1",
+      "time": 1.48,
+      "side": "r",
+      "position": "lower"
+    },
+    "-5454534531810108464": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_23_1",
+      "time": 1.48,
+      "side": "l",
+      "position": "lower"
+    }
+  },
+  "illust_dating14": {
+    "-8175707199353403067": {
+      "stage": 2,
+      "tool": 19,
+      "animation": "idle2",
+      "time": 0.0,
+      "position": "middle"
+    },
+    "4507156536773364037": {
+      "stage": 2,
+      "tool": 19,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r",
+      "position": "upper"
+    },
+    "-7965979898451867323": {
+      "stage": 2,
+      "tool": 19,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l",
+      "position": "upper"
+    },
+    "3562641162287958341": {
+      "stage": 2,
+      "tool": 19,
+      "animation": "mix2_2_1",
+      "time": 1.14,
+      "side": "r",
+      "position": "middle"
+    },
+    "7238904610340653381": {
+      "stage": 2,
+      "tool": 20,
+      "animation": "idle2",
+      "time": 0.0,
+      "position": "middle"
+    },
+    "1069264648210270533": {
+      "stage": 2,
+      "tool": 20,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r",
+      "position": "upper"
+    },
+    "5591031388219296069": {
+      "stage": 2,
+      "tool": 20,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l",
+      "position": "upper"
+    },
+    "-888996996239079099": {
+      "stage": 2,
+      "tool": 20,
+      "animation": "mix2_2_1",
+      "time": 1.14,
+      "side": "r",
+      "position": "middle"
+    },
+    "7686474269230090565": {
+      "stage": 2,
+      "tool": 20,
+      "animation": "mix2_14_1",
+      "time": 1.14,
+      "position": "upper"
+    },
+    "-1174144246804526779": {
+      "stage": 2,
+      "tool": 20,
+      "animation": "mix2_28_1",
+      "time": 1.28,
+      "position": "lower"
+    }
+  },
+  "illust_dating15": {
+    "-8768526199810888206": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "394720711175302642": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l"
+    }
+  },
+  "illust_dating16": {
+    "-5091061500173269121": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "mix1_9_1",
+      "time": 1.08,
+      "side": "l"
+    },
+    "773577412636264319": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "mix1_10_1",
+      "time": 0.98,
+      "side": "r"
+    },
+    "1465464639501584255": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l",
+      "position": "middle"
+    },
+    "3435769054377363327": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l",
+      "position": "upper"
+    },
+    "-3857569289510238337": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "-243440700175071361": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "mix2_44_1",
+      "time": 0.0,
+      "side": "l",
+      "position": "lower"
+    },
+    "477369649094215551": {
+      "stage": 2,
+      "tool": 21,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "8667342406103943039": {
+      "stage": 2,
+      "tool": 21,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "-4347338545478940801": {
+      "stage": 2,
+      "tool": 21,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "-4709129282793486465": {
+      "stage": 2,
+      "tool": 21,
+      "animation": "mix2_34_1",
+      "time": 13.86,
+      "side": "l"
+    },
+    "3602221519213971327": {
+      "stage": 2,
+      "tool": 22,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "-643310612895742081": {
+      "stage": 2,
+      "tool": 22,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "-7935087884784744577": {
+      "stage": 2,
+      "tool": 22,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "7319186339497396095": {
+      "stage": 2,
+      "tool": 22,
+      "animation": "mix2_34_1",
+      "time": 13.86,
+      "side": "l"
+    }
+  },
+  "illust_dating19": {
+    "3763822118650680234": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "side": "r"
+    },
+    "-3636866291673164886": {
+      "stage": 1,
+      "tool": 0,
+      "animation": "idle1",
+      "time": 0.0,
+      "side": "l"
+    },
+    "215966991767278506": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "position": "upper"
+    },
+    "-7299322604951858262": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "7447621729598280618": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l"
+    },
+    "-3126186186119474262": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "position": "middle"
+    },
+    "-5079940058393242710": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "-9050132470308564054": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l"
+    },
+    "8879132040799687594": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "position": "middle"
+    },
+    "2474632958752691114": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "8214387424321442730": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l"
+    },
+    "-7743589877505092694": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "position": "middle"
+    }
+  },
+  "illust_dating20": {
+    "4821554241285415285": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "idle2",
+      "time": 0.0,
+      "position": "lower"
+    },
+    "-6362804698565680779": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "mix2_1_1",
+      "time": 1.62,
+      "position": "middle"
+    },
+    "-5252492604634406539": {
+      "stage": 7,
+      "tool": 0,
+      "animation": "mix7_7_1",
+      "time": 2.02,
+      "position": "lower"
+    },
+    "8978168875600601461": {
+      "stage": 7,
+      "tool": 0,
+      "animation": "mix7_22_4",
+      "time": 0.687,
+      "side": "l",
+      "position": "middle"
+    },
+    "4695606441896862069": {
+      "stage": 7,
+      "tool": 0,
+      "animation": "mix7_23_1",
+      "time": 11.56,
+      "position": "upper"
+    }
+  },
+  "illust_dating21": {
+    "5532594714984780018": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "mix2_6_1",
+      "time": 1.1,
+      "side": "r"
+    },
+    "-6502302915547819790": {
+      "stage": 2,
+      "tool": 0,
+      "animation": "mix2_5_1",
+      "time": 1.1,
+      "side": "l"
+    },
+    "1640453259488727282": {
+      "stage": 2,
+      "tool": 25,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "r"
+    },
+    "9094138329335337202": {
+      "stage": 2,
+      "tool": 25,
+      "animation": "idle2",
+      "time": 0.0,
+      "side": "l"
+    }
+  },
+  "illust_dating23": {
+    "-7210192234544149991": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "r",
+      "position": "lower"
+    },
+    "4164529669827611161": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_9_1",
+      "time": 1.12,
+      "side": "l",
+      "position": "lower"
+    },
+    "-1736024940694058471": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "l",
+      "position": "lower"
+    },
+    "7462507833374951961": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "mix3_11_1",
+      "time": 1.1,
+      "side": "r",
+      "position": "lower"
+    },
+    "-692956257066726887": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "position": "middle"
+    },
+    "2799048498776132121": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "r",
+      "position": "upper"
+    },
+    "4171544713655831065": {
+      "stage": 3,
+      "tool": 0,
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "l",
+      "position": "upper"
+    },
+    "-6805697991110014439": {
+      "stage": 4,
+      "tool": 0,
+      "animation": "idle4",
+      "time": 0.0,
+      "position": "middle"
+    },
+    "-8098196005085427175": {
+      "stage": 4,
+      "tool": 0,
+      "animation": "mix4_12_1",
+      "time": 1.18,
+      "position": "lower"
+    }
+  }
+}

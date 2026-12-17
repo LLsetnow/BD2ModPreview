@@ -1,0 +1,149 @@
+{
+  "sourcePoints": 1572,
+  "labels": 1503,
+  "status": {
+    "frame-reviewed-unresolved": 47,
+    "frame-reviewed": 1025,
+    "pixel-supported": 478,
+    "no-frame": 22
+  },
+  "direction": {
+    "initialConceptGroups": 320,
+    "pendingPoints": 0,
+    "manuallyOriented": 109,
+    "automatic": {
+      "side_added": 46,
+      "longitudinal_added": 80,
+      "center_added": 3
+    },
+    "fineReviewed": 683,
+    "anatomyRefinements": {
+      "matched-reviewed-atlas-area": 18
+    },
+    "scenery": {
+      "scenery-side": 6
+    },
+    "nearbyLandmark": 3,
+    "actionContext": {
+      "gesture-description": 22,
+      "explicit-unlock-branch": 1,
+      "distinct-score-window": 85,
+      "observed-idle-pose": 29,
+      "observed-configured-pose": 69
+    },
+    "coincidentLocations": {
+      "groups": 8,
+      "points": 21
+    }
+  },
+  "byScene": {
+    "illust_dating1": {
+      "frame-reviewed-unresolved": 4,
+      "frame-reviewed": 43,
+      "pixel-supported": 21
+    },
+    "illust_dating2": {
+      "pixel-supported": 13,
+      "frame-reviewed": 47
+    },
+    "illust_dating3": {
+      "frame-reviewed": 30,
+      "pixel-supported": 9
+    },
+    "illust_dating4": {
+      "frame-reviewed": 29,
+      "frame-reviewed-unresolved": 13,
+      "pixel-supported": 16
+    },
+    "illust_dating5": {
+      "frame-reviewed": 36,
+      "pixel-supported": 12,
+      "no-frame": 2
+    },
+    "illust_dating6": {
+      "pixel-supported": 13,
+      "frame-reviewed": 33,
+      "frame-reviewed-unresolved": 3
+    },
+    "illust_dating7": {
+      "frame-reviewed": 31,
+      "pixel-supported": 28,
+      "frame-reviewed-unresolved": 4
+    },
+    "illust_dating8": {
+      "no-frame": 12,
+      "frame-reviewed": 28,
+      "pixel-supported": 22
+    },
+    "illust_dating9": {
+      "frame-reviewed": 40,
+      "pixel-supported": 35,
+      "frame-reviewed-unresolved": 2
+    },
+    "illust_dating10": {
+      "frame-reviewed": 29,
+      "pixel-supported": 29
+    },
+    "illust_dating11": {
+      "frame-reviewed": 37,
+      "pixel-supported": 23,
+      "frame-reviewed-unresolved": 1
+    },
+    "illust_dating12": {
+      "frame-reviewed": 62,
+      "pixel-supported": 25
+    },
+    "illust_dating13": {
+      "frame-reviewed": 27,
+      "pixel-supported": 25
+    },
+    "illust_dating14": {
+      "frame-reviewed": 126,
+      "pixel-supported": 6
+    },
+    "illust_dating15": {
+      "no-frame": 2,
+      "frame-reviewed": 39,
+      "pixel-supported": 27
+    },
+    "illust_dating16": {
+      "frame-reviewed": 78,
+      "pixel-supported": 28,
+      "no-frame": 4,
+      "frame-reviewed-unresolved": 9
+    },
+    "illust_dating17": {
+      "frame-reviewed": 41,
+      "pixel-supported": 21
+    },
+    "illust_dating18": {
+      "frame-reviewed-unresolved": 6,
+      "pixel-supported": 26,
+      "frame-reviewed": 56
+    },
+    "illust_dating19": {
+      "frame-reviewed": 51,
+      "no-frame": 1,
+      "pixel-supported": 6
+    },
+    "illust_dating20": {
+      "frame-reviewed": 54,
+      "pixel-supported": 29
+    },
+    "illust_dating21": {
+      "frame-reviewed": 26,
+      "pixel-supported": 26,
+      "no-frame": 1
+    },
+    "illust_dating22": {
+      "pixel-supported": 18,
+      "frame-reviewed-unresolved": 2,
+      "frame-reviewed": 30
+    },
+    "illust_dating23": {
+      "frame-reviewed-unresolved": 3,
+      "frame-reviewed": 52,
+      "pixel-supported": 20
+    }
+  }
+}
