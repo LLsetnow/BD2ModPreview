@@ -14,7 +14,7 @@ import { useAssetLibraryStore } from "../stores/assetLibrary"
 import { useNetworkStatus } from "../composables/useNetworkStatus"
 import { novelBackgroundIds, novelThumbnail, loadNovelBackground } from "../data/novelBackgrounds"
 
-defineProps<{ charactersOpen: boolean; openingMod: boolean; macPreview: boolean }>()
+defineProps<{ charactersOpen: boolean; openingMod?: boolean; macPreview?: boolean }>()
 
 defineEmits<{ characters: []; openMod: []; openFolder: [] }>()
 const { t } = useI18n()
