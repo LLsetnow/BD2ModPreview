@@ -20,6 +20,7 @@ import {
 	type DatingMapTimeline,
 } from "../utils/datingMap";
 import { DATING24_ID } from "../utils/dating24Map";
+import { spineAssetCandidates } from "../utils/assetLibraryUrls";
 
 import { useDatingAudio } from "./useDatingAudio";
 import type { DatingAudioAction } from "../utils/datingAudio";
@@ -33,9 +34,22 @@ const DATING24_HIDDEN_GROUP_END: Readonly<Record<string, string | undefined>> = 
 	point5_14_touch: "mix5_14_end",
 };
 
+export interface DatingSkeletonAssetResolution {
+	skeletonUrl: string;
+	atlasUrl: string;
+	skeletonUrlFallback?: string;
+	atlasUrlFallback?: string;
+	rawData?: Record<string, string>;
+	isFolder: boolean;
+}
+
+export type DatingSkeletonResolver = (
+	skeletonStem: string,
+) => DatingSkeletonAssetResolution | null;
+
 export function useDatingInteractions(
 	onAnimation: (animation: string) => void = () => {},
-	onSkeleton: (player: SpinePlayer) => void = () => {},
+	onSkeleton: (player: SpinePlayer, skeletonStem?: string) => void = () => {},
 	onError: (message: string) => void = () => {},
 	onPauseRequest: (paused: boolean) => void = () => {},
 ) {
@@ -161,7 +175,22 @@ export function useDatingInteractions(
 	let transition: any = null;
 	let generation = 0;
 	let switching = false;
-	const skeletons = new Map<string, { skeleton: any; state: any }>();
+	let resolveSkeletonAsset: DatingSkeletonResolver | null = null;
+	const activeSkeletonAssets = shallowRef<{
+		skeletonFilename: string;
+		atlasFilename: string;
+		isFolder: boolean;
+	} | null>(null);
+	const skeletons = new Map<
+		string,
+		{
+			skeleton: any;
+			state: any;
+			skeletonFilename: string;
+			atlasFilename: string;
+			isFolder: boolean;
+		}
+	>();
 	const assetManagers: any[] = [];
 	let pointer: PointerEvent | null = null;
 	let previousPoint = "";
@@ -344,7 +373,11 @@ export function useDatingInteractions(
 		}
 	});
 
-	function load(value: SpinePlayer | null, filename = "") {
+	function load(
+		value: SpinePlayer | null,
+		filename = "",
+		resolver?: DatingSkeletonResolver | null,
+	) {
 		enabled.value = false;
 		reset();
 
@@ -354,17 +387,29 @@ export function useDatingInteractions(
 			skeletons.clear();
 		}
 		player = value;
-		if (player && !skeletons.size)
-			skeletons.set(
-				filename
-					.split(/[\\/]/)
-					.pop()!
-					.replace(/\.(skel|json).*$/i, ""),
-				{
-					skeleton: player.skeleton,
-					state: player.animationState,
-				},
-			);
+		if (!player) {
+			resolveSkeletonAsset = null;
+			activeSkeletonAssets.value = null;
+		} else if (resolver !== undefined) {
+			resolveSkeletonAsset = resolver;
+		}
+		if (player && !skeletons.size) {
+			const stem = filename
+				.split(/[\\/]/)
+				.pop()!
+				.replace(/\.(skel|json).*$/i, "");
+			const initialAssets = {
+				skeletonFilename: player.spineAssets.skeletonFilename,
+				atlasFilename: player.spineAssets.atlasFilename,
+				isFolder: !!player.spineAssets.rawData,
+			};
+			skeletons.set(stem, {
+				skeleton: player.skeleton,
+				state: player.animationState,
+				...initialAssets,
+			});
+			activeSkeletonAssets.value = initialAssets;
+		}
 		skeletonFilename = filename;
 		showPoints.value = false;
 		showAreas.value = false;
@@ -1082,19 +1127,65 @@ export function useDatingInteractions(
 		const currentPlayer = player;
 		const request = generation;
 		const filename = player.spineAssets.skeletonFilename;
-		const raw = player.spineAssets.rawData;
-		let skeletonUrl: string;
-		let atlasUrl: string;
-		if (raw) {
-			skeletonUrl =
-				[next.skeleton + ".skel", next.skeleton + ".json"].find(
-					(name) => raw[name],
-				) ?? "";
-			atlasUrl = next.skeleton + ".atlas";
-			if (!skeletonUrl || !raw[atlasUrl])
-				throw new Error(
-					`Missing dating assets: ${next.skeleton}.skel / .atlas`,
+		const resolved = resolveSkeletonAsset?.(next.skeleton) ?? null;
+		const initialRaw = player.spineAssets.rawData;
+		let raw: Record<string, string> | undefined;
+		let candidates: { skeletonUrl: string; atlasUrl: string }[];
+
+		const buildOfficialCandidates = (
+			skeletonUrl: string,
+			atlasUrl: string,
+			skeletonUrlFallback?: string,
+			atlasUrlFallback?: string,
+		) => {
+			const expanded = spineAssetCandidates({
+				type: "url",
+				skeletonUrl,
+				atlasUrl,
+				skeletonUrlFallback,
+				atlasUrlFallback,
+			}).map((pair) => ({
+				skeletonUrl: library.url(pair.skeletonUrl),
+				atlasUrl: library.url(pair.atlasUrl),
+			}));
+			return [
+				...new Map(
+					expanded.map((pair) => [`${pair.skeletonUrl}\0${pair.atlasUrl}`, pair]),
+				).values(),
+			];
+		};
+
+		if (resolved?.isFolder) {
+			raw = resolved.rawData;
+			candidates = [{ skeletonUrl: resolved.skeletonUrl, atlasUrl: resolved.atlasUrl }];
+		} else if (resolved) {
+			candidates = buildOfficialCandidates(
+				resolved.skeletonUrl,
+				resolved.atlasUrl,
+				resolved.skeletonUrlFallback,
+				resolved.atlasUrlFallback,
+			);
+		} else if (initialRaw) {
+			const matchedSkeleton = [next.skeleton + ".skel", next.skeleton + ".json"].find(
+				(name) => initialRaw[name],
+			);
+			const matchedAtlas = next.skeleton + ".atlas";
+			if (matchedSkeleton && initialRaw[matchedAtlas]) {
+				raw = initialRaw;
+				candidates = [{ skeletonUrl: matchedSkeleton, atlasUrl: matchedAtlas }];
+			} else {
+				// Half-mod dating folders (only Part A present locally): fall back to official dating assets.
+				const cdnBase =
+					"https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/spine/illust/illust_dating";
+				const githubBase =
+					"https://raw.githubusercontent.com/LLsetnow/Brown-Dust-2-Asset/refs/heads/master/spine/illust/illust_dating";
+				candidates = buildOfficialCandidates(
+					`${cdnBase}/${next.skeleton}/${next.skeleton}.skel`,
+					`${cdnBase}/${next.skeleton}/${next.skeleton}.atlas`,
+					`${githubBase}/${next.skeleton}/${next.skeleton}.skel`,
+					`${githubBase}/${next.skeleton}/${next.skeleton}.atlas`,
 				);
+			}
 		} else {
 			// Each official part has its own folder.
 			const url = new URL(filename);
@@ -1102,11 +1193,25 @@ export function useDatingInteractions(
 			parts[parts.length - 2] = next.skeleton;
 			parts[parts.length - 1] = next.skeleton + ".skel";
 			url.pathname = parts.join("/");
-			skeletonUrl = url.href;
+			const skeletonUrl = url.href;
 			url.pathname = url.pathname.replace(/\.skel$/, ".atlas");
-			atlasUrl = url.href;
+			const atlasUrl = url.href;
+			const githubCdnPairs = buildOfficialCandidates(skeletonUrl, atlasUrl);
+			candidates = githubCdnPairs;
+			const cdn =
+				"https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/";
+			const github =
+				"https://raw.githubusercontent.com/LLsetnow/Brown-Dust-2-Asset/refs/heads/master/";
+			if (skeletonUrl.startsWith(cdn) && atlasUrl.startsWith(cdn)) {
+				candidates.push({
+					skeletonUrl: github + skeletonUrl.slice(cdn.length),
+					atlasUrl: github + atlasUrl.slice(cdn.length),
+				});
+			}
 		}
-		while (true) {
+
+		for (let index = 0; index < candidates.length; index++) {
+			const { skeletonUrl, atlasUrl } = candidates[index]!;
 			try {
 				const { runtime: spine, manager, data } = await loadSpineSkeleton(
 					skeletonUrl, atlasUrl, currentPlayer.sceneRenderer.context, raw, 1, currentPlayer.spineRuntime,
@@ -1122,6 +1227,9 @@ export function useDatingInteractions(
 				const loaded = {
 					skeleton,
 					state: new spine.AnimationState(stateData),
+					skeletonFilename: skeletonUrl,
+					atlasFilename: atlasUrl,
+					isFolder: !!raw,
 				};
 				skeletons.set(next.skeleton, loaded);
 				assetManagers.push(manager);
@@ -1139,20 +1247,10 @@ export function useDatingInteractions(
 				onError(
 					JSON.stringify({ results, skeletonUrl, atlasUrl, error }),
 				);
-				const cdn =
-					"https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/";
-				if (
-					raw ||
-					!skeletonUrl.startsWith(cdn) ||
-					!atlasUrl.startsWith(cdn)
-				)
-					throw error;
-				const github =
-					"https://raw.githubusercontent.com/LLsetnow/Brown-Dust-2-Asset/refs/heads/master/";
-				skeletonUrl = github + skeletonUrl.slice(cdn.length);
-				atlasUrl = github + atlasUrl.slice(cdn.length);
+				if (raw || index + 1 >= candidates.length) throw error;
 			}
 		}
+		return null;
 	}
 
 	function changeGroup(
@@ -1219,6 +1317,13 @@ export function useDatingInteractions(
 			reaction = null;
 			const enterGroup = () => {
 				if (request !== generation || player !== currentPlayer) return;
+				if (loaded) {
+					activeSkeletonAssets.value = {
+						skeletonFilename: loaded.skeletonFilename,
+						atlasFilename: loaded.atlasFilename,
+						isFolder: loaded.isFolder,
+					};
+				}
 				if (loaded && player.skeleton !== loaded.skeleton) {
 					loaded.skeleton.x = player.skeleton.x;
 					loaded.skeleton.y = player.skeleton.y;
@@ -1226,7 +1331,7 @@ export function useDatingInteractions(
 					loaded.skeleton.scaleY = player.skeleton.scaleY;
 					player.skeleton = loaded.skeleton;
 					player.animationState = loaded.state;
-					onSkeleton(player);
+					onSkeleton(player, next.skeleton ?? undefined);
 				}
 				player.animationState.clearTracks();
 				player.skeleton.setToSetupPose();
@@ -1670,6 +1775,7 @@ export function useDatingInteractions(
 		setPaused,
 		available,
 		enabled,
+		activeSkeletonAssets,
 		showPoints,
 		showAreas,
 		tools,

@@ -17,14 +17,17 @@ import { useAssetLibraryStore } from '../stores/assetLibrary';
 import { useUIStore } from "../stores/ui";
 import { resolveVariantFromList } from "../utils/animationVariant";
 import { officialSpinePath, spineAssetCandidates } from '../utils/assetLibraryUrls';
+import { getFolderBasename, getSourceFolderPaths, parseDatingSkeletonStem } from "../utils/modGrouping";
 import { useMinigameInteractions } from "./useMinigameInteractions";
-import { useDatingInteractions } from "./useDatingInteractions";
+import { useDatingInteractions, type DatingSkeletonAssetResolution } from "./useDatingInteractions";
 import { useStandingInteractions } from "./useStandingInteractions";
 import { PreviewPointerController } from "../utils/previewPointerControls";
 import type {
+	PreviewPartInfo,
 	SpineAssetsData,
 	SpinePlayer,
 	SpineSource,
+	SpineUrlPart,
 	AnimationSequence,
 	AudioAsset,
 	LoadStep,
@@ -52,14 +55,128 @@ export function usePreview(
 	const gameBackgrounds = useGameBackgroundStore();
 	const minigame = useMinigameInteractions();
 
+	interface ResolvedFolderPart {
+		path: string;
+		assets: SpineAssetsData;
+		skeletonStem: string;
+		partNumber: number | null;
+		label: string;
+	}
+
+	const availableParts = ref<PreviewPartInfo[]>([]);
+	const activePartIndex = ref(0);
+	let loadedFolderParts: ResolvedFolderPart[] = [];
+	let loadedUrlParts: SpineUrlPart[] = [];
+
+	function stripSkeletonExtension(name: string): string {
+		const base = name.split(/[\\/]/).pop() ?? name;
+		return base.replace(/\.(skel|json)(?:[?#].*)?$/i, "");
+	}
+
+	function findAtlasInRawData(
+		rawData: Record<string, string>,
+		skeletonFilename: string,
+	): string | null {
+		const targetLower = skeletonFilename.replace(/\.(skel|json)$/i, ".atlas").toLowerCase();
+		return Object.keys(rawData).find((key) => key.toLowerCase() === targetLower) ?? null;
+	}
+
+	function collectDatingSkeletonsFromRawData(rawData?: Record<string, string>) {
+		if (!rawData) return [];
+		const byPartNumber = new Map<
+			number,
+			{ skeletonFilename: string; atlasFilename: string; stem: string; partNumber: number }
+		>();
+		for (const name of Object.keys(rawData).sort()) {
+			if (!/\.(skel|json)$/i.test(name)) continue;
+			const parsed = parseDatingSkeletonStem(name);
+			if (!parsed) continue;
+			const atlasFilename = findAtlasInRawData(rawData, name);
+			if (!atlasFilename || byPartNumber.has(parsed.partNumber)) continue;
+			byPartNumber.set(parsed.partNumber, {
+				skeletonFilename: name,
+				atlasFilename,
+				stem: parsed.stem,
+				partNumber: parsed.partNumber,
+			});
+		}
+		return [...byPartNumber.values()].sort((a, b) => a.partNumber - b.partNumber);
+	}
+
+	function findFolderPartForSkeleton(
+		stem: string,
+	): { part: ResolvedFolderPart; skeletonFilename: string; atlasFilename: string } | null {
+		const needle = stem.toLowerCase();
+		for (const part of loadedFolderParts) {
+			if (part.skeletonStem.toLowerCase() === needle && part.assets.rawData) {
+				return {
+					part,
+					skeletonFilename: part.assets.skeletonFilename,
+					atlasFilename: part.assets.atlasFilename,
+				};
+			}
+			const raw = part.assets.rawData;
+			if (!raw) continue;
+			const matchedSkel = Object.keys(raw).find((name) => {
+				if (!/\.(skel|json)$/i.test(name)) return false;
+				return stripSkeletonExtension(name).toLowerCase() === needle;
+			});
+			if (!matchedSkel) continue;
+			const matchedAtlas = findAtlasInRawData(raw, matchedSkel);
+			if (matchedAtlas && raw[matchedSkel] && raw[matchedAtlas]) {
+				return {
+					part,
+					skeletonFilename: matchedSkel,
+					atlasFilename: matchedAtlas,
+				};
+			}
+		}
+		return null;
+	}
+
+	function resolveDatingSkeletonAsset(stem: string): DatingSkeletonAssetResolution | null {
+		const folderMatch = findFolderPartForSkeleton(stem);
+		if (folderMatch) {
+			return {
+				skeletonUrl: folderMatch.skeletonFilename,
+				atlasUrl: folderMatch.atlasFilename,
+				rawData: folderMatch.part.assets.rawData,
+				isFolder: true,
+			};
+		}
+		const needle = stem.toLowerCase();
+		const urlMatch = loadedUrlParts.find(
+			(part) =>
+				part.id?.toLowerCase() === needle ||
+				part.skeletonFilename?.toLowerCase().startsWith(needle + "."),
+		);
+		if (urlMatch) {
+			return {
+				skeletonUrl: urlMatch.skeletonUrl,
+				atlasUrl: urlMatch.atlasUrl,
+				skeletonUrlFallback: urlMatch.skeletonUrlFallback,
+				atlasUrlFallback: urlMatch.atlasUrlFallback,
+				isFolder: false,
+			};
+		}
+		return null;
+	}
+
 	const datingInteraction = useDatingInteractions(
 		(animation) => {
 			if (!settings.value) return;
 			settings.value.followGlobalAnimation = false;
 			settings.value.currentAnimation = animation;
 		},
-		(player) => {
+		(player, skeletonStem) => {
 			if (!preview.value) return;
+
+			if (skeletonStem) {
+				const matchedIndex = availableParts.value.findIndex(
+					(part) => part.skeletonStem.toLowerCase() === skeletonStem.toLowerCase(),
+				);
+				if (matchedIndex !== -1) activePartIndex.value = matchedIndex;
+			}
 
 			preview.value.allAnimations = player.skeleton.data.animations.map(
 				(animation: any) => animation.name,
@@ -993,36 +1110,94 @@ export function usePreview(
 		);
 	}
 
-	async function loadSpineFromFolder(path: string, request: number) {
-		const assets = await invoke<SpineAssetsData>("get_spine_assets", {
-			folderPath: path,
-		});
+	async function loadSpineFromFolder(
+		folderSource: Extract<SpineSource, { type: "folder" }>,
+		request: number,
+	) {
+		const paths = getSourceFolderPaths(folderSource);
+		const fetched = await Promise.all(
+			paths.map(async (path) => ({
+				path,
+				assets: await invoke<SpineAssetsData>("get_spine_assets", {
+					folderPath: path,
+				}),
+			})),
+		);
 
 		if (request !== loadId) return;
-		if (!assets.skeletonFilename || !assets.atlasFilename)
-			throw new Error(t("preview.missingAssets"));
 
-		const firstPart = Object.keys(assets.rawData ?? {})
-			.sort()
-			.find((name) => /^illust_dating\d+_1\.(skel|json)$/i.test(name));
-
-		if (
-			firstPart &&
-			assets.rawData?.[firstPart.replace(/\.(skel|json)$/i, ".atlas")]
-		) {
-			assets.skeletonFilename = firstPart;
-			assets.atlasFilename = firstPart.replace(/\.(skel|json)$/i, ".atlas");
+		const parts: ResolvedFolderPart[] = [];
+		for (const { path, assets } of fetched) {
+			if (!assets.skeletonFilename || !assets.atlasFilename) continue;
+			const datingEntries = collectDatingSkeletonsFromRawData(assets.rawData);
+			if (fetched.length === 1 && datingEntries.length >= 2) {
+				for (const entry of datingEntries) {
+					parts.push({
+						path,
+						assets: {
+							...assets,
+							skeletonFilename: entry.skeletonFilename,
+							atlasFilename: entry.atlasFilename,
+						},
+						skeletonStem: entry.stem,
+						partNumber: entry.partNumber,
+						label: getFolderBasename(path),
+					});
+				}
+			} else if (datingEntries.length >= 1) {
+				const primary = datingEntries[0]!;
+				parts.push({
+					path,
+					assets: {
+						...assets,
+						skeletonFilename: primary.skeletonFilename,
+						atlasFilename: primary.atlasFilename,
+					},
+					skeletonStem: primary.stem,
+					partNumber: primary.partNumber,
+					label: getFolderBasename(path),
+				});
+			} else {
+				parts.push({
+					path,
+					assets,
+					skeletonStem: stripSkeletonExtension(assets.skeletonFilename),
+					partNumber: null,
+					label: getFolderBasename(path),
+				});
+			}
 		}
 
-		await initializePlayer(createPlayerConfig(assets), assets, request);
+		if (parts.length === 0) throw new Error(t("preview.missingAssets"));
+
+		if (parts.filter((part) => part.partNumber !== null).length >= 2) {
+			parts.sort(
+				(a, b) =>
+					(a.partNumber ?? Number.MAX_SAFE_INTEGER) -
+					(b.partNumber ?? Number.MAX_SAFE_INTEGER),
+			);
+		}
+
+		loadedFolderParts = parts;
+		availableParts.value = parts.map((part, index) => ({
+			index,
+			label: part.label,
+			partNumber: part.partNumber,
+			skeletonStem: part.skeletonStem,
+			sourcePath: part.path,
+		}));
+		activePartIndex.value = 0;
+
+		const activePart = loadedFolderParts[0]!;
+		await initializePlayer(createPlayerConfig(activePart.assets), activePart.assets, request);
 	}
 
-	async function loadSpineFromUrl(
-		source: Extract<SpineSource, { type: 'url' }>,
+	async function activateUrlSource(
+		urlSource: Extract<SpineSource, { type: "url" }>,
 		request: number,
 	) {
 		await library.ready();
-		const attempts = spineAssetCandidates(source).map(({ skeletonUrl, atlasUrl }) => ({
+		const attempts = spineAssetCandidates(urlSource).map(({ skeletonUrl, atlasUrl }) => ({
 			skeletonUrl, atlasUrl,
 			assets: { skeletonFilename: library.url(skeletonUrl), atlasFilename: library.url(atlasUrl) },
 		}));
@@ -1058,6 +1233,91 @@ export function usePreview(
 		}
 
 		await loadCandidate(0);
+	}
+
+	async function loadSpineFromUrl(
+		source: Extract<SpineSource, { type: 'url' }>,
+		request: number,
+	) {
+		if (source.parts && source.parts.length > 1) {
+			loadedUrlParts = source.parts.map((part) => ({ ...part }));
+			availableParts.value = loadedUrlParts.map((part, index) => {
+				const parsed = parseDatingSkeletonStem(part.skeletonFilename ?? part.id ?? "");
+				return {
+					index,
+					label: part.label || `Part ${index + 1}`,
+					partNumber: parsed?.partNumber ?? index + 1,
+					skeletonStem: part.id ?? stripSkeletonExtension(part.skeletonFilename ?? part.skeletonUrl),
+				};
+			});
+			activePartIndex.value = 0;
+			const first = loadedUrlParts[0]!;
+			await activateUrlSource(
+				{
+					type: "url",
+					initialAnimation: source.initialAnimation,
+					skeletonUrl: first.skeletonUrl,
+					atlasUrl: first.atlasUrl,
+					skeletonUrlFallback: first.skeletonUrlFallback,
+					atlasUrlFallback: first.atlasUrlFallback,
+				},
+				request,
+			);
+			return;
+		}
+		loadedUrlParts = [];
+		availableParts.value = [];
+		activePartIndex.value = 0;
+		await activateUrlSource(source, request);
+	}
+
+	async function selectPart(index: number) {
+		if (
+			index === activePartIndex.value ||
+			index < 0 ||
+			index >= availableParts.value.length ||
+			datingInteraction.enabled.value ||
+			minigame.enabled.value
+		) {
+			return;
+		}
+		const request = ++loadId;
+		activePartIndex.value = index;
+		destroyPlayer();
+		error.value = "";
+		errorInfo.value = null;
+		loadResults = [];
+
+		if (preview.value) {
+			preview.value.allAnimations = [];
+			preview.value.settings.currentAnimation = null;
+			preview.value.isLoading = !!source.value && !!playerContainer.value;
+		}
+
+		if (!source.value || !playerContainer.value) return;
+
+		try {
+			if (source.value.type === "folder") {
+				const part = loadedFolderParts[index];
+				if (!part) throw new Error(t("preview.missingAssets"));
+				await initializePlayer(createPlayerConfig(part.assets), part.assets, request);
+			} else {
+				const part = loadedUrlParts[index];
+				if (!part) throw new Error(t("preview.missingAssets"));
+				await activateUrlSource(
+					{
+						type: "url",
+						skeletonUrl: part.skeletonUrl,
+						atlasUrl: part.atlasUrl,
+						skeletonUrlFallback: part.skeletonUrlFallback,
+						atlasUrlFallback: part.atlasUrlFallback,
+					},
+					request,
+				);
+			}
+		} catch (cause) {
+			showError(cause, request);
+		}
 	}
 
 	function createPlayerConfig(assetsData: SpineAssetsData) {
@@ -1192,8 +1452,19 @@ export function usePreview(
 
 			onPlayerSuccess(player);
 			if (preview.value) preview.value.isLoading = false;
-			if (source.value)
-				addToHistory({ ...source.value }, undefined, undefined, title.value);
+			if (source.value) {
+				const historySource: SpineSource =
+					source.value.type === "folder"
+						? {
+								...source.value,
+								paths: source.value.paths ? [...source.value.paths] : undefined,
+							}
+						: {
+								...source.value,
+								parts: source.value.parts?.map((part) => ({ ...part })),
+							};
+				addToHistory(historySource, undefined, undefined, title.value);
+			}
 		};
 
 		config.error = (player: SpinePlayer, message: string) => {
@@ -1343,13 +1614,19 @@ export function usePreview(
 		const initialAnimation =
 			source.value?.type === "url" ? source.value.initialAnimation : undefined;
 
+		const savedAnimation =
+			preview.value.settings.currentAnimation &&
+			animations.includes(preview.value.settings.currentAnimation)
+				? preview.value.settings.currentAnimation
+				: null;
+
 		const baseAnimation =
 			initialAnimation && animations.includes(initialAnimation)
 				? initialAnimation
 				: ((preview.value.settings.followGlobalAnimation &&
 					animations.includes(previewerStore.globalAnimation)
 						? previewerStore.globalAnimation
-						: preview.value.settings.currentAnimation) ??
+						: savedAnimation) ??
 					animations[0] ??
 					null);
 		const animation = baseAnimation
@@ -1369,6 +1646,7 @@ export function usePreview(
 		datingInteraction.load(
 			player,
 			player.spineAssets.skeletonFilename,
+			resolveDatingSkeletonAsset,
 		);
 
 		const currentLoad = loadId, initialChoice = playbackChoice;
@@ -1587,6 +1865,10 @@ export function usePreview(
 			});
 
 			destroyPlayer();
+			loadedFolderParts = [];
+			loadedUrlParts = [];
+			availableParts.value = [];
+			activePartIndex.value = 0;
 			error.value = "";
 			errorInfo.value = null;
 			loadResults = [];
@@ -1601,7 +1883,7 @@ export function usePreview(
 
 			try {
 				if (source.type === "folder") {
-					await loadSpineFromFolder(source.path, request);
+					await loadSpineFromFolder(source, request);
 				} else {
 					await loadSpineFromUrl(source, request);
 				}
@@ -1727,33 +2009,63 @@ export function usePreview(
 
 		const assets = player.spineAssets;
 		const pose = datingInteraction.group.value?.skeleton;
+		const activeDatingAssets = datingInteraction.activeSkeletonAssets.value;
+		const activePart = availableParts.value[activePartIndex.value];
+		const targetStem = datingInteraction.enabled.value && pose
+			? pose
+			: activePart?.skeletonStem || stripSkeletonExtension(assets.skeletonFilename);
+
+		let folder: string | null = input.type === "folder" ? input.path : null;
 		let skeleton = assets.skeletonFilename;
 		let atlas = assets.atlasFilename;
 		if (input.type === "folder") {
-			if (pose && !skeleton.startsWith(pose + ".")) {
-				skeleton = [pose + ".skel", pose + ".json"].find(name => assets.rawData?.[name]) ?? "";
-				atlas = pose + ".atlas";
+			const matchedLocal = targetStem ? findFolderPartForSkeleton(targetStem) : null;
+			if (matchedLocal) {
+				folder = matchedLocal.part.path;
+				skeleton = matchedLocal.skeletonFilename;
+				atlas = matchedLocal.atlasFilename;
+			} else if (pose && !skeleton.toLowerCase().startsWith(pose.toLowerCase() + ".")) {
+				if (activeDatingAssets && !activeDatingAssets.isFolder) {
+					const base = convertFileSrc("", "bd2library");
+					folder = null;
+					skeleton = officialSpinePath(activeDatingAssets.skeletonFilename, base) ?? "";
+					atlas = officialSpinePath(activeDatingAssets.atlasFilename, base) ?? "";
+				} else {
+					skeleton = [pose + ".skel", pose + ".json"].find(name => assets.rawData?.[name]) ?? "";
+					atlas = pose + ".atlas";
+				}
+			} else if (loadedFolderParts[activePartIndex.value]) {
+				folder = loadedFolderParts[activePartIndex.value]!.path;
 			}
 		} else {
 			const base = convertFileSrc("", "bd2library");
 			skeleton = officialSpinePath(skeleton, base) ?? "";
 			atlas = officialSpinePath(atlas, base) ?? "";
 			if (pose && skeleton && !skeleton.split("/").pop()?.startsWith(pose + ".")) {
-				const parent = skeleton.split("/").slice(0, -2).join("/");
-				skeleton = `${parent}/${pose}/${pose}.skel`;
-				atlas = `${parent}/${pose}/${pose}.atlas`;
+				if (activeDatingAssets && !activeDatingAssets.isFolder) {
+					skeleton = officialSpinePath(activeDatingAssets.skeletonFilename, base) ?? "";
+					atlas = officialSpinePath(activeDatingAssets.atlasFilename, base) ?? "";
+				} else {
+					const parent = skeleton.split("/").slice(0, -2).join("/");
+					skeleton = `${parent}/${pose}/${pose}.skel`;
+					atlas = `${parent}/${pose}/${pose}.atlas`;
+				}
 			}
 		}
 		if (!skeleton || !atlas) throw new Error(t("preview.missingAssets"));
 		await invoke("open_in_modder", {
-			folder: input.type === "folder" ? input.path : null,
+			folder,
 			skeleton,
 			atlas,
 			animation: player.animationState.getCurrent(0)?.animation?.name ?? currentAnimation.value,
 		});
 	}
 
-	onUnmounted(destroyPlayer);
+	onUnmounted(() => {
+		loadedFolderParts = [];
+		loadedUrlParts = [];
+		destroyPlayer();
+	});
 
 	return {
 		standingAvailable: standing.available,
@@ -1813,6 +2125,9 @@ export function usePreview(
 		datingEnabled: datingInteraction.enabled,
 		showDatingPoints: datingInteraction.showPoints,
 		showDatingAreas: datingInteraction.showAreas,
+		availableParts,
+		activePartIndex,
+		selectPart,
 		sequences,
 		activeSequence,
 		playSequence: (sequence: AnimationSequence) =>

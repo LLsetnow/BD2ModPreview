@@ -18,6 +18,8 @@ import { minigameCharacterAnimation } from '../data/minigames'
 import NoInternetState from './NoInternetState.vue'
 import { useNetworkStatus } from '../composables/useNetworkStatus'
 import { Character } from '../types/character'
+import type { SpineSource, SpineUrlPart } from '../types/spine'
+import { buildDatingUrlParts, getDatingSkeletonList } from '../utils/modGrouping'
 import fallbackDatingAssets from '../data/dating-assets.json'
 
 import { useI18n } from 'vue-i18n'
@@ -184,11 +186,18 @@ function startCharacterDrag(event: PointerEvent, character: Character) {
 	startDrag(event)
 }
 
-function getCharacterUrl(character: Character, type: keyof typeof ENDPOINTS): { skelUrl: string, atlasUrl: string, skelUrlFallback?: string, atlasUrlFallback?: string } | null {
+function getCharacterUrl(
+	character: Character,
+	type: keyof typeof ENDPOINTS,
+): {
+	skelUrl: string
+	atlasUrl: string
+	skelUrlFallback?: string
+	atlasUrlFallback?: string
+	parts?: SpineUrlPart[]
+} | null {
 	const endpoint = ENDPOINTS[type]
 
-	let skelUrl
-	let atlasUrl
 	let filename: string | null = null
 
 	switch (type) {
@@ -201,12 +210,24 @@ function getCharacterUrl(character: Character, type: keyof typeof ENDPOINTS): { 
 			break
 		}
 		case 'dating': {
-			const name = `illust_dating${character.dating_id}`
-			const skeleton = assetCatalog.catalog?.datingAssets[name]?.[0]
-				?? (fallbackDatingAssets as Record<string, string[]>)[name]?.[0]
-				?? name
-			filename = `${skeleton}/${skeleton}`
-			break
+			const skeletons = getDatingSkeletonList(
+				character.dating_id,
+				assetCatalog.catalog?.datingAssets,
+				fallbackDatingAssets as Record<string, string[]>,
+			)
+			if (!skeletons.length) {
+				logMessage(`Invalid Character Type: ${type}`, "error")
+				return null
+			}
+			const parts = buildDatingUrlParts(skeletons, endpoint, JSDELIVR_BASE_URL, GITHUB_BASE_URL)
+			const primary = parts[0]
+			return {
+				skelUrl: primary.skeletonUrl,
+				atlasUrl: primary.atlasUrl,
+				skelUrlFallback: primary.skeletonUrlFallback,
+				atlasUrlFallback: primary.atlasUrlFallback,
+				parts: parts.length > 1 ? parts : undefined,
+			}
 		}
 	}
 
@@ -215,12 +236,8 @@ function getCharacterUrl(character: Character, type: keyof typeof ENDPOINTS): { 
 		return null
 	}
 
-	skelUrl = `${filename}.skel`
-	atlasUrl = `${filename}.atlas`
-
-	if (!skelUrl || !atlasUrl) {
-		return null
-	}
+	const skelUrl = `${filename}.skel`
+	const atlasUrl = `${filename}.atlas`
 
 	return {
 		skelUrl: `${JSDELIVR_BASE_URL}/${endpoint}/${skelUrl}`,
@@ -240,12 +257,13 @@ function characterClicked(char: Character, target?: PreviewDropTarget) {
 	}
 
 	const title = t('preview.originalTitle', { character: charactersStore.getLocalizedName(char.character_name), costume: charactersStore.getLocalizedName(char.costume_name) })
-	const source = {
-		type: "url" as const,
+	const source: SpineSource = {
+		type: "url",
 		skeletonUrl: urls.skelUrl,
 		atlasUrl: urls.atlasUrl,
 		skeletonUrlFallback: urls.skelUrlFallback,
 		atlasUrlFallback: urls.atlasUrlFallback,
+		...(urls.parts ? { parts: urls.parts } : {}),
 	}
 	if (target) previewerStore.openDroppedPreview(title, source, target)
 	else previewerStore.openPreview(title, source)
