@@ -1,0 +1,4621 @@
+{
+  "illust_dating1": {
+    "-7540390814538967644": {
+      "stage": 1,
+      "tool": 0,
+      "term": "cheek",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7783250942223275428": {
+      "stage": 1,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "1538130748703069604": {
+      "stage": 1,
+      "tool": 0,
+      "term": "shoulder",
+      "side": "l",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "2058724333570315684": {
+      "stage": 1,
+      "tool": 0,
+      "term": "collar",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-5584784749502048860": {
+      "stage": 1,
+      "tool": 0,
+      "term": "partition",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7441578771626218916": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1563323587668716124": {
+      "stage": 2,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "3409767605236880804": {
+      "stage": 2,
+      "tool": 0,
+      "term": "collar",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6593485165255174748": {
+      "stage": 2,
+      "tool": 0,
+      "term": "partition",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "937738239018685860": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6060414749004048988": {
+      "stage": 3,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-6531505692275681884": {
+      "stage": 3,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-8679406386553596508": {
+      "stage": 3,
+      "tool": 0,
+      "term": "shoulder",
+      "side": "l",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "4576584757738952100": {
+      "stage": 3,
+      "tool": 0,
+      "term": "collar",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "3060670167325824420": {
+      "stage": 3,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "1128905796388869540": {
+      "stage": 3,
+      "tool": 0,
+      "term": "waist",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-3724094543749360220": {
+      "stage": 3,
+      "tool": 0,
+      "term": "partition",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-7838581941740546652": {
+      "stage": 3,
+      "tool": 0,
+      "term": "window",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "5599759793946318244": {
+      "stage": 1,
+      "tool": 0,
+      "term": "cuff",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "348072053850985892": {
+      "stage": 1,
+      "tool": 0,
+      "term": "cuff",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5850646940800406948": {
+      "stage": 1,
+      "tool": 0,
+      "term": "hair",
+      "animation": "idle1",
+      "time": 0.0
+    }
+  },
+  "illust_dating2": {
+    "-1077927744255206170": {
+      "stage": 1,
+      "tool": 0,
+      "term": "hair",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6184142401657742106": {
+      "stage": 1,
+      "tool": 0,
+      "term": "cheek",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5931377426373827814": {
+      "stage": 1,
+      "tool": 0,
+      "term": "hip",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "8307625554868919526": {
+      "stage": 1,
+      "tool": 0,
+      "term": "thigh",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6288321775348178150": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hip",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "273969209556688102": {
+      "stage": 2,
+      "tool": 0,
+      "term": "thigh",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5289206588902449946": {
+      "stage": 2,
+      "tool": 0,
+      "term": "sofa_back",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "7492402075732303078": {
+      "stage": 2,
+      "tool": 0,
+      "term": "sofa_arm",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "7332609314606767334": {
+      "stage": 2,
+      "tool": 0,
+      "term": "sofa",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2167004909420913434": {
+      "stage": 2,
+      "tool": 0,
+      "term": "metal_nozzle",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "871878712563883238": {
+      "stage": 3,
+      "tool": 0,
+      "term": "eye",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "4262814733076225254": {
+      "stage": 3,
+      "tool": 0,
+      "term": "sleeve",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-2268596313103508250": {
+      "stage": 3,
+      "tool": 0,
+      "term": "bra",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "2130161826445941990": {
+      "stage": 3,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "2031769655348518118": {
+      "stage": 3,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "5412393008562003174": {
+      "stage": 3,
+      "tool": 0,
+      "term": "foot",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-918694998314296090": {
+      "stage": 3,
+      "tool": 0,
+      "term": "waist",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-7297067486087586586": {
+      "stage": 3,
+      "tool": 0,
+      "term": "sofa_back",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-3402756242847277850": {
+      "stage": 3,
+      "tool": 0,
+      "term": "sofa_arm",
+      "animation": "idle3",
+      "time": 0.0
+    }
+  },
+  "illust_dating3": {
+    "-6879866916865108413": {
+      "stage": 1,
+      "tool": 0,
+      "term": "waist",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "4392528877249893955": {
+      "stage": 1,
+      "tool": 0,
+      "term": "waist",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "648317708773889603": {
+      "stage": 1,
+      "tool": 0,
+      "term": "heart_accessory",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-2040640187473652157": {
+      "stage": 1,
+      "tool": 0,
+      "term": "ceiling",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-2186128979168258493": {
+      "stage": 1,
+      "tool": 0,
+      "term": "ceiling",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6831477865404950973": {
+      "stage": 1,
+      "tool": 0,
+      "term": "neon_sign",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-8819276836396657085": {
+      "stage": 1,
+      "tool": 0,
+      "term": "display",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-7424853635040012733": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bangs",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7652144795650233923": {
+      "stage": 1,
+      "tool": 0,
+      "term": "navel",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-8420508771916114365": {
+      "stage": 2,
+      "tool": 0,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8521468845086742083": {
+      "stage": 2,
+      "tool": 0,
+      "term": "navel",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5753197540012059069": {
+      "stage": 2,
+      "tool": 0,
+      "term": "heart_accessory",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-8694915044005702077": {
+      "stage": 2,
+      "tool": 0,
+      "term": "heart_accessory",
+      "animation": "mix2_8_5",
+      "time": 0.913
+    },
+    "5201971896320595523": {
+      "stage": 2,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "mix2_8_5",
+      "time": 0.913
+    },
+    "-5839900373280221629": {
+      "stage": 2,
+      "tool": 0,
+      "term": "waist",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8826674038927726147": {
+      "stage": 2,
+      "tool": 0,
+      "term": "waist",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1067887242766838205": {
+      "stage": 2,
+      "tool": 0,
+      "term": "ceiling",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2785618889162746301": {
+      "stage": 2,
+      "tool": 0,
+      "term": "neon_sign",
+      "animation": "idle2",
+      "time": 0.0
+    }
+  },
+  "illust_dating4": {
+    "-2666952393486042779": {
+      "stage": 1,
+      "tool": 0,
+      "term": "ear",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-4565796194209302171": {
+      "stage": 1,
+      "tool": 0,
+      "term": "face",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7915498686313658725": {
+      "stage": 1,
+      "tool": 0,
+      "term": "thigh",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "4373902577083349349": {
+      "stage": 1,
+      "tool": 0,
+      "term": "socks",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "831999761077303653": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1594352323778512539": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-3120847954096686747": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-922312491525473947": {
+      "stage": 1,
+      "tool": 0,
+      "term": "wall",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "1278353831097399653": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6253025104208594587": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "2475517009424939365": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-725420790764013211": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6477200142208075419": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-593311798901540507": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "7289970228927396197": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-7773202779160053403": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "2377983939282008421": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1661205192842151579": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-9096525052172830363": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "7755706288737810789": {
+      "stage": 2,
+      "tool": 0,
+      "term": "wall",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "2244492790393796965": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle2",
+      "time": 0.0
+    }
+  },
+  "illust_dating5": {
+    "-4371835996975607222": {
+      "stage": 1,
+      "tool": 0,
+      "term": "rope",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-3925545699649662390": {
+      "stage": 1,
+      "tool": 0,
+      "term": "hair_ribbon",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-2941047660851375542": {
+      "stage": 1,
+      "tool": 0,
+      "term": "rope",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-2966244008742563254": {
+      "stage": 1,
+      "tool": 0,
+      "term": "wall",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-8426523410040827318": {
+      "stage": 1,
+      "tool": 0,
+      "term": "rope",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6794202241613835702": {
+      "stage": 1,
+      "tool": 0,
+      "term": "keyhole",
+      "animation": "mix1_17_1",
+      "time": 2.1
+    },
+    "7630634095121191498": {
+      "stage": 2,
+      "tool": 0,
+      "term": "forehead",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2983054871813303734": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hair_ribbon",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2481263954694450614": {
+      "stage": 2,
+      "tool": 0,
+      "term": "rope",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5817760139045294666": {
+      "stage": 2,
+      "tool": 0,
+      "term": "rope",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4021542339863433802": {
+      "stage": 2,
+      "tool": 0,
+      "term": "rope",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8901325935041172042": {
+      "stage": 2,
+      "tool": 0,
+      "term": "beam",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3644277255018065334": {
+      "stage": 2,
+      "tool": 0,
+      "term": "wall",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "6983550910961603146": {
+      "stage": 2,
+      "tool": 0,
+      "term": "wrist",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-776537779199880630": {
+      "stage": 2,
+      "tool": 0,
+      "term": "wrist",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1740984697714168394": {
+      "stage": 2,
+      "tool": 2,
+      "term": "top",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1038883655808373322": {
+      "stage": 2,
+      "tool": 2,
+      "term": "rope",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-8269752032906522038": {
+      "stage": 2,
+      "tool": 2,
+      "term": "rope",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4940717646926762570": {
+      "stage": 2,
+      "tool": 3,
+      "term": "top",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "6369364279375352394": {
+      "stage": 2,
+      "tool": 0,
+      "term": "strap",
+      "animation": "idle2",
+      "time": 0.0
+    }
+  },
+  "illust_dating6": {
+    "3115868681662160989": {
+      "stage": 1,
+      "tool": 0,
+      "term": "elbow",
+      "side": "l",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-213087711557459875": {
+      "stage": 1,
+      "tool": 0,
+      "term": "waist",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7269861147115053149": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hat",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6403036636046106531": {
+      "stage": 3,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-681972440651931555": {
+      "stage": 3,
+      "tool": 0,
+      "term": "neck",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-1445588497054965667": {
+      "stage": 3,
+      "tool": 0,
+      "term": "chin",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "5053090249582960733": {
+      "stage": 4,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle4",
+      "time": 0.0
+    },
+    "-8131675934323122083": {
+      "stage": 4,
+      "tool": 0,
+      "term": "hat",
+      "animation": "idle4",
+      "time": 0.0
+    },
+    "-5248361899428290467": {
+      "stage": 5,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "145399140972421213": {
+      "stage": 6,
+      "tool": 0,
+      "term": "chest",
+      "animation": "mix6_5_1",
+      "time": 1.12
+    },
+    "5067440211018506333": {
+      "stage": 6,
+      "tool": 0,
+      "term": "bra",
+      "animation": "idle6",
+      "time": 0.0
+    },
+    "4742122654401945693": {
+      "stage": 6,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle6",
+      "time": 0.0
+    },
+    "-859903476664704931": {
+      "stage": 6,
+      "tool": 0,
+      "term": "navel",
+      "animation": "mix6_23_1",
+      "time": 1.38
+    },
+    "-4729190741543559075": {
+      "stage": 6,
+      "tool": 0,
+      "term": "chest",
+      "animation": "mix6_4_1",
+      "time": 1.0
+    },
+    "1876142779207966813": {
+      "stage": 6,
+      "tool": 0,
+      "term": "bra",
+      "animation": "mix6_15_1",
+      "time": 1.3
+    },
+    "-7557774273328848803": {
+      "stage": 6,
+      "tool": 0,
+      "term": "swimsuit",
+      "animation": "mix6_31_1",
+      "time": 1.06
+    }
+  },
+  "illust_dating7": {
+    "2517585778500325582": {
+      "stage": 1,
+      "tool": 0,
+      "term": "face",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7753150215292211406": {
+      "stage": 1,
+      "tool": 0,
+      "term": "hair_flower",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-471471998660489010": {
+      "stage": 1,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "9209015408648278222": {
+      "stage": 1,
+      "tool": 0,
+      "term": "tray",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6683143275390521550": {
+      "stage": 1,
+      "tool": 0,
+      "term": "tray",
+      "animation": "mix1_19_1",
+      "time": 1.34
+    },
+    "3740158062559056078": {
+      "stage": 1,
+      "tool": 0,
+      "term": "tray",
+      "animation": "mix1_21_1",
+      "time": 1.5
+    },
+    "-3840870826116624178": {
+      "stage": 1,
+      "tool": 0,
+      "term": "parfait",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-3381718549852630834": {
+      "stage": 1,
+      "tool": 0,
+      "term": "glass",
+      "animation": "mix1_14_1",
+      "time": 1.1
+    },
+    "-8814069182553698098": {
+      "stage": 1,
+      "tool": 0,
+      "term": "tray",
+      "animation": "mix1_15_1",
+      "time": 1.12
+    },
+    "-3559834072484458290": {
+      "stage": 1,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "mix1_21_1",
+      "time": 1.62
+    },
+    "5951317310824206542": {
+      "stage": 1,
+      "tool": 0,
+      "term": "sky",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-5073784428693794610": {
+      "stage": 1,
+      "tool": 4,
+      "term": "water",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "4699866471990317262": {
+      "stage": 1,
+      "tool": 7,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-198223511807897394": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hair_flower",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "3106672968061636814": {
+      "stage": 2,
+      "tool": 0,
+      "term": "pelvis",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1017307451676536626": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "mix2_12_1",
+      "time": 1.12
+    },
+    "4968690673052176590": {
+      "stage": 2,
+      "tool": 0,
+      "term": "sky",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "2074204396881072334": {
+      "stage": 2,
+      "tool": 0,
+      "term": "sky",
+      "animation": "mix2_14_1",
+      "time": 0.82
+    },
+    "1037481334664220878": {
+      "stage": 2,
+      "tool": 0,
+      "term": "palm",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2246681935836393266": {
+      "stage": 2,
+      "tool": 5,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1860732677335699662": {
+      "stage": 2,
+      "tool": 6,
+      "term": "swimsuit",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8693240449561678030": {
+      "stage": 2,
+      "tool": 6,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-4110405892310937394": {
+      "stage": 2,
+      "tool": 7,
+      "term": "bangs",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-4886467571425455922": {
+      "stage": 2,
+      "tool": 7,
+      "term": "pelvis",
+      "animation": "idle2",
+      "time": 0.0
+    }
+  },
+  "illust_dating8": {
+    "-5666772272435549902": {
+      "stage": 1,
+      "tool": 0,
+      "term": "towel",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1101322901817644750": {
+      "stage": 1,
+      "tool": 0,
+      "term": "calf",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6805391628820162866": {
+      "stage": 1,
+      "tool": 11,
+      "term": "towel",
+      "animation": "mix1_34_1",
+      "time": 0.84
+    },
+    "233137578679413042": {
+      "stage": 2,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5119454326797686478": {
+      "stage": 3,
+      "tool": 2,
+      "term": "towel",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "2894801719673497906": {
+      "stage": 3,
+      "tool": 12,
+      "term": "towel",
+      "animation": "idle3",
+      "time": 0.0
+    }
+  },
+  "illust_dating9": {
+    "2424786894172544073": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bell",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "2547334626522979401": {
+      "stage": 1,
+      "tool": 0,
+      "term": "swimsuit",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6275586478713250743": {
+      "stage": 1,
+      "tool": 0,
+      "term": "hip",
+      "side": "l",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-8363473337978495927": {
+      "stage": 1,
+      "tool": 0,
+      "term": "stamp",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "8271073479981751369": {
+      "stage": 1,
+      "tool": 0,
+      "term": "cheek",
+      "animation": "mix1_15_1",
+      "time": 1.16
+    },
+    "-3737292663270253495": {
+      "stage": 1,
+      "tool": 0,
+      "term": "hip",
+      "side": "l",
+      "animation": "mix1_15_1",
+      "time": 1.16
+    },
+    "2618159623314627657": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6947139601640414281": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix1_29_1",
+      "time": 2.3
+    },
+    "6788618611126328393": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix1_29_1",
+      "time": 2.3
+    },
+    "6182120726066060361": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix1_29_1",
+      "time": 2.3
+    },
+    "-7786689532242207671": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix1_29_1",
+      "time": 2.3
+    },
+    "1237290894887509065": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix1_29_1",
+      "time": 2.3
+    },
+    "-1337614096543490999": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix1_29_1",
+      "time": 2.3
+    },
+    "9044834310014000201": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix1_29_1",
+      "time": 2.3
+    },
+    "-402887798475498423": {
+      "stage": 1,
+      "tool": 0,
+      "term": "metal_nozzle",
+      "animation": "mix1_36_1",
+      "time": 5.48
+    },
+    "-7597349889870177207": {
+      "stage": 1,
+      "tool": 8,
+      "term": "handle",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-3991592272537822135": {
+      "stage": 1,
+      "tool": 8,
+      "term": "mouth",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-4494961135363859383": {
+      "stage": 1,
+      "tool": 9,
+      "term": "mouth",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6469403531334951863": {
+      "stage": 2,
+      "tool": 0,
+      "term": "nose",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3229741315122176951": {
+      "stage": 2,
+      "tool": 0,
+      "term": "window",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "3938934836003101769": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hip",
+      "side": "l",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-9070073546031342519": {
+      "stage": 2,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "mix2_10_1",
+      "time": 1.08
+    },
+    "7831359599085182025": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "838192256729701449": {
+      "stage": 2,
+      "tool": 0,
+      "term": "lid",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6347372583466279863": {
+      "stage": 2,
+      "tool": 0,
+      "term": "strap",
+      "animation": "mix2_23_1",
+      "time": 1.24
+    },
+    "-610967989688968119": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "999183092531158089": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2890495522220712887": {
+      "stage": 2,
+      "tool": 9,
+      "term": "headband",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8588091701851348041": {
+      "stage": 2,
+      "tool": 9,
+      "term": "underwear",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-7130232049932542903": {
+      "stage": 2,
+      "tool": 10,
+      "term": "table",
+      "animation": "mix2_16_25",
+      "time": 18.38
+    },
+    "-4858919786359137207": {
+      "stage": 2,
+      "tool": 10,
+      "term": "underwear",
+      "animation": "mix2_28_1",
+      "time": 2.14
+    }
+  },
+  "illust_dating10": {
+    "-2895977987147606086": {
+      "stage": 1,
+      "tool": 0,
+      "term": "ear",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "8245318479677249466": {
+      "stage": 1,
+      "tool": 0,
+      "term": "ear",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "9141704027773753274": {
+      "stage": 1,
+      "tool": 0,
+      "term": "choker",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "1353689452771760058": {
+      "stage": 1,
+      "tool": 0,
+      "term": "top",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6242879213549934522": {
+      "stage": 1,
+      "tool": 0,
+      "term": "navel",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "8026182357480331194": {
+      "stage": 1,
+      "tool": 0,
+      "term": "stocking",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-5269204049742571590": {
+      "stage": 1,
+      "tool": 0,
+      "term": "skirt",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7374130731952920506": {
+      "stage": 1,
+      "tool": 13,
+      "term": "hand",
+      "side": "r",
+      "animation": "mix1_18_3",
+      "time": 1.0
+    },
+    "-7710105861579974726": {
+      "stage": 1,
+      "tool": 13,
+      "term": "wrist",
+      "side": "r",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "4300631769721100218": {
+      "stage": 2,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1712669774161553478": {
+      "stage": 2,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "mix2_1_9",
+      "time": 1.0
+    },
+    "3864147710560196538": {
+      "stage": 3,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "5982751704839575482": {
+      "stage": 3,
+      "tool": 0,
+      "term": "wrist",
+      "side": "l",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "8337118317057038266": {
+      "stage": 3,
+      "tool": 0,
+      "term": "top",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "1141543253393954746": {
+      "stage": 3,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-6017886144994912326": {
+      "stage": 3,
+      "tool": 0,
+      "term": "waist",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "8461233979284608954": {
+      "stage": 3,
+      "tool": 0,
+      "term": "thigh",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-9102614656979675206": {
+      "stage": 3,
+      "tool": 13,
+      "term": "nose",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-48190723875121222": {
+      "stage": 3,
+      "tool": 13,
+      "term": "abdomen",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "5872683395435747258": {
+      "stage": 3,
+      "tool": 13,
+      "term": "hair",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "1084864342141196218": {
+      "stage": 3,
+      "tool": 13,
+      "term": "hair",
+      "animation": "mix3_21_10",
+      "time": 0.353
+    },
+    "-9211324047115069510": {
+      "stage": 3,
+      "tool": 13,
+      "term": "floor",
+      "animation": "mix3_30_1",
+      "time": 1.08
+    },
+    "6349471357807974330": {
+      "stage": 3,
+      "tool": 13,
+      "term": "floor",
+      "animation": "mix3_30_1",
+      "time": 1.08
+    },
+    "7977186117855434682": {
+      "stage": 3,
+      "tool": 13,
+      "term": "wall",
+      "animation": "mix3_30_1",
+      "time": 1.08
+    }
+  },
+  "illust_dating11": {
+    "-338724431532456297": {
+      "stage": 1,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-2453165781738453353": {
+      "stage": 1,
+      "tool": 0,
+      "term": "navel",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5516365840725378711": {
+      "stage": 1,
+      "tool": 0,
+      "term": "string_lights",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6910217761979762327": {
+      "stage": 1,
+      "tool": 0,
+      "term": "wall",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "150491645834102423": {
+      "stage": 1,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "mix1_5_1",
+      "time": 1.02
+    },
+    "-256173102990883177": {
+      "stage": 2,
+      "tool": 14,
+      "term": "abdomen",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-8242353427971242345": {
+      "stage": 2,
+      "tool": 14,
+      "term": "strap",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-398431759499786601": {
+      "stage": 2,
+      "tool": 14,
+      "term": "neck",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5496325176165533335": {
+      "stage": 3,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "mix3_5_1",
+      "time": 1.36
+    },
+    "6703810596575250071": {
+      "stage": 3,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "mix3_10_1",
+      "time": 0.5
+    },
+    "3228178347062527639": {
+      "stage": 3,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "mix3_4_1",
+      "time": 1.72
+    },
+    "5908605259865392791": {
+      "stage": 3,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "3330659074332886679": {
+      "stage": 3,
+      "tool": 0,
+      "term": "bun",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-6424266409725393257": {
+      "stage": 3,
+      "tool": 0,
+      "term": "ceiling",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "3647543317049575063": {
+      "stage": 3,
+      "tool": 0,
+      "term": "light",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-3580961322096523625": {
+      "stage": 3,
+      "tool": 14,
+      "term": "strap",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-2073097836516473193": {
+      "stage": 4,
+      "tool": 0,
+      "term": "strap",
+      "animation": "mix4_5_1",
+      "time": 0.86
+    },
+    "-5926178000170580329": {
+      "stage": 4,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "mix4_8_1",
+      "time": 0.5
+    },
+    "-5891657126838597993": {
+      "stage": 4,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "mix4_10_1",
+      "time": 0.5
+    },
+    "-1535895430898186601": {
+      "stage": 4,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "idle4",
+      "time": 0.0
+    },
+    "-390341620094335337": {
+      "stage": 4,
+      "tool": 14,
+      "term": "hair",
+      "animation": "idle4",
+      "time": 0.0
+    }
+  },
+  "illust_dating12": {
+    "-3096777606672000048": {
+      "stage": 1,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-3148101775321310256": {
+      "stage": 1,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-5847553390303814704": {
+      "stage": 1,
+      "tool": 0,
+      "term": "stocking",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7081792532305501136": {
+      "stage": 1,
+      "tool": 0,
+      "term": "eye",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "4849797667979418576": {
+      "stage": 1,
+      "tool": 0,
+      "term": "forehead",
+      "animation": "mix1_22_1",
+      "time": 1.08
+    },
+    "-7245899262486225968": {
+      "stage": 1,
+      "tool": 0,
+      "term": "forehead",
+      "animation": "mix1_23_10",
+      "time": 0.25
+    },
+    "7262627380580670416": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "mix1_24_1",
+      "time": 2.44
+    },
+    "-3883636153160868912": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "mix1_24_1",
+      "time": 1.8
+    },
+    "-6347155278921245744": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "mix1_25_1",
+      "time": 1.48
+    },
+    "-3369764169437783088": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "mix1_27_1",
+      "time": 1.28
+    },
+    "2279095044226702288": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "mix1_27_1",
+      "time": 0.64
+    },
+    "-6452922315535918128": {
+      "stage": 1,
+      "tool": 17,
+      "term": "mouth",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "2028671703303543760": {
+      "stage": 2,
+      "tool": 0,
+      "term": "back",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8178241640749947856": {
+      "stage": 3,
+      "tool": 0,
+      "term": "back",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-4659625303890633776": {
+      "stage": 3,
+      "tool": 0,
+      "term": "shoulder",
+      "side": "l",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-6444079218725069872": {
+      "stage": 3,
+      "tool": 0,
+      "term": "strap",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-7864312926107051056": {
+      "stage": 3,
+      "tool": 0,
+      "term": "ice",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "2516552454374054864": {
+      "stage": 3,
+      "tool": 0,
+      "term": "ice",
+      "animation": "mix3_21_9",
+      "time": 0.333
+    },
+    "7223347320648457168": {
+      "stage": 3,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "mix3_23_1",
+      "time": 1.48
+    },
+    "-8307506393470182448": {
+      "stage": 3,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "mix3_32_1",
+      "time": 20.4
+    },
+    "7790548642656574416": {
+      "stage": 3,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-5633349940699636784": {
+      "stage": 3,
+      "tool": 0,
+      "term": "underwear",
+      "animation": "mix3_9_9",
+      "time": 0.32
+    },
+    "-8662467971054150704": {
+      "stage": 3,
+      "tool": 0,
+      "term": "waist",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-4467879115074741296": {
+      "stage": 3,
+      "tool": 17,
+      "term": "back",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "2687446379118746576": {
+      "stage": 3,
+      "tool": 17,
+      "term": "shoulder",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-3512999277166896176": {
+      "stage": 3,
+      "tool": 18,
+      "term": "back",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "1708895639848901584": {
+      "stage": 3,
+      "tool": 18,
+      "term": "hair",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "3544607839056845776": {
+      "stage": 3,
+      "tool": 18,
+      "term": "ear",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-5378088629351982128": {
+      "stage": 3,
+      "tool": 18,
+      "term": "neck",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "4356951056083147728": {
+      "stage": 3,
+      "tool": 18,
+      "term": "underwear",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "5281152491714468816": {
+      "stage": 3,
+      "tool": 18,
+      "term": "mouth",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "2586712097241324496": {
+      "stage": 3,
+      "tool": 0,
+      "term": "ear",
+      "animation": "mix3_23_1",
+      "time": 1.48
+    },
+    "-4333185735106536496": {
+      "stage": 3,
+      "tool": 0,
+      "term": "strap",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-8650771927931986992": {
+      "stage": 3,
+      "tool": 17,
+      "term": "shoulder",
+      "animation": "idle3",
+      "time": 0.0,
+      "side": "l"
+    }
+  },
+  "illust_dating13": {
+    "301674795997997353": {
+      "stage": 1,
+      "tool": 0,
+      "term": "collarbone",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "4055690415116855593": {
+      "stage": 1,
+      "tool": 0,
+      "term": "sofa",
+      "animation": "mix1_6_1",
+      "time": 1.38
+    },
+    "4651935154416199977": {
+      "stage": 1,
+      "tool": 0,
+      "term": "sofa",
+      "animation": "mix1_7_1",
+      "time": 1.08
+    },
+    "7513324670352828713": {
+      "stage": 2,
+      "tool": 0,
+      "term": "cheek",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5582364210278749911": {
+      "stage": 2,
+      "tool": 0,
+      "term": "doll",
+      "animation": "mix2_5_1",
+      "time": 0.517
+    },
+    "-3612383886924961495": {
+      "stage": 3,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "6561835339973404969": {
+      "stage": 3,
+      "tool": 0,
+      "term": "scissors_icon",
+      "animation": "mix3_5_1",
+      "time": 4.58
+    },
+    "-3389574272326883031": {
+      "stage": 3,
+      "tool": 0,
+      "term": "rock_icon",
+      "animation": "mix3_4_1",
+      "time": 4.58
+    },
+    "-7274767817644234455": {
+      "stage": 3,
+      "tool": 0,
+      "term": "leg",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "2442364741250394409": {
+      "stage": 3,
+      "tool": 0,
+      "term": "button",
+      "animation": "mix3_19_2",
+      "time": 1.0
+    },
+    "-8194699195436685015": {
+      "stage": 3,
+      "tool": 15,
+      "term": "button",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-8929060641388746455": {
+      "stage": 3,
+      "tool": 16,
+      "term": "mouth",
+      "animation": "idle3",
+      "time": 0.0
+    }
+  },
+  "illust_dating14": {
+    "-8132486703683221179": {
+      "stage": 1,
+      "tool": 19,
+      "term": "top",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-2637113326644704955": {
+      "stage": 1,
+      "tool": 19,
+      "term": "top",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "8859487795885754693": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-3851585326999680699": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1450503407764256443": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "4618502423496018245": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6657400229085722299": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix1_1_1",
+      "time": 1.26
+    },
+    "4039696115308611909": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix1_2_1",
+      "time": 1.26
+    },
+    "-7081096043651086011": {
+      "stage": 1,
+      "tool": 19,
+      "term": "top",
+      "animation": "mix1_1_1",
+      "time": 1.26
+    },
+    "-136753889421440699": {
+      "stage": 1,
+      "tool": 19,
+      "term": "thigh",
+      "animation": "mix1_11_1",
+      "time": 1.26
+    },
+    "-5099778164047951547": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix1_3_1",
+      "time": 1.38
+    },
+    "-6978434283329697467": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix1_4_1",
+      "time": 1.36
+    },
+    "-8638427386940110523": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix1_17_1",
+      "time": 1.3
+    },
+    "5885466844168374597": {
+      "stage": 1,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix1_17_1",
+      "time": 1.3
+    },
+    "1437158749888956741": {
+      "stage": 1,
+      "tool": 19,
+      "term": "bangs",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "3118235681448577349": {
+      "stage": 1,
+      "tool": 19,
+      "term": "talisman",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "2398088665657821509": {
+      "stage": 1,
+      "tool": 19,
+      "term": "talisman",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "3726663116811848005": {
+      "stage": 1,
+      "tool": 20,
+      "term": "top",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7151997025827277125": {
+      "stage": 1,
+      "tool": 20,
+      "term": "top",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1078997861347178171": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "4477981250798340421": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1433532913629869755": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1804630208948811451": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "2384871466744400197": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix1_1_1",
+      "time": 1.26
+    },
+    "-4374643263859865275": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix1_2_1",
+      "time": 1.26
+    },
+    "-8327677857609955003": {
+      "stage": 1,
+      "tool": 20,
+      "term": "top",
+      "animation": "mix1_1_1",
+      "time": 1.26
+    },
+    "1784300997364664645": {
+      "stage": 1,
+      "tool": 20,
+      "term": "thigh",
+      "animation": "mix1_11_1",
+      "time": 1.26
+    },
+    "5637755314930370885": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix1_3_1",
+      "time": 1.38
+    },
+    "-660022802738263739": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix1_4_1",
+      "time": 1.36
+    },
+    "-343750627782375099": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix1_17_1",
+      "time": 1.3
+    },
+    "8437665328122284357": {
+      "stage": 1,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix1_17_1",
+      "time": 1.3
+    },
+    "-2122497683775698619": {
+      "stage": 1,
+      "tool": 20,
+      "term": "bangs",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1737923277945386683": {
+      "stage": 1,
+      "tool": 20,
+      "term": "talisman",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5878900319680645445": {
+      "stage": 1,
+      "tool": 20,
+      "term": "talisman",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-7965979898451867323": {
+      "stage": 2,
+      "tool": 19,
+      "term": "chest",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-716865526183442107": {
+      "stage": 2,
+      "tool": 19,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5388530365378737851": {
+      "stage": 2,
+      "tool": 19,
+      "term": "foot",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "7715280554050767173": {
+      "stage": 2,
+      "tool": 19,
+      "term": "innerwall",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-7566151932618421947": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1200285060853085883": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3090052383849985723": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5653099455993203013": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix2_1_1",
+      "time": 1.14
+    },
+    "-1482907173626984123": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix2_2_1",
+      "time": 1.14
+    },
+    "-1727451152879072955": {
+      "stage": 2,
+      "tool": 19,
+      "term": "top",
+      "animation": "mix2_1_1",
+      "time": 1.14
+    },
+    "3335408585931540805": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix2_14_1",
+      "time": 1.3
+    },
+    "7298238653458467141": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix2_14_1",
+      "time": 1.3
+    },
+    "6239772381882075461": {
+      "stage": 2,
+      "tool": 19,
+      "term": "ankle",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2396041293590771387": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix2_17_1",
+      "time": 1.36
+    },
+    "-2002861769076389563": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix2_18_1",
+      "time": 1.32
+    },
+    "3296819409387374917": {
+      "stage": 2,
+      "tool": 19,
+      "term": "leg",
+      "animation": "mix2_24_1",
+      "time": 2.18
+    },
+    "6614919292548204869": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix2_23_1",
+      "time": 2.18
+    },
+    "8723898251545790789": {
+      "stage": 2,
+      "tool": 19,
+      "term": "innerwall",
+      "animation": "mix2_3_1",
+      "time": 1.3
+    },
+    "7455755791459469637": {
+      "stage": 2,
+      "tool": 19,
+      "term": "innerwall",
+      "animation": "mix2_11_1",
+      "time": 1.6
+    },
+    "-5047161787910141627": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix2_14_1",
+      "time": 1.14
+    },
+    "-6062517003000690363": {
+      "stage": 2,
+      "tool": 19,
+      "term": "curtain",
+      "animation": "mix2_1_1",
+      "time": 1.02
+    },
+    "-535861942920099515": {
+      "stage": 2,
+      "tool": 19,
+      "term": "curtain",
+      "animation": "mix2_2_1",
+      "time": 1.06
+    },
+    "-903269630227658427": {
+      "stage": 2,
+      "tool": 19,
+      "term": "abdomen",
+      "animation": "mix2_17_1",
+      "time": 1.36
+    },
+    "2771052694834891077": {
+      "stage": 2,
+      "tool": 19,
+      "term": "curtain",
+      "animation": "mix2_14_1",
+      "time": 1.3
+    },
+    "-5039111171962582715": {
+      "stage": 2,
+      "tool": 19,
+      "term": "abdomen",
+      "animation": "mix2_21_1",
+      "time": 1.34
+    },
+    "4009418721315141": {
+      "stage": 2,
+      "tool": 19,
+      "term": "tendril",
+      "animation": "mix2_31_1",
+      "time": 1.28
+    },
+    "2664887065373428037": {
+      "stage": 2,
+      "tool": 19,
+      "term": "talisman",
+      "animation": "mix2_31_1",
+      "time": 1.28
+    },
+    "6754774697222195525": {
+      "stage": 2,
+      "tool": 19,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-4867727594967479995": {
+      "stage": 2,
+      "tool": 19,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6957267589417154235": {
+      "stage": 2,
+      "tool": 19,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3320235489578137275": {
+      "stage": 2,
+      "tool": 19,
+      "term": "bangs",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-8658965214090704571": {
+      "stage": 2,
+      "tool": 19,
+      "term": "hand",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4944855755986684229": {
+      "stage": 2,
+      "tool": 19,
+      "term": "forearm",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5591031388219296069": {
+      "stage": 2,
+      "tool": 20,
+      "term": "chest",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6082337905398199995": {
+      "stage": 2,
+      "tool": 20,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5448933236876654267": {
+      "stage": 2,
+      "tool": 20,
+      "term": "foot",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8849583777476430149": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "6554621076875168069": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4594884454167923013": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8041628916959267141": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-144986037773285051": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix2_1_1",
+      "time": 1.14
+    },
+    "6993281743643593029": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix2_2_1",
+      "time": 1.14
+    },
+    "-3650737774313617083": {
+      "stage": 2,
+      "tool": 20,
+      "term": "top",
+      "animation": "mix2_1_1",
+      "time": 1.14
+    },
+    "-1044359758593078971": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix2_14_1",
+      "time": 1.3
+    },
+    "-5255757439367526075": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix2_14_1",
+      "time": 1.3
+    },
+    "1481757072288762181": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4424703110073928005": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6674666933769877179": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix2_17_1",
+      "time": 1.36
+    },
+    "1370520453006936389": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix2_18_1",
+      "time": 1.32
+    },
+    "-8394617215586350779": {
+      "stage": 2,
+      "tool": 20,
+      "term": "leg",
+      "animation": "mix2_24_1",
+      "time": 2.18
+    },
+    "-2874867590611285691": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix2_23_1",
+      "time": 2.18
+    },
+    "3047332588005607749": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix2_3_1",
+      "time": 1.3
+    },
+    "-4773760875345360571": {
+      "stage": 2,
+      "tool": 20,
+      "term": "innerwall",
+      "animation": "mix2_11_1",
+      "time": 1.6
+    },
+    "7686474269230090565": {
+      "stage": 2,
+      "tool": 20,
+      "term": "chest",
+      "animation": "mix2_14_1",
+      "time": 1.14
+    },
+    "-5056729158478214843": {
+      "stage": 2,
+      "tool": 20,
+      "term": "curtain",
+      "animation": "mix2_1_1",
+      "time": 1.02
+    },
+    "-7176351554816521915": {
+      "stage": 2,
+      "tool": 20,
+      "term": "curtain",
+      "animation": "mix2_2_1",
+      "time": 1.06
+    },
+    "8361586953398044997": {
+      "stage": 2,
+      "tool": 20,
+      "term": "abdomen",
+      "animation": "mix2_17_1",
+      "time": 1.36
+    },
+    "-7467213761417524923": {
+      "stage": 2,
+      "tool": 20,
+      "term": "curtain",
+      "animation": "mix2_14_1",
+      "time": 1.3
+    },
+    "556046614656764229": {
+      "stage": 2,
+      "tool": 20,
+      "term": "abdomen",
+      "animation": "mix2_22_1",
+      "time": 1.34
+    },
+    "-1174144246804526779": {
+      "stage": 2,
+      "tool": 20,
+      "term": "chest",
+      "animation": "mix2_28_1",
+      "time": 1.28
+    },
+    "-5976257153458255547": {
+      "stage": 2,
+      "tool": 20,
+      "term": "talisman",
+      "animation": "mix2_28_1",
+      "time": 1.28
+    },
+    "2452227455861115205": {
+      "stage": 2,
+      "tool": 20,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6532652506366424763": {
+      "stage": 2,
+      "tool": 20,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1865664426143893829": {
+      "stage": 2,
+      "tool": 20,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "2067094099489769797": {
+      "stage": 2,
+      "tool": 20,
+      "term": "bangs",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "6624245124641376581": {
+      "stage": 2,
+      "tool": 20,
+      "term": "hand",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "546366420349208901": {
+      "stage": 2,
+      "tool": 20,
+      "term": "forearm",
+      "animation": "idle2",
+      "time": 0.0
+    }
+  },
+  "illust_dating15": {
+    "-1709654199334408718": {
+      "stage": 1,
+      "tool": 0,
+      "term": "hair",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1973082097095545358": {
+      "stage": 1,
+      "tool": 0,
+      "term": "collar",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "1503043089340493298": {
+      "stage": 1,
+      "tool": 0,
+      "term": "yukata",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-3518561600031953422": {
+      "stage": 1,
+      "tool": 0,
+      "term": "yukata",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5715441729399877106": {
+      "stage": 1,
+      "tool": 0,
+      "term": "yukata",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5258514975154695666": {
+      "stage": 1,
+      "tool": 0,
+      "term": "yukata",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-9207078434497368590": {
+      "stage": 1,
+      "tool": 0,
+      "term": "obibelt",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-4642092729349902862": {
+      "stage": 2,
+      "tool": 0,
+      "term": "finger",
+      "side": "r",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2573399173852303886": {
+      "stage": 2,
+      "tool": 0,
+      "term": "yukata",
+      "animation": "mix2_3_1",
+      "time": 0.82
+    },
+    "-1112884010203484686": {
+      "stage": 2,
+      "tool": 0,
+      "term": "ear",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-8844751526115676686": {
+      "stage": 2,
+      "tool": 0,
+      "term": "finger",
+      "side": "l",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-622346480293253646": {
+      "stage": 2,
+      "tool": 0,
+      "term": "yukata",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-8812259471831077390": {
+      "stage": 3,
+      "tool": 0,
+      "term": "yukata",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "5856232353867689458": {
+      "stage": 3,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "mix3_11_1",
+      "time": 0.76
+    },
+    "-1138221474672284174": {
+      "stage": 3,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "mix3_14_1",
+      "time": 1.12
+    },
+    "3441550676704423410": {
+      "stage": 3,
+      "tool": 0,
+      "term": "obibelt",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "8714693969757072882": {
+      "stage": 3,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "mix3_19_1",
+      "time": 1.02
+    },
+    "8887162293073473010": {
+      "stage": 3,
+      "tool": 0,
+      "term": "obibelt",
+      "animation": "mix3_19_1",
+      "time": 1.02
+    },
+    "-3102347823370539534": {
+      "stage": 3,
+      "tool": 0,
+      "term": "obibelt",
+      "animation": "mix3_22_1",
+      "time": 0.94
+    },
+    "-9022084600244277774": {
+      "stage": 3,
+      "tool": 0,
+      "term": "finger",
+      "side": "l",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-2662260757870613006": {
+      "stage": 3,
+      "tool": 0,
+      "term": "blanket",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-4612026420521341454": {
+      "stage": 3,
+      "tool": 0,
+      "term": "strap",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "6759182006966349298": {
+      "stage": 1,
+      "tool": 0,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1351876388310749710": {
+      "stage": 2,
+      "tool": 0,
+      "term": "blanket",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-8790022391983182350": {
+      "stage": 3,
+      "tool": 0,
+      "term": "blanket",
+      "animation": "idle3",
+      "time": 0.0
+    }
+  },
+  "illust_dating16": {
+    "6261895496080115583": {
+      "stage": 1,
+      "tool": 0,
+      "term": "nose",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-8697080626397165697": {
+      "stage": 1,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "195070196006471551": {
+      "stage": 1,
+      "tool": 0,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-72344990500960385": {
+      "stage": 1,
+      "tool": 0,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1890966455027218561": {
+      "stage": 1,
+      "tool": 0,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-665471226227832961": {
+      "stage": 1,
+      "tool": 0,
+      "term": "hair",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6317536187119126399": {
+      "stage": 1,
+      "tool": 0,
+      "term": "wand",
+      "animation": "mix1_8_10",
+      "time": 0.353
+    },
+    "2086448818500945791": {
+      "stage": 1,
+      "tool": 21,
+      "term": "nose",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5380180276664747903": {
+      "stage": 1,
+      "tool": 21,
+      "term": "mouth",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "9122802411645126527": {
+      "stage": 1,
+      "tool": 21,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6113604784542890113": {
+      "stage": 1,
+      "tool": 21,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-5517929295478962305": {
+      "stage": 1,
+      "tool": 21,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6482296761341491329": {
+      "stage": 1,
+      "tool": 21,
+      "term": "hair",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "3648459221074986879": {
+      "stage": 1,
+      "tool": 21,
+      "term": "wand",
+      "animation": "mix1_8_10",
+      "time": 0.353
+    },
+    "-7615742415075129473": {
+      "stage": 1,
+      "tool": 22,
+      "term": "nose",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-5644988382820939905": {
+      "stage": 1,
+      "tool": 22,
+      "term": "mouth",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5624442184387610495": {
+      "stage": 1,
+      "tool": 22,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "2080399868349007743": {
+      "stage": 1,
+      "tool": 22,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-8661289458636929153": {
+      "stage": 1,
+      "tool": 22,
+      "term": "blanket",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6353906278879020927": {
+      "stage": 1,
+      "tool": 22,
+      "term": "wand",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-9167949857085634689": {
+      "stage": 1,
+      "tool": 22,
+      "term": "hair",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6721400093014341761": {
+      "stage": 1,
+      "tool": 22,
+      "term": "wand",
+      "animation": "mix1_8_10",
+      "time": 0.353
+    },
+    "-745649513946855553": {
+      "stage": 2,
+      "tool": 0,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4042255401174517631": {
+      "stage": 2,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6026218280635447425": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-415106820475631745": {
+      "stage": 2,
+      "tool": 0,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "6053145757664692095": {
+      "stage": 2,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6070041369206372481": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3597837033479911553": {
+      "stage": 2,
+      "tool": 0,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2818480979172636801": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1628913173054732417": {
+      "stage": 2,
+      "tool": 0,
+      "term": "shoulder",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1343985912705206143": {
+      "stage": 2,
+      "tool": 0,
+      "term": "corset",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1578721797429246081": {
+      "stage": 2,
+      "tool": 0,
+      "term": "picture_frame",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-8499978956946978945": {
+      "stage": 2,
+      "tool": 21,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5991499263410944129": {
+      "stage": 2,
+      "tool": 21,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6987692431840426113": {
+      "stage": 2,
+      "tool": 21,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-547002695902476417": {
+      "stage": 2,
+      "tool": 21,
+      "term": "sleeve",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1617277691520305023": {
+      "stage": 2,
+      "tool": 21,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5514713259053594753": {
+      "stage": 2,
+      "tool": 21,
+      "term": "abdomen",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "460780181040220031": {
+      "stage": 2,
+      "tool": 21,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1001617225255044991": {
+      "stage": 2,
+      "tool": 21,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "7255264130072987519": {
+      "stage": 2,
+      "tool": 21,
+      "term": "ankle",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3079751440090380417": {
+      "stage": 2,
+      "tool": 21,
+      "term": "picture_frame",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-7750180100597725313": {
+      "stage": 2,
+      "tool": 21,
+      "term": "corset",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-7616156617638983809": {
+      "stage": 2,
+      "tool": 22,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-2129336970515691649": {
+      "stage": 2,
+      "tool": 22,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5446320323331537025": {
+      "stage": 2,
+      "tool": 22,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5253325402180925569": {
+      "stage": 2,
+      "tool": 22,
+      "term": "sleeve",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-86937479976040577": {
+      "stage": 2,
+      "tool": 22,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8663847019178706815": {
+      "stage": 2,
+      "tool": 22,
+      "term": "abdomen",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1748189581995100031": {
+      "stage": 2,
+      "tool": 22,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-487907121425922177": {
+      "stage": 2,
+      "tool": 22,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5900227686253443201": {
+      "stage": 2,
+      "tool": 22,
+      "term": "ankle",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4485566333766289279": {
+      "stage": 2,
+      "tool": 22,
+      "term": "picture_frame",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1290493877985654913": {
+      "stage": 2,
+      "tool": 22,
+      "term": "corset",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-243440700175071361": {
+      "stage": 2,
+      "tool": 0,
+      "term": "chest",
+      "animation": "mix2_44_1",
+      "time": 0.0,
+      "side": "l"
+    }
+  },
+  "illust_dating17": {
+    "7463823980524650802": {
+      "stage": 1,
+      "tool": 0,
+      "term": "neck",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "3219907728664805682": {
+      "stage": 1,
+      "tool": 0,
+      "term": "eye",
+      "side": "l",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-3986729907940179662": {
+      "stage": 1,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-3806035489213464270": {
+      "stage": 1,
+      "tool": 0,
+      "term": "top",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "8892939714708619570": {
+      "stage": 1,
+      "tool": 0,
+      "term": "blanket",
+      "animation": "mix1_7_6",
+      "time": 0.353
+    },
+    "7704901594904641842": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-9085405533338681038": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "mix1_16_1",
+      "time": 0.9
+    },
+    "3777607000664883506": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "mix1_16_1",
+      "time": 0.9
+    },
+    "6276037393884102962": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "mix1_16_1",
+      "time": 0.9
+    },
+    "7071677292140609842": {
+      "stage": 1,
+      "tool": 0,
+      "term": "illustration",
+      "animation": "mix1_16_1",
+      "time": 0.9
+    },
+    "-3163495930274135758": {
+      "stage": 1,
+      "tool": 0,
+      "term": "poster",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5798119890082709810": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bookshelf",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "2983490196928643378": {
+      "stage": 1,
+      "tool": 0,
+      "term": "display",
+      "animation": "mix1_20_1",
+      "time": 1.92
+    },
+    "-384093338965720782": {
+      "stage": 1,
+      "tool": 23,
+      "term": "neck",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-7677740946756878030": {
+      "stage": 1,
+      "tool": 23,
+      "term": "hair",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "3466160131223044402": {
+      "stage": 1,
+      "tool": 23,
+      "term": "mouth",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "8858477158647054642": {
+      "stage": 1,
+      "tool": 23,
+      "term": "top",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-4613879849949609678": {
+      "stage": 1,
+      "tool": 23,
+      "term": "thigh",
+      "side": "r",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-627068109344095950": {
+      "stage": 1,
+      "tool": 23,
+      "term": "poster",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6794404157002531122": {
+      "stage": 1,
+      "tool": 23,
+      "term": "bookshelf",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7916714900877263154": {
+      "stage": 2,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "6816121420470403378": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bookshelf",
+      "animation": "mix2_5_1",
+      "time": 0.523
+    },
+    "-8508454381261242062": {
+      "stage": 2,
+      "tool": 0,
+      "term": "thigh",
+      "side": "r",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1626538300831285554": {
+      "stage": 2,
+      "tool": 0,
+      "term": "display",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-7827880556254740174": {
+      "stage": 2,
+      "tool": 0,
+      "term": "ribbon",
+      "animation": "mix2_18_1",
+      "time": 1.1
+    },
+    "-3802703241522200270": {
+      "stage": 2,
+      "tool": 0,
+      "term": "display",
+      "animation": "mix2_18_1",
+      "time": 1.16
+    },
+    "6956819559592280370": {
+      "stage": 2,
+      "tool": 0,
+      "term": "display",
+      "animation": "mix2_20_6",
+      "time": 0.353
+    },
+    "-2804062336896548558": {
+      "stage": 2,
+      "tool": 0,
+      "term": "book",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4933777349999051058": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bookshelf",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "9162064191215223090": {
+      "stage": 2,
+      "tool": 0,
+      "term": "ribbon",
+      "animation": "mix2_21_1",
+      "time": 17.74
+    },
+    "-6493684037551341262": {
+      "stage": 2,
+      "tool": 24,
+      "term": "mouth",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-4410852516476698318": {
+      "stage": 2,
+      "tool": 24,
+      "term": "book",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "7360937992960852274": {
+      "stage": 2,
+      "tool": 24,
+      "term": "bookshelf",
+      "animation": "idle2",
+      "time": 0.0
+    }
+  },
+  "illust_dating18": {
+    "-432585185048901754": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6937362611057309818": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "3528535929424332678": {
+      "stage": 1,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "212631115621484422": {
+      "stage": 1,
+      "tool": 14,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-177263906541123706": {
+      "stage": 2,
+      "tool": 0,
+      "term": "wrist",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1425576391014762374": {
+      "stage": 2,
+      "tool": 0,
+      "term": "wrist",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3493937015220582522": {
+      "stage": 2,
+      "tool": 0,
+      "term": "swimsuit",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6358610184066283642": {
+      "stage": 2,
+      "tool": 0,
+      "term": "strap",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3331002793148135546": {
+      "stage": 2,
+      "tool": 0,
+      "term": "calf",
+      "side": "l",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-4169640940727023738": {
+      "stage": 2,
+      "tool": 0,
+      "term": "eye",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5203327814801143930": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hip",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4586577671592167302": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hip",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1821398904083167354": {
+      "stage": 2,
+      "tool": 14,
+      "term": "chair",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "758211196949710726": {
+      "stage": 6,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle6",
+      "time": 0.0
+    },
+    "2035864122152208262": {
+      "stage": 6,
+      "tool": 0,
+      "term": "swimsuit",
+      "animation": "mix6_17_1",
+      "time": 1.52
+    },
+    "5509989558759409542": {
+      "stage": 6,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "mix6_22_1",
+      "time": 1.58
+    },
+    "3239211900549154694": {
+      "stage": 6,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "mix6_33_1",
+      "time": 16.72
+    },
+    "1409530417077766022": {
+      "stage": 6,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle6",
+      "time": 0.0
+    },
+    "5008446540268259206": {
+      "stage": 6,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle6",
+      "time": 0.0
+    },
+    "-4858632829998774394": {
+      "stage": 6,
+      "tool": 0,
+      "term": "eye",
+      "animation": "idle6",
+      "time": 0.0
+    },
+    "-1838544903081998458": {
+      "stage": 6,
+      "tool": 14,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle6",
+      "time": 0.0
+    },
+    "8675097282089535366": {
+      "stage": 7,
+      "tool": 0,
+      "term": "wall",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "2930070434570323846": {
+      "stage": 7,
+      "tool": 0,
+      "term": "swimsuit",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "-7334900634933704826": {
+      "stage": 7,
+      "tool": 0,
+      "term": "hip",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "-5213346006399301754": {
+      "stage": 7,
+      "tool": 0,
+      "term": "hip",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "-9189157142789601402": {
+      "stage": 7,
+      "tool": 0,
+      "term": "strap",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "-8271232551132379258": {
+      "stage": 7,
+      "tool": 0,
+      "term": "eye",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "6076746978727708550": {
+      "stage": 7,
+      "tool": 0,
+      "term": "wrist",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "5726748111777908614": {
+      "stage": 7,
+      "tool": 0,
+      "term": "wrist",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "1104590185172256646": {
+      "stage": 7,
+      "tool": 0,
+      "term": "back",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "8607617665182091142": {
+      "stage": 7,
+      "tool": 0,
+      "term": "calf",
+      "side": "l",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "-9038605830122485882": {
+      "stage": 7,
+      "tool": 14,
+      "term": "chair",
+      "animation": "idle7",
+      "time": 0.0
+    }
+  },
+  "illust_dating19": {
+    "7009588859236553642": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bangs",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "7852947296128766890": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bangs",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-626794395852237910": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-321956995572526166": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "5575819169958695850": {
+      "stage": 1,
+      "tool": 0,
+      "term": "swimsuit",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "215966991767278506": {
+      "stage": 2,
+      "tool": 0,
+      "term": "chest",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "2046624046111822762": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bangs",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3126186186119474262": {
+      "stage": 2,
+      "tool": 0,
+      "term": "chest",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-7230993178459008086": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hair",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8879132040799687594": {
+      "stage": 2,
+      "tool": 0,
+      "term": "chest",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1337412417509757866": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "2508550744268051370": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bangs",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "7172099127834350506": {
+      "stage": 2,
+      "tool": 0,
+      "term": "top",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5305026788854829994": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-3021349781721476182": {
+      "stage": 2,
+      "tool": 0,
+      "term": "body",
+      "animation": "mix2_28_1",
+      "time": 14.08
+    },
+    "-7743589877505092694": {
+      "stage": 2,
+      "tool": 0,
+      "term": "chest",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "1671789076764464042": {
+      "stage": 2,
+      "tool": 0,
+      "term": "body",
+      "animation": "mix2_30_1",
+      "time": 15.06
+    },
+    "9042815505204679594": {
+      "stage": 2,
+      "tool": 0,
+      "term": "strap",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5264383753477723050": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle2",
+      "time": 0.0
+    }
+  },
+  "illust_dating20": {
+    "9113817598822277493": {
+      "stage": 1,
+      "tool": 0,
+      "term": "folding_screen",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-1538707996428181131": {
+      "stage": 2,
+      "tool": 0,
+      "term": "folding_screen",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-6362804698565680779": {
+      "stage": 2,
+      "tool": 0,
+      "term": "chest",
+      "animation": "mix2_1_1",
+      "time": 1.62
+    },
+    "6727220235433566581": {
+      "stage": 3,
+      "tool": 0,
+      "term": "folding_screen",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-5872996187483381387": {
+      "stage": 4,
+      "tool": 0,
+      "term": "folding_screen",
+      "animation": "idle4",
+      "time": 0.0
+    },
+    "2577608388568375669": {
+      "stage": 5,
+      "tool": 0,
+      "term": "folding_screen",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "7996765684290969973": {
+      "stage": 5,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix5_1_1",
+      "time": 2.68
+    },
+    "5303494027801551221": {
+      "stage": 5,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix5_2_1",
+      "time": 5.26
+    },
+    "-8919229880470773387": {
+      "stage": 5,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "mix5_3_1",
+      "time": 5.12
+    },
+    "1398326642687238517": {
+      "stage": 5,
+      "tool": 0,
+      "term": "cup",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "-8926418266389847691": {
+      "stage": 5,
+      "tool": 0,
+      "term": "box",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "-2579060407271071371": {
+      "stage": 5,
+      "tool": 0,
+      "term": "hair",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "1460973981131628917": {
+      "stage": 5,
+      "tool": 0,
+      "term": "hair",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "-3589705571707494027": {
+      "stage": 5,
+      "tool": 0,
+      "term": "mouth",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "1214820143417155957": {
+      "stage": 5,
+      "tool": 0,
+      "term": "dress",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "-6257908535286013579": {
+      "stage": 5,
+      "tool": 0,
+      "term": "floor",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "-934861541954723467": {
+      "stage": 5,
+      "tool": 0,
+      "term": "table_leg",
+      "animation": "idle5",
+      "time": 0.0
+    },
+    "-8330946187919531659": {
+      "stage": 5,
+      "tool": 0,
+      "term": "window",
+      "animation": "mix5_21_1",
+      "time": 2.44
+    },
+    "9034627069459194229": {
+      "stage": 5,
+      "tool": 0,
+      "term": "window",
+      "animation": "mix5_21_1",
+      "time": 2.44
+    },
+    "-248514773579767435": {
+      "stage": 5,
+      "tool": 0,
+      "term": "candle",
+      "animation": "mix5_25_1",
+      "time": 1.34
+    },
+    "4998194509218996597": {
+      "stage": 5,
+      "tool": 0,
+      "term": "candle",
+      "animation": "mix5_25_1",
+      "time": 2.78
+    },
+    "-8998021990957096587": {
+      "stage": 5,
+      "tool": 0,
+      "term": "candle",
+      "animation": "mix5_26_1",
+      "time": 1.42
+    },
+    "4822462439200874869": {
+      "stage": 6,
+      "tool": 0,
+      "term": "wall",
+      "animation": "idle6",
+      "time": 0.0
+    },
+    "8111122090525942133": {
+      "stage": 7,
+      "tool": 0,
+      "term": "wall",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "3347949982350532981": {
+      "stage": 7,
+      "tool": 0,
+      "term": "chest",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "6642406014204010869": {
+      "stage": 7,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "3987335259567055221": {
+      "stage": 7,
+      "tool": 0,
+      "term": "arm",
+      "side": "r",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "7109365279892136309": {
+      "stage": 7,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "-5450316435586588299": {
+      "stage": 7,
+      "tool": 0,
+      "term": "strap",
+      "animation": "mix7_18_1",
+      "time": 2.22
+    },
+    "-1542852457228967563": {
+      "stage": 7,
+      "tool": 0,
+      "term": "strap",
+      "animation": "mix7_19_5",
+      "time": 0.403
+    },
+    "-5853132332192276107": {
+      "stage": 7,
+      "tool": 0,
+      "term": "navel",
+      "animation": "mix7_21_1",
+      "time": 1.44
+    },
+    "6896846891953447285": {
+      "stage": 7,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "376762586450583925": {
+      "stage": 7,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "2261698108429197685": {
+      "stage": 7,
+      "tool": 29,
+      "term": "wall",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "-3238929155131022987": {
+      "stage": 7,
+      "tool": 29,
+      "term": "tail",
+      "animation": "idle7",
+      "time": 0.0
+    },
+    "-2929651590683270795": {
+      "stage": 7,
+      "tool": 29,
+      "term": "bedsheet",
+      "animation": "idle7",
+      "time": 0.0
+    }
+  },
+  "illust_dating21": {
+    "-3825929361105153806": {
+      "stage": 1,
+      "tool": 0,
+      "term": "joystick",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "1369122106069356786": {
+      "stage": 1,
+      "tool": 0,
+      "term": "button",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-2991360662293769998": {
+      "stage": 1,
+      "tool": 0,
+      "term": "paw",
+      "animation": "mix1_1_long12",
+      "time": 4.34
+    },
+    "-354504107684458254": {
+      "stage": 1,
+      "tool": 0,
+      "term": "paw",
+      "animation": "mix1_5_1",
+      "time": 2.36
+    },
+    "-31566395046489870": {
+      "stage": 1,
+      "tool": 0,
+      "term": "paw",
+      "animation": "mix1_6_1",
+      "time": 2.36
+    },
+    "1928784703784095986": {
+      "stage": 1,
+      "tool": 0,
+      "term": "paw",
+      "animation": "mix1_7_1",
+      "time": 2.36
+    },
+    "4580988312979968242": {
+      "stage": 1,
+      "tool": 0,
+      "term": "paw",
+      "animation": "mix1_8_1",
+      "time": 2.34
+    },
+    "6271357446976049394": {
+      "stage": 1,
+      "tool": 0,
+      "term": "thigh",
+      "side": "r",
+      "animation": "mix1_1_long20",
+      "time": 6.68
+    },
+    "-3248755818333466382": {
+      "stage": 1,
+      "tool": 0,
+      "term": "button",
+      "animation": "mix1_10_1",
+      "time": 7.94
+    },
+    "-5001665666771250958": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bottle",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "4526284721895706866": {
+      "stage": 2,
+      "tool": 0,
+      "term": "packet",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-1411715388350787342": {
+      "stage": 2,
+      "tool": 0,
+      "term": "swimsuit",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5532594714984780018": {
+      "stage": 2,
+      "tool": 0,
+      "term": "chest",
+      "animation": "mix2_6_1",
+      "time": 1.1
+    },
+    "8314161116699955442": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5178523078602133746": {
+      "stage": 3,
+      "tool": 0,
+      "term": "bedsheet",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-3086921495439732494": {
+      "stage": 3,
+      "tool": 0,
+      "term": "bra",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "335820793539203314": {
+      "stage": 3,
+      "tool": 0,
+      "term": "cushion",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-637089441829351182": {
+      "stage": 3,
+      "tool": 26,
+      "term": "cushion",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "7408265107956371698": {
+      "stage": 3,
+      "tool": 28,
+      "term": "slider",
+      "animation": "mix3_18_1",
+      "time": 2.56
+    },
+    "-5142473818072411918": {
+      "stage": 3,
+      "tool": 28,
+      "term": "slider",
+      "animation": "mix3_20_1",
+      "time": 2.38
+    },
+    "-5156572221266980622": {
+      "stage": 3,
+      "tool": 28,
+      "term": "cushion",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-8550792726406688526": {
+      "stage": 3,
+      "tool": 28,
+      "term": "slider",
+      "animation": "mix3_22_1",
+      "time": 2.52
+    },
+    "5235878883165475058": {
+      "stage": 3,
+      "tool": 28,
+      "term": "shoulder",
+      "side": "l",
+      "animation": "mix3_23_1",
+      "time": 25.34
+    },
+    "6354146558661366002": {
+      "stage": 1,
+      "tool": 0,
+      "term": "foot",
+      "animation": "idle1",
+      "time": 0.0,
+      "side": "l"
+    }
+  },
+  "illust_dating22": {
+    "-1241539358302205627": {
+      "stage": 1,
+      "tool": 0,
+      "term": "bangs",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "3207953255513131333": {
+      "stage": 1,
+      "tool": 0,
+      "term": "necklace",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "1052890507217340741": {
+      "stage": 1,
+      "tool": 0,
+      "term": "talisman",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "6919244662421588293": {
+      "stage": 1,
+      "tool": 0,
+      "term": "necklace",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-6790702078119769787": {
+      "stage": 1,
+      "tool": 0,
+      "term": "rock_wall",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-4174569172497725115": {
+      "stage": 1,
+      "tool": 0,
+      "term": "rock_wall",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "987634982418975045": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "3180047773146614085": {
+      "stage": 1,
+      "tool": 0,
+      "term": "straw_doll",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "2454631023961835845": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "-5184884329477699259": {
+      "stage": 2,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-5731335340224018107": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hand",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5181123796528662853": {
+      "stage": 2,
+      "tool": 0,
+      "term": "arm",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5130711018797664581": {
+      "stage": 2,
+      "tool": 0,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "6039348711830587717": {
+      "stage": 2,
+      "tool": 0,
+      "term": "arm",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "369809875294488901": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bangs",
+      "animation": "mix2_21_1",
+      "time": 9.0
+    },
+    "6792726090115844421": {
+      "stage": 2,
+      "tool": 0,
+      "term": "bangs",
+      "animation": "mix2_21_1",
+      "time": 16.4
+    },
+    "-327133022227461819": {
+      "stage": 2,
+      "tool": 0,
+      "term": "talisman",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8334541048788683077": {
+      "stage": 2,
+      "tool": 0,
+      "term": "shoulder",
+      "animation": "mix2_24_1",
+      "time": 13.68
+    },
+    "2446267592074135877": {
+      "stage": 2,
+      "tool": 0,
+      "term": "rope",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "5487098927790229829": {
+      "stage": 2,
+      "tool": 0,
+      "term": "blanket",
+      "animation": "idle2",
+      "time": 0.0
+    }
+  },
+  "illust_dating23": {
+    "-3211027075416700391": {
+      "stage": 1,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "3093508964852189721": {
+      "stage": 1,
+      "tool": 0,
+      "term": "coat",
+      "animation": "idle1",
+      "time": 0.0
+    },
+    "1441613294928874009": {
+      "stage": 2,
+      "tool": 0,
+      "term": "back",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "8241190517373291033": {
+      "stage": 2,
+      "tool": 0,
+      "term": "back",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-4049164906491000295": {
+      "stage": 2,
+      "tool": 0,
+      "term": "strap",
+      "animation": "mix2_4_1",
+      "time": 1.8
+    },
+    "8434545124509698585": {
+      "stage": 2,
+      "tool": 0,
+      "term": "stocking",
+      "animation": "mix2_10_3",
+      "time": 1.02
+    },
+    "1632613354876258841": {
+      "stage": 2,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-650045984275281383": {
+      "stage": 2,
+      "tool": 0,
+      "term": "sky",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "2902899122936891929": {
+      "stage": 2,
+      "tool": 0,
+      "term": "floor",
+      "animation": "idle2",
+      "time": 0.0
+    },
+    "-8004582848992622055": {
+      "stage": 2,
+      "tool": 0,
+      "term": "hip",
+      "animation": "mix2_4_1",
+      "time": 1.8
+    },
+    "-3029453781271754215": {
+      "stage": 2,
+      "tool": 0,
+      "term": "strap",
+      "animation": "mix2_19_1",
+      "time": 3.46
+    },
+    "2486553336880319001": {
+      "stage": 3,
+      "tool": 0,
+      "term": "leash",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-8051175908313511399": {
+      "stage": 3,
+      "tool": 0,
+      "term": "nose",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "4550464600335600153": {
+      "stage": 3,
+      "tool": 0,
+      "term": null,
+      "note": "No unique visible target in the reviewed image.",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "4979498392956914201": {
+      "stage": 3,
+      "tool": 0,
+      "term": "stocking",
+      "side": "r",
+      "animation": "mix3_13_1",
+      "time": 1.28
+    },
+    "4977744301718129177": {
+      "stage": 3,
+      "tool": 0,
+      "term": "leash",
+      "animation": "mix3_15_1",
+      "time": 1.76
+    },
+    "-6647124453780927975": {
+      "stage": 3,
+      "tool": 0,
+      "term": "leash",
+      "animation": "mix3_17_1",
+      "time": 1.44
+    },
+    "-692956257066726887": {
+      "stage": 3,
+      "tool": 0,
+      "term": "chest",
+      "animation": "idle3",
+      "time": 0.0
+    },
+    "-7189582626537780711": {
+      "stage": 3,
+      "tool": 0,
+      "term": "leash",
+      "animation": "mix3_10_1",
+      "time": 1.46
+    },
+    "-8639966581028009447": {
+      "stage": 3,
+      "tool": 0,
+      "term": "abdomen",
+      "animation": "mix3_25_1",
+      "time": 22.44
+    },
+    "-832886253206812135": {
+      "stage": 4,
+      "tool": 0,
+      "term": "nose",
+      "animation": "idle4",
+      "time": 0.0
+    },
+    "-1239728435350648295": {
+      "stage": 4,
+      "tool": 0,
+      "term": "antlers",
+      "animation": "idle4",
+      "time": 0.0
+    },
+    "-9119832811632178663": {
+      "stage": 4,
+      "tool": 0,
+      "term": "nose",
+      "animation": "mix4_4_1",
+      "time": 1.32
+    },
+    "-1286332770684024295": {
+      "stage": 4,
+      "tool": 0,
+      "term": "strap",
+      "animation": "mix4_6_1",
+      "time": 1.38
+    },
+    "-2708840496505664999": {
+      "stage": 4,
+      "tool": 0,
+      "term": "phone",
+      "animation": "mix4_8_1",
+      "time": 1.18
+    },
+    "4079288737532037657": {
+      "stage": 4,
+      "tool": 0,
+      "term": "phone",
+      "animation": "mix4_10_1",
+      "time": 1.22
+    },
+    "1309751615813208601": {
+      "stage": 4,
+      "tool": 0,
+      "term": "stocking",
+      "animation": "mix4_14_1",
+      "time": 1.22
+    },
+    "-2793785581867480551": {
+      "stage": 4,
+      "tool": 0,
+      "term": "navel",
+      "animation": "idle4",
+      "time": 0.0
+    },
+    "618822310247221785": {
+      "stage": 4,
+      "tool": 0,
+      "term": "phone",
+      "animation": "mix4_1_1",
+      "time": 1.14
+    },
+    "1918110050921433625": {
+      "stage": 3,
+      "tool": 14,
+      "term": "choker",
+      "animation": "idle3",
+      "time": 0
+    }
+  }
+}

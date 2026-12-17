@@ -545,5 +545,99 @@
     "mismatch": "Audio does not match this cutscene version",
     "partial": "{count} skill audio clips are missing",
     "fallback": "{count} voice clips use the fallback language"
+  },
+  "datingMap": {
+    "sameLocation": "Another action at the same spot",
+    "sameLocationAria": "{name}, another action at the same spot, point {tag}",
+    "directionPending": "{name} (point {tag})",
+    "directionPendingHint": "The character-relative position is not verified; use the point number to distinguish it.",
+    "notVisibleHint": "This point is not currently visible and has no verified jump frame. Try its prerequisite interaction first.",
+    "numberedPoint": "Point {tag}",
+    "title": "Interaction Map",
+    "audio": "Voice and sound effects",
+    "voiceLanguage": "Voice language",
+    "timeline": "Timed hotspot timeline",
+    "window": "Clickable from {start}–{end} s",
+    "locateHint": "Select a name in the tree to locate it in the scene.",
+    "holdHint": "Hold the hotspot for one second, then tap the point that appears.",
+    "dragHint": "Press and drag the hotspot in the scene.",
+    "repeat": "Tap {count} times",
+    "kinds": {
+      "tap": "Tap",
+      "hold": "Hold",
+      "drag": "Drag",
+      "timed": "Timed",
+      "transition": "Advance"
+    },
+    "points": {
+      "1": {
+        "1": "Upper edge of the black glove",
+        "2": "Slipped glove on the same arm"
+      },
+      "2": {
+        "1": "White pom-pom bunny tail"
+      },
+      "3": {
+        "1": "Outer hip under the black tights",
+        "2": "Silver fabric at the center of the hips",
+        "3": "Black tights at the center of the hips"
+      },
+      "4": {
+        "1": "Top of the head between the bunny ears",
+        "2": "Sheet in front of both hands",
+        "4": "Center of the hips",
+        "5": "Upper edge of the hips",
+        "6": "Middle of the lower back",
+        "7": "Fingertips · hand heart",
+        "8": "Hanging bangs",
+        "9": "Lips",
+        "10": "Between the brows (bangs branch)",
+        "11": "Center of the bangs",
+        "12": "Base of the bunny-ear headband",
+        "13": "Upper chest center (bangs branch)",
+        "14": "Hands together (bangs branch)",
+        "15": "Below the chest",
+        "16": "Blue ice cream on the white towel",
+        "17": "Between the brows (ice cream branch)",
+        "18": "Upper chest center (ice cream branch)",
+        "19": "Between the forearms",
+        "20": "Hands together (ice cream branch)",
+        "21": "Pink booklet by the sheet",
+        "22": "Tap the pink booklet again",
+        "23": "Purple-pink tab",
+        "24": "Blue tab",
+        "25": "Green tab",
+        "26": "Bottom red tab",
+        "3a": "Right hip",
+        "3b": "Left hip"
+      },
+      "5": {
+        "1": "Cheek near the corner of the mouth",
+        "2": "Wrist holding the sheet",
+        "3": "Black marking on the chest",
+        "4": "Upper chest near the shoulder",
+        "5": "Lower edge of the chest",
+        "6": "Between the breasts",
+        "8": "Waist and hip",
+        "9": "Outer hip",
+        "10": "White sheet corner between hip and thigh",
+        "11": "Bent knee",
+        "12": "Sheet fold revealed by the raised leg",
+        "13": "Front of the lower leg",
+        "14": "Sauce bottle on the bedside table",
+        "15": "Face below the eye",
+        "16": "Upper chest",
+        "17": "Outer thigh",
+        "18": "Hip crease by the sheet",
+        "19": "Cheek",
+        "20": "Upper chest",
+        "21": "Waist and hip",
+        "22": "Bent knee",
+        "23": "Hip crease by the sheet",
+        "24": "Outer upper arm below the shoulder",
+        "7a": "Center of the upper breast",
+        "7b": "Outer edge of the lower breast"
+      }
+    }
   }
 }

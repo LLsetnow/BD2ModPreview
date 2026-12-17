@@ -13,8 +13,16 @@ import { useUIStore } from "../stores/ui";
 import { loadDatingScene } from "../utils/datingScenes";
 import { resolveDragRadius, resolvePointTrigger } from "../utils/datingDrag";
 import { resolveVariantAnimation } from "../utils/animationVariant";
+import {
+	datingMapLocation,
+	datingMapTiming,
+	isDatingMapPoint,
+	type DatingMapTimeline,
+} from "../utils/datingMap";
+import { DATING24_ID } from "../utils/dating24Map";
 
 import { useDatingAudio } from "./useDatingAudio";
+import type { DatingAudioAction } from "../utils/datingAudio";
 
 import { loadSpineSkeleton, updateSpinePose } from "../utils/spineRuntime";
 
@@ -29,6 +37,7 @@ export function useDatingInteractions(
 	onAnimation: (animation: string) => void = () => {},
 	onSkeleton: (player: SpinePlayer) => void = () => {},
 	onError: (message: string) => void = () => {},
+	onPauseRequest: (paused: boolean) => void = () => {},
 ) {
 	const library = useAssetLibraryStore();
 	const ui = useUIStore();
@@ -82,11 +91,25 @@ export function useDatingInteractions(
 	const available = ref(false);
 	const isDating = ref(false);
 	const sceneId = ref<string | null>(null);
+	const scenePoints = shallowRef<DatingPoint[]>([]);
+	const activeMapKey = ref("");
+	const hoveredMapKey = ref("");
+	const sceneHoveredKey = ref("");
+	const visibleMapKeys = shallowRef<ReadonlySet<string>>(new Set());
+	const mapTimeline = shallowRef<DatingMapTimeline | null>(null);
 	let skeletonFilename = "";
 	let loadedScene: { id: string; root: string; scene: DatingScene } | null = null;
 	const enabled = ref(false);
 	const showPoints = ref(false);
 	const showAreas = ref(false);
+	let isPaused = false;
+	let activeCue: {
+		track: 0 | 1;
+		point: DatingPoint;
+		action: DatingAudioAction;
+		index: number;
+		animation: string;
+	} | null = null;
 	const markers = shallowRef<
 		{
 			key: string;
@@ -144,8 +167,95 @@ export function useDatingInteractions(
 	let previousPoint = "";
 	const clicks = new Map<string, number>();
 
+	function clearMapTransient() {
+		activeMapKey.value = "";
+		sceneHoveredKey.value = "";
+		mapTimeline.value = null;
+		activeCue = null;
+	}
+
+	const activeMapPoints = computed(() =>
+		scenePoints.value.filter(p => p.group === group.value?.id && p.tool === tool.value),
+	);
+
+	function mapTiming(animation: string) {
+		return datingMapTiming(sceneId.value ?? "", activeMapPoints.value, ui.playbackVariant, animation, activeMapKey.value);
+	}
+
+	function syncMapTimeline() {
+		if (!player || !enabled.value || !reaction) {
+			if (mapTimeline.value) mapTimeline.value = null;
+			return;
+		}
+		if (player.animationState.getCurrent(1) !== reaction) {
+			if (mapTimeline.value) mapTimeline.value = null;
+			return;
+		}
+		const timing = mapTiming(reaction.animation.name);
+		if (!timing) {
+			if (mapTimeline.value) mapTimeline.value = null;
+			return;
+		}
+		const duration = reaction.animation.duration;
+		const time = Math.max(0, Math.min(duration, reaction.getAnimationTime()));
+		const prev = mapTimeline.value;
+		if (
+			!prev ||
+			prev.trigger !== timing.trigger ||
+			prev.start !== timing.start ||
+			prev.end !== timing.end ||
+			prev.duration !== duration ||
+			Math.abs(prev.time - time) >= 0.005
+		) {
+			mapTimeline.value = { ...timing, time, duration };
+		}
+	}
+
+	function syncAudio() {
+		if (isPaused || !enabled.value || !player || !activeCue) return;
+		const cue = activeCue;
+		const entry = cue.track === 0 ? transition : reaction;
+		if (!entry || player.animationState.getCurrent(cue.track) !== entry) return;
+		const duration = entry.animation?.duration ?? 0;
+		if (entry.getAnimationTime() >= duration - 0.01) return;
+		audio.play(
+			cue.point,
+			cue.action,
+			cue.index,
+			cue.animation,
+			() =>
+				isPaused ||
+				!enabled.value ||
+				!player ||
+				player.animationState.getCurrent(cue.track) !== entry
+					? null
+					: entry.getAnimationTime(),
+		);
+	}
+
+	function triggerAudio(
+		track: 0 | 1,
+		point: DatingPoint,
+		action: DatingAudioAction,
+		index = 0,
+		animation = "",
+	) {
+		activeCue = { track, point, action, index, animation };
+		audio.play(point, action, index, animation);
+	}
+
+	function setPaused(paused: boolean) {
+		isPaused = paused;
+		if (paused) {
+			audio.stop();
+		} else if (enabled.value && player && !audio.isActive()) {
+			syncAudio();
+		}
+	}
+
 	function reset() {
 		audio.stop();
+		clearMapTransient();
 		if (dragPositions.size && player) {
 			dragPositions.clear();
 			player.skeleton.setToSetupPose();
@@ -153,6 +263,7 @@ export function useDatingInteractions(
 			updateSpinePose(player.skeleton);
 		}
 		markers.value = [];
+		if (visibleMapKeys.value.size) visibleMapKeys.value = new Set();
 		pointer = null;
 		markerPress = null;
 		ripples.clear();
@@ -270,6 +381,9 @@ export function useDatingInteractions(
 			: null;
 		sceneId.value = id;
 		currentDating = scene;
+		scenePoints.value =
+			scene?.points.filter(isDatingMapPoint) ?? [];
+		hoveredMapKey.value = "";
 
 		audio.load(scene?.audio);
 		isDating.value = id !== null;
@@ -298,6 +412,7 @@ export function useDatingInteractions(
 			(point) =>
 				point.group === group.value!.id &&
 				point.tool === tool.value &&
+				!(point.sourceActionType === 2 && !point.drag) &&
 				(!exclusive || exclusive.hidden.points.includes(point.key)) &&
 				(!currentDating?.points.some((p) =>
 					p.hidden.points.includes(point.key),
@@ -331,6 +446,7 @@ export function useDatingInteractions(
 
 		hidden.clear();
 		clicks.clear();
+		clearMapTransient();
 
 		group.value = next;
 		gauge.value = next.gauge.StartScore;
@@ -439,13 +555,19 @@ export function useDatingInteractions(
 					point.animations.some((name) => resolveAnim(name) === animation),
 			);
 		// The opening and child animations leave the regular hit regions offscreen.
-		if (isGroupReaction) playReaction(end);
+		if (isGroupReaction) {
+			playReaction(end);
+			triggerAudio(1, parent, "end", 0, end);
+		}
 	}
 
 	function cancelHold(release = true, stopAudio = true) {
 		const current = hold;
 		hold = null;
-		if (current && stopAudio) audio.stop();
+		if (current && stopAudio) {
+			audio.stop();
+			if (activeCue?.track === 1) activeCue = null;
+		}
 
 		if (current && player) {
 			const parent = currentDating?.points.find((p) =>
@@ -472,7 +594,9 @@ export function useDatingInteractions(
 
 		const point = hold.point;
 		const destination = hold.destination;
-		const animation = (success ? point.hold.success : point.hold.fail)[destination];
+		const animation = (success ? point.hold.success : point.hold.fail)[
+			destination
+		];
 
 		// An early release with no hold reaction can finish playing the original tap.
 		cancelHold(true, success || point.drag || hold.loopStarted || !!animation);
@@ -486,7 +610,7 @@ export function useDatingInteractions(
 		} else {
 			if (animation) {
 				playReaction(animation);
-				audio.play(point, success ? "success" : "fail", destination);
+				triggerAudio(1, point, success ? "success" : "fail", destination, animation);
 			}
 
 			if (point.gauge.IsOn)
@@ -535,16 +659,18 @@ export function useDatingInteractions(
 
 	function playReaction(animation: string) {
 		const resolved = resolveAnim(animation);
-		if (!player?.skeleton.data.findAnimation(resolved)) return;
+		if (!resolved || !player?.skeleton.data.findAnimation(resolved)) return;
 
 		const state = player!.animationState;
 
 		state.clearTrack(1);
+		if (activeCue?.track === 1) activeCue = null;
 		player!.skeleton.setToSetupPose();
 		reaction = state.setAnimation(1, resolved, false);
 		reaction.mixDuration = 0;
 		state.apply(player!.skeleton);
 		updateSpinePose(player!.skeleton);
+		syncMapTimeline();
 	}
 
 	function pointerDown(event: PointerEvent) {
@@ -574,6 +700,7 @@ export function useDatingInteractions(
 				continue;
 
 			pointer = event;
+			activeMapKey.value = point.key;
 			const marker = markers.value.find(
 				(entry) => entry.key === point.key,
 			);
@@ -648,8 +775,9 @@ export function useDatingInteractions(
 				) {
 					changeGroup(point);
 				} else {
-					playReaction(point.animations[index]);
-					audio.play(point, "click", index);
+					const anim = point.animations[index] ?? "";
+					playReaction(anim);
+					triggerAudio(1, point, "click", index, anim);
 				}
 
 				if (point.gauge.IsOn && point.gauge.Scores.length) {
@@ -707,8 +835,9 @@ export function useDatingInteractions(
 			)
 				return true;
 			drag.started = true;
-			playReaction(drag.point.animations[0]);
-			audio.play(drag.point, "click", 0);
+			const anim = drag.point.animations[0] ?? "";
+			playReaction(anim);
+			triggerAudio(1, drag.point, "click", 0, anim);
 			// The published dating23 prefab includes this tool14 drag point but
 			// its destination RectTransforms are not present in the exported scene
 			// data. Treat the deliberate drag gesture itself as the transition so
@@ -823,8 +952,9 @@ export function useDatingInteractions(
 		const current = drag;
 		cancelDrag();
 		if (current.started && !switching) {
-			playReaction(current.point.animations[1]);
-			audio.play(current.point, "click", 1);
+			const anim = current.point.animations[1] ?? "";
+			playReaction(anim);
+			triggerAudio(1, current.point, "click", 1, anim);
 		}
 		return true;
 	}
@@ -833,6 +963,7 @@ export function useDatingInteractions(
 		if (!player || !enabled.value) return;
 		elapsed += delta;
 		refreshGroup();
+		syncMapTimeline();
 		for (const [key, until] of hidden)
 			if (until <= elapsed) {
 				hidden.delete(key);
@@ -1036,7 +1167,8 @@ export function useDatingInteractions(
 		);
 		if (!trigger) return;
 		const onMotion = playSound
-			? () => audio.play(point, "motion", destination)
+			? () =>
+					triggerAudio(0, point, "motion", destination, trigger.motion)
 			: undefined;
 		if (trigger.type === "group") {
 			return startGroup(trigger.group, trigger.motion, false, onMotion);
@@ -1080,6 +1212,7 @@ export function useDatingInteractions(
 			dragPositions.clear();
 			cancelDrag();
 			cancelHold();
+			clearMapTransient();
 			clicks.clear();
 			hidden.clear();
 			player.animationState.clearTrack(1);
@@ -1113,6 +1246,12 @@ export function useDatingInteractions(
 						false,
 					);
 					transition.mixDuration = 0;
+					const introPoint = currentDating?.points.find(
+						(entry) => entry.group === next.id && entry.id === 0,
+					);
+					if (introPoint) {
+						triggerAudio(0, introPoint, "motion", 0, resolvedSwitch);
+					}
 					const idle = player.animationState.addAnimation(
 						0,
 						resolvedIdle,
@@ -1123,6 +1262,7 @@ export function useDatingInteractions(
 					idle.listener = {
 						start: () => {
 							transition = null;
+							if (activeCue?.track === 0) activeCue = null;
 							onAnimation(resolvedIdle);
 						},
 					};
@@ -1214,6 +1354,8 @@ export function useDatingInteractions(
 	function updateMarkers(origin: DOMRect) {
 		if (!player || !enabled.value) {
 			if (markers.value.length) markers.value = [];
+			if (visibleMapKeys.value.size) visibleMapKeys.value = new Set();
+			if (sceneHoveredKey.value) sceneHoveredKey.value = "";
 			return;
 		}
 		const canvas = player.canvas.getBoundingClientRect();
@@ -1226,8 +1368,27 @@ export function useDatingInteractions(
 			: transition || switching
 				? []
 				: (points() ?? []);
-		markers.value = visiblePoints.map((point) => {
+		const nextMarkers: typeof markers.value = [];
+		const nextVisible = new Set<string>();
+		let nextHovered = "";
+		for (const point of visiblePoints) {
 			const bone = player!.skeleton.findBone(point.bone);
+			if (!bone) continue;
+			const centerLocal = point.corners.reduce(
+				(acc, corner) => ({
+					x: acc.x + corner[0] / point.corners.length,
+					y: acc.y + corner[1] / point.corners.length,
+				}),
+				{ x: 0, y: 0 },
+			);
+			const worldCenter = bone.localToWorld(centerLocal);
+			if (
+				Math.abs(worldCenter.x) >= 4000 ||
+				Math.abs(worldCenter.y) >= 4000
+			) {
+				continue;
+			}
+			nextVisible.add(point.key);
 			const local = world
 				? bone.worldToLocal({ x: world.x, y: world.y })
 				: null;
@@ -1256,7 +1417,10 @@ export function useDatingInteractions(
 							pointer.clientX - screenX,
 							pointer.clientY - screenY,
 						) <= (point.drag ? 22 : 14)));
-			if (!cursor && hovered) cursor = point.drag ? "grab" : "pointer";
+			if (hovered) {
+				if (!nextHovered) nextHovered = point.key;
+				if (!cursor) cursor = point.drag ? "grab" : "pointer";
+			}
 			const press = markerPress?.key === point.key ? markerPress : null;
 			const dragging = !!press?.drag && press.down;
 			const pulses = (ripples.get(point.key) ?? []).filter(
@@ -1298,7 +1462,7 @@ export function useDatingInteractions(
 					},
 				];
 			});
-			return {
+			nextMarkers.push({
 				key: point.key,
 				x: dragging ? press.x : center.x,
 				y: dragging ? press.y : center.y,
@@ -1321,11 +1485,158 @@ export function useDatingInteractions(
 				box,
 				zoneBox,
 				destinations,
-			};
-		});
+			});
+		}
+		markers.value = nextMarkers;
+		if (
+			nextVisible.size !== visibleMapKeys.value.size ||
+			[...nextVisible].some((key) => !visibleMapKeys.value.has(key))
+		) {
+			visibleMapKeys.value = nextVisible;
+		}
+		if (sceneHoveredKey.value !== nextHovered) {
+			sceneHoveredKey.value = nextHovered;
+		}
 		player.canvas.style.cursor =
 			markerPress?.drag && markerPress.down ? "grabbing" : cursor;
 	}
+
+	async function locateMapPoint(key: string) {
+		if (!player || !enabled.value || switching || transition) return;
+		const point = currentDating?.points.find(
+			(entry) => entry.key === key && isDatingMapPoint(entry),
+		);
+		if (!point) return;
+
+		if (group.value?.id !== point.group) {
+			await selectGroup(point.group);
+			if (!enabled.value || !player || group.value?.id !== point.group) return;
+		}
+		if (tool.value !== point.tool) {
+			selectTool(point.tool);
+			if (tool.value !== point.tool) return;
+		}
+
+		activeMapKey.value = point.key;
+
+		if (visibleMapKeys.value.has(point.key)) {
+			ripples.set(point.key, [
+				...(ripples.get(point.key) ?? []),
+				performance.now(),
+			]);
+			return;
+		}
+
+		const scene = sceneId.value ?? "";
+		const location = datingMapLocation(scene, point, activeMapPoints.value, ui.playbackVariant);
+		if (!location) return;
+
+		const resolved = resolveAnim(location.name);
+		const definition = player.skeleton.data.findAnimation(resolved);
+		if (!definition || (scene !== DATING24_ID && (resolved !== location.animation || location.time > definition.duration))) return;
+
+		audio.stop();
+		cancelHold();
+		cancelDrag();
+		dragPositions.clear();
+		hidden.clear();
+		clicks.clear();
+		clearMapTransient();
+		activeMapKey.value = point.key;
+		onPauseRequest(true);
+
+		const state = player.animationState;
+		state.clearTrack(1);
+		const idle = state.getCurrent(0);
+		if (idle && scene !== DATING24_ID) idle.trackTime = 0;
+		player.skeleton.setToSetupPose();
+		reaction = state.setAnimation(1, resolved, false);
+		reaction.mixDuration = 0;
+
+		const targetTime = Math.max(
+			0,
+			Math.min(location.time, reaction.animation.duration),
+		);
+		reaction.trackTime = targetTime;
+		reaction.trackLast = targetTime;
+		reaction.nextTrackLast = targetTime;
+		reaction.animationLast = targetTime;
+		state.apply(player.skeleton);
+		updateSpinePose(player.skeleton);
+
+		const owner = location.parent;
+		const { action, index } = location;
+		activeCue = {
+			track: 1,
+			point: owner,
+			action,
+			index,
+			animation: resolved,
+		};
+
+		if (owner.hidden.points.length) {
+			const remaining = Math.max(0, reaction.animation.duration - targetTime);
+			for (const hiddenKey of owner.hidden.points) {
+				hidden.set(hiddenKey, elapsed + remaining + owner.hidden.duration);
+			}
+		}
+
+		syncMapTimeline();
+		ripples.set(point.key, [
+			...(ripples.get(point.key) ?? []),
+			performance.now(),
+		]);
+	}
+
+	function seekMapTimeline(time: number) {
+		if (
+			!player ||
+			!enabled.value ||
+			!reaction ||
+			!mapTiming(reaction.animation.name)
+		) {
+			return;
+		}
+		onPauseRequest(true);
+		audio.stop();
+		const targetTime = Math.max(0, Math.min(reaction.animation.duration, time));
+		reaction.trackTime = targetTime;
+		reaction.trackLast = targetTime;
+		reaction.nextTrackLast = targetTime;
+		reaction.animationLast = targetTime;
+		reaction.mixingFrom = null;
+		player.skeleton.setToSetupPose();
+		player.animationState.apply(player.skeleton);
+		updateSpinePose(player.skeleton);
+		syncMapTimeline();
+	}
+
+	function toggleMapTimelinePause() {
+		if (
+			!player ||
+			!enabled.value ||
+			!reaction ||
+			!mapTiming(reaction.animation.name)
+		) {
+			return;
+		}
+		if (
+			isPaused &&
+			reaction.getAnimationTime() >= reaction.animation.duration - 0.01
+		) {
+			seekMapTimeline(0);
+			onPauseRequest(false);
+		} else {
+			onPauseRequest(!isPaused);
+		}
+	}
+
+	watch(
+		() => [ui.datingAudio, ui.standingVoiceLanguage] as const,
+		([enabledAudio]) => {
+			if (enabledAudio && !isPaused) syncAudio();
+		},
+	);
 
 	watch(
 		() => ui.playbackVariant,
@@ -1347,6 +1658,16 @@ export function useDatingInteractions(
 		selectGroup,
 		isDating,
 		sceneId,
+		scenePoints,
+		activeMapKey,
+		hoveredMapKey,
+		sceneHoveredKey,
+		visibleMapKeys,
+		mapTimeline,
+		locateMapPoint,
+		seekMapTimeline,
+		toggleMapTimelinePause,
+		setPaused,
 		available,
 		enabled,
 		showPoints,

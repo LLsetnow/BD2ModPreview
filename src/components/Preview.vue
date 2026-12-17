@@ -3,7 +3,7 @@
   lang="ts"
 >
 import { useI18n } from "vue-i18n"
-import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, Scan, Camera, Flame, GripVertical, PanelRightClose, PanelBottomClose, Play, Pause, Repeat, Volume2, VolumeX, Hand, Eye, EyeOff, Check, Circle, LoaderCircle, Clapperboard, Images, ChevronDown, ChevronRight, FolderOpen, Focus, Image, Layers, Maximize, Palette, Shirt, Pencil, Plus, RotateCcw, SkipBack, Trash2, X } from "@lucide/vue"
+import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, ListTree, Scan, Camera, Flame, GripVertical, PanelRightClose, PanelBottomClose, Play, Pause, Repeat, Volume2, VolumeX, Hand, Eye, EyeOff, Check, Circle, LoaderCircle, Clapperboard, Images, ChevronDown, ChevronRight, FolderOpen, Focus, Image, Layers, Maximize, Palette, Shirt, Pencil, Plus, RotateCcw, SkipBack, Trash2, X } from "@lucide/vue"
 import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue"
 import { onClickOutside } from "@vueuse/core"
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue"
@@ -11,6 +11,7 @@ import { isMac } from "../utils/platform"
 
 import { usePreviewDrag } from "../composables/usePreviewDrag"
 import { usePreview } from "../composables/usePreview"
+import DatingMapPanel from "./DatingMapPanel.vue"
 import SequenceEditor from "./modals/SequenceEditor.vue"
 import type { AnimationSequence, AudioAsset } from "../types/spine"
 import { useModManagerStore } from "../stores/modManager"
@@ -88,6 +89,16 @@ const {
   datingGauge,
   datingGaugeRange,
   isDating,
+  datingSceneId,
+  datingScenePoints,
+  datingMapActiveKey,
+  datingMapHoveredKey,
+  datingSceneHoveredKey,
+  datingVisibleMapKeys,
+  datingMapTimeline,
+  locateDatingMapPoint,
+  seekDatingMapTimeline,
+  toggleDatingMapTimelinePause,
   datingAvailable,
   datingEnabled,
   showDatingPoints,
@@ -180,6 +191,37 @@ const animationPopover = ref<HTMLElement | null>(null)
 const datingToolsOpen = ref(false)
 const datingToolsButton = ref<HTMLElement | null>(null)
 const datingToolsPopover = ref<HTMLElement | null>(null)
+const datingMapOpen = ref(false)
+const canShowDatingMap = computed(() => !!datingSceneId.value && datingAvailable.value && datingScenePoints.value.length > 0)
+const datingMapPoints = computed(() => {
+  const groupId = datingGroup.value?.id
+  if (groupId == null) return []
+  return datingScenePoints.value.filter(
+    (point) => point.group === groupId && point.tool === datingTool.value,
+  )
+})
+
+function toggleDatingMap() {
+  if (!canShowDatingMap.value) return
+  if (!datingMapOpen.value) {
+    if (!datingEnabled.value) {
+      stopSequence()
+      datingEnabled.value = true
+    }
+    showDatingPoints.value = true
+    datingMapOpen.value = true
+  } else {
+    datingMapOpen.value = false
+    datingMapHoveredKey.value = ""
+  }
+}
+
+watch([datingEnabled, canShowDatingMap, datingSceneId], ([enabled, supported, scene], [, , previousScene]) => {
+  if (!enabled || !supported || scene !== previousScene) {
+    datingMapOpen.value = false
+    datingMapHoveredKey.value = ""
+  }
+})
 
 const syncGroup = computed({
   get: () => previewerStore.getPreview(props.previewId)?.syncGroup ?? 0,
@@ -667,65 +709,98 @@ const poseErrorMessage = computed(() => {
       </template>
     </div>
     <div v-show="source && !error" class="preview-stage">
-      <div ref="player-container" :id="`player-container-${props.previewId}`" tabindex="0" class="player-container"
-        :title="standingAvailable && uiStore.standingInteractions ? t('standingInteraction.hint') : undefined"
-        @contextmenu.prevent="openContext" @pointerdown.capture="playerContainer?.focus()" @keydown="onPreviewKeydown"
-        @keydown.shift.f10.prevent="openContext" />
-      <div v-if="source && isLoading && !error" role="status" class="load-steps">
-        <ul>
-          <li v-for="step in loadSteps" :key="step.key" :class="`load-step-${step.state}`">
-            <Check v-if="step.state === 'done'" :size="14" />
-            <X v-else-if="step.state === 'error'" :size="14" />
-            <LoaderCircle v-else-if="step.state === 'loading'" :size="14" class="load-step-spin" />
-            <Circle v-else :size="14" />
-            <span>{{ step.key === 'textures'
-            ? (step.total ? t('preview.loadSteps.textureCount', { loaded: step.loaded, total: step.total }) :
-              t('preview.loadSteps.textures'))
-            : step.name }}</span>
-          </li>
-        </ul>
-      </div>
-      <TransitionGroup v-if="datingEnabled && !isLoading" name="dating-point-fade" tag="div" class="dating-markers"
-        aria-hidden="true">
-        <div v-for="marker in datingMarkers" :key="marker.key" class="dating-point-layer"
-          :style="{ color: marker.drag ? uiStore.datingPointStyle.dragColor : uiStore.datingPointStyle.clickColor }">
-          <div v-if="showDatingAreas" class="dating-area" :style="marker.box" />
-          <div v-if="showDatingAreas && marker.zoneBox" class="dating-zone"
-            :style="marker.zoneBox" />
-          <template v-if="showDatingAreas">
-            <div v-for="(dest, index) in marker.destinations" :key="index" class="dating-destination"
-              :class="{ active: dest.active, ready: dest.ready }" :style="dest.box" />
-          </template>
-          <div v-if="showDatingPoints" class="dating-marker"
-            :class="{ pressed: marker.pressed, dragging: marker.dragging, hovered: marker.hovered }"
-            :style="{ left: `${marker.x}px`, top: `${marker.y}px` }">
-            <div class="dating-marker-motion" :style="{ transform: `translate(${marker.dx}px, ${marker.dy}px)` }">
-              <div class="dating-marker-scale" :style="{ transform: `scale(${uiStore.datingPointStyle.size / 100})` }">
-                <span class="dating-marker-ring" />
-                <span class="dating-marker-dot-position"><span :key="marker.pop" class="dating-marker-dot"
-                    :class="{ pop: !!marker.pop }" /></span>
-                <span v-for="time in marker.ripples" :key="time" class="dating-marker-ripple" />
-                <template v-if="marker.drag">
-                  <span v-for="rotation in [0, 90, 180, 270]" :key="rotation" class="dating-marker-arrow-axis"
-                    :style="{ transform: `rotate(${rotation}deg)` }">
-                    <span class="dating-marker-arrow-gap">
-                      <ChevronRight class="dating-marker-arrow" :size="18" :stroke-width="1.8" aria-hidden="true" />
+      <div class="preview-canvas-area">
+        <div ref="player-container" :id="`player-container-${props.previewId}`" tabindex="0" class="player-container"
+          :title="standingAvailable && uiStore.standingInteractions ? t('standingInteraction.hint') : undefined"
+          @contextmenu.prevent="openContext" @pointerdown.capture="playerContainer?.focus()" @keydown="onPreviewKeydown"
+          @keydown.shift.f10.prevent="openContext" />
+        <div v-if="source && isLoading && !error" role="status" class="load-steps">
+          <ul>
+            <li v-for="step in loadSteps" :key="step.key" :class="`load-step-${step.state}`">
+              <Check v-if="step.state === 'done'" :size="14" />
+              <X v-else-if="step.state === 'error'" :size="14" />
+              <LoaderCircle v-else-if="step.state === 'loading'" :size="14" class="load-step-spin" />
+              <Circle v-else :size="14" />
+              <span>{{ step.key === 'textures'
+              ? (step.total ? t('preview.loadSteps.textureCount', { loaded: step.loaded, total: step.total }) :
+                t('preview.loadSteps.textures'))
+              : step.name }}</span>
+            </li>
+          </ul>
+        </div>
+        <TransitionGroup v-if="datingEnabled && !isLoading" name="dating-point-fade" tag="div" class="dating-markers"
+          aria-hidden="true">
+          <div v-for="marker in datingMarkers" :key="marker.key" class="dating-point-layer"
+            :style="{ color: marker.drag ? uiStore.datingPointStyle.dragColor : uiStore.datingPointStyle.clickColor }">
+            <template v-if="showDatingAreas || (datingMapOpen && marker.destinations.length && (datingMapActiveKey === marker.key || datingMapHoveredKey === marker.key))">
+              <div v-if="showDatingAreas" class="dating-area" :style="marker.box" />
+              <div v-if="showDatingAreas && marker.zoneBox" class="dating-zone"
+                :style="marker.zoneBox" />
+              <div v-for="(dest, index) in marker.destinations" :key="index" class="dating-destination"
+                :class="{ active: dest.active, ready: dest.ready }" :style="dest.box" />
+            </template>
+            <div v-if="showDatingPoints || (datingMapOpen && (datingMapActiveKey === marker.key || datingMapHoveredKey === marker.key))" class="dating-marker"
+              :class="{
+                pressed: marker.pressed,
+                dragging: marker.dragging,
+                hovered: marker.hovered || (datingMapOpen && (datingMapActiveKey === marker.key || datingMapHoveredKey === marker.key)),
+                'map-active': datingMapOpen && (datingMapActiveKey === marker.key || datingMapHoveredKey === marker.key),
+              }"
+              :style="{ left: `${marker.x}px`, top: `${marker.y}px` }">
+              <div class="dating-marker-motion" :style="{ transform: `translate(${marker.dx}px, ${marker.dy}px)` }">
+                <div class="dating-marker-scale" :style="{ transform: `scale(${uiStore.datingPointStyle.size / 100})` }">
+                  <span class="dating-marker-ring" />
+                  <span class="dating-marker-dot-position"><span :key="marker.pop" class="dating-marker-dot"
+                      :class="{ pop: !!marker.pop }" /></span>
+                  <span v-for="time in marker.ripples" :key="time" class="dating-marker-ripple" />
+                  <template v-if="marker.drag">
+                    <span v-for="rotation in [0, 90, 180, 270]" :key="rotation" class="dating-marker-arrow-axis"
+                      :style="{ transform: `rotate(${rotation}deg)` }">
+                      <span class="dating-marker-arrow-gap">
+                        <ChevronRight class="dating-marker-arrow" :size="18" :stroke-width="1.8" aria-hidden="true" />
+                      </span>
                     </span>
-                  </span>
-                </template>
+                  </template>
+                </div>
               </div>
             </div>
           </div>
+        </TransitionGroup>
+        <div v-if="datingPoseLoadFailed && datingPoseError" :key="datingPoseError.attempt" class="dating-pose-error"
+          role="alert">
+          <component :is="errorIcon(datingPoseError.issue.cause)" :size="16" class="error-icon" aria-hidden="true" />
+          <span>{{ poseErrorMessage }}</span>
+          <button type="button" :aria-label="t('preview.close')" @click="datingPoseLoadFailed = false">
+            <X :size="16" />
+          </button>
         </div>
-      </TransitionGroup>
-      <div v-if="datingPoseLoadFailed && datingPoseError" :key="datingPoseError.attempt" class="dating-pose-error"
-        role="alert">
-        <component :is="errorIcon(datingPoseError.issue.cause)" :size="16" class="error-icon" aria-hidden="true" />
-        <span>{{ poseErrorMessage }}</span>
-        <button type="button" :aria-label="t('preview.close')" @click="datingPoseLoadFailed = false">
-          <X :size="16" />
-        </button>
       </div>
+      <DatingMapPanel
+        v-if="datingMapOpen && datingEnabled && canShowDatingMap"
+        :points="datingMapPoints"
+        :scene-id="datingSceneId ?? ''"
+        :variant="uiStore.playbackVariant"
+        :groups="datingGroups"
+        :active-group-id="datingGroup?.id"
+        :tools="datingTools"
+        :active-tool="datingTool"
+        :active-key="datingMapActiveKey"
+        :hovered-key="datingSceneHoveredKey"
+        :visible-keys="datingVisibleMapKeys"
+        :timeline="datingMapTimeline"
+        :paused="paused"
+        :voice-language="uiStore.standingVoiceLanguage"
+        :audio-enabled="uiStore.datingAudio"
+        @locate="locateDatingMapPoint"
+        @hover="datingMapHoveredKey = $event"
+        @select-group="selectDatingGroup"
+        @select-tool="selectDatingTool"
+        @seek="seekDatingMapTimeline"
+        @pause="toggleDatingMapTimelinePause"
+        @close="datingMapOpen = false; datingMapHoveredKey = ''"
+        @audio="uiStore.datingAudio = !uiStore.datingAudio"
+        @language="uiStore.standingVoiceLanguage = $event"
+      />
     </div>
     <div v-if="datingEnabled && datingGaugeRange" class="dating-gauge" :aria-label="t('preview.datingGauge')">
       <span>{{ datingGaugeRange.y }}</span>
@@ -789,6 +864,11 @@ const poseErrorMessage = computed(() => {
             @mouseenter="submenu = null" @click="showDatingAreas = !showDatingAreas; closeContext()">
             <Eye :size="16" /><span>{{ t('preview.showInteractionAreas') }}</span>
             <Check v-if="showDatingAreas" :size="16" />
+          </button>
+          <button v-if="canShowDatingMap" type="button" role="menuitemcheckbox" :aria-checked="datingMapOpen"
+            @mouseenter="submenu = null" @click="toggleDatingMap(); closeContext()">
+            <ListTree :size="16" /><span>{{ t('datingMap.title') }}</span>
+            <Check v-if="datingMapOpen" :size="16" />
           </button>
           <template v-if="datingEnabled && datingTools.length > 1">
             <div class="context-separator" />
@@ -941,6 +1021,12 @@ const poseErrorMessage = computed(() => {
         :title="t(datingAvailable ? 'preview.datingInteractions' : 'preview.datingSceneUnavailable')"
         @click="datingAvailable && (stopSequence(), datingEnabled = !datingEnabled)">
         <Hand :size="16" aria-hidden="true" /><span class="playback-label">{{ t('preview.datingInteractions') }}</span>
+      </button>
+      <button v-if="canShowDatingMap" type="button" :aria-pressed="datingMapOpen"
+        class="dating-interactions-button" :aria-label="t('datingMap.title')"
+        :title="t('datingMap.title')" data-dating-map-toggle
+        @click="toggleDatingMap">
+        <ListTree :size="16" aria-hidden="true" /><span class="playback-label">{{ t('datingMap.title') }}</span>
       </button>
       <button v-if="minigameAvailable" type="button" :aria-pressed="minigameEnabled" class="dating-interactions-button"
         :aria-label="t('preview.minigameInteractions')" :title="t('preview.minigameInteractions')"
@@ -1575,6 +1661,7 @@ const poseErrorMessage = computed(() => {
 
 .player-container {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   width: 100%;
   overflow: hidden;
@@ -2214,6 +2301,29 @@ const poseErrorMessage = computed(() => {
   overflow: hidden;
 }
 
+.preview-canvas-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@container (max-width: 460px) {
+  .preview-stage {
+    flex-direction: column;
+  }
+
+  .preview-stage :deep(.dating-map) {
+    width: 100%;
+    max-width: none;
+    max-height: 46%;
+    border-left: 0;
+    border-top: 1px solid var(--border-default);
+  }
+}
+
 .dating-markers {
   position: absolute;
   inset: 0;
@@ -2348,6 +2458,12 @@ const poseErrorMessage = computed(() => {
   transform: translate(-50%, -50%) scale(.8);
   border-color: inherit;
   box-shadow: 0 0 12px 3px color-mix(in srgb, currentColor 80%, transparent), inset 0 0 8px color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.dating-marker.map-active .dating-marker-ring {
+  transform: translate(-50%, -50%) scale(1.24);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 .dating-marker.dragging .dating-marker-ring {

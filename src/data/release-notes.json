@@ -1,5 +1,9 @@
 [
   {
+    "tag_name": "v1.0.17",
+    "body_html": "<h2>约会互动图谱</h2><ul><li>24 个约会场景可打开互动图谱，按阶段与工具查看点位。已确认的位置有简中、英文、日文、韩文名称。</li><li>细分大腿、小腿和脚，按角色自身区分左右。共用位置仅显示一次位置名称，各动作保留。</li><li>修复没有配置动画片段的拖拽步骤误报错。部分触点仍未确认具体部位，保留编号。</li></ul>"
+  },
+  {
     "tag_name": "v1.0.14",
     "body_html": "<h2>更新内容</h2>\n<ul>\n<li>Preview 可以独立运行并缓存美术资源。未配置共享素材库时，按需下载的素材会保存到程序目录下的 <code>Brown-Dust-2-Asset</code>。已配置共享素材库时，Preview 优先使用共享目录。</li>\n<li>修复部分约会姿势工具无法触发、约会语音加载失败，以及互动结束时姿势未正确切换的问题。</li>\n</ul>\n<h2>Windows x64 下载</h2>\n<ul>\n<li><code>BD2ModPreview.exe</code> 为便携版，可直接运行。</li>\n<li><code>BD2ModPreview_1.0.14_x64-setup.exe</code> 和 <code>BD2ModPreview_1.0.14_x64_en-US.msi</code> 为安装版。</li>\n</ul>"
   },
