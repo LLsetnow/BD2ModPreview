@@ -43,7 +43,10 @@ export const useModManagerStore = defineStore("modManager", () => {
   }
 
   async function initialize() {
-    await assetLibrary.initialize()
+    let resolveFirstState: (() => void) | null = null;
+    const firstState = new Promise<void>(resolve => {
+      resolveFirstState = resolve;
+    });
     listeners.push(await listen<ManagerState>("bd2mm::state", ({ payload }) => {
       mods.value = payload.mods;
       const directory = payload.assetLibraryDirectory?.trim() ?? ''
@@ -51,12 +54,23 @@ export const useModManagerStore = defineStore("modManager", () => {
         assetLibrary.rootDirectory = directory
       }
       connected.value = true;
+      resolveFirstState?.();
+      resolveFirstState = null;
     }));
     listeners.push(await listen("bd2mm::disconnected", () => {
       connected.value = false;
+      resolveFirstState?.();
+      resolveFirstState = null;
     }));
     window.addEventListener("focus", connect);
-    await connect();
+    // connect_to_bd2mm stays open for the lifetime of the pipe, so do not await it directly.
+    const connectDone = connect();
+    await Promise.race([
+      firstState,
+      connectDone,
+      new Promise<void>(resolve => setTimeout(resolve, 500)),
+    ]);
+    await assetLibrary.initialize();
   }
 
   function dispose() {

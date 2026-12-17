@@ -104,22 +104,30 @@ const filteredCharacters = computed(() => {
 	}
 
 	if (sortValue.value === 'oldest') {
-		filtered.sort((a, b) => {
-			const aDate = a.release_date ? new Date(a.release_date) : new Date('9999-12-31')
-			const bDate = b.release_date ? new Date(b.release_date) : new Date('9999-12-31')
-			return aDate.getTime() - bDate.getTime()
-		})
+		if (typeSelected.value === 'dating') {
+			filtered.sort((a, b) => (Number(a.dating_id) || 0) - (Number(b.dating_id) || 0))
+		} else {
+			filtered.sort((a, b) => {
+				const aDate = a.release_date ? new Date(a.release_date) : new Date('9999-12-31')
+				const bDate = b.release_date ? new Date(b.release_date) : new Date('9999-12-31')
+				return aDate.getTime() - bDate.getTime()
+			})
+		}
 	} else if (sortValue.value === 'newest') {
-		filtered.sort((a, b) => {
-			const aDate = a.release_date ? new Date(a.release_date) : new Date('1900-01-01')
-			const bDate = b.release_date ? new Date(b.release_date) : new Date('1900-01-01')
+		if (typeSelected.value === 'dating') {
+			filtered.sort((a, b) => (Number(b.dating_id) || 0) - (Number(a.dating_id) || 0))
+		} else {
+			filtered.sort((a, b) => {
+				const aDate = a.release_date ? new Date(a.release_date) : new Date('1900-01-01')
+				const bDate = b.release_date ? new Date(b.release_date) : new Date('1900-01-01')
 
-			// if release_date is "UNRELEASED", put on top
-			if (a.release_date === 'UNRELEASED') return -1
-			if (b.release_date === 'UNRELEASED') return 1
+				// if release_date is "UNRELEASED", put on top
+				if (a.release_date === 'UNRELEASED') return -1
+				if (b.release_date === 'UNRELEASED') return 1
 
-			return bDate.getTime() - aDate.getTime()
-		})
+				return bDate.getTime() - aDate.getTime()
+			})
+		}
 	} else if (sortValue.value === 'a-z') {
 		filtered.sort((a, b) => charactersStore.getLocalizedName(a.character_name).localeCompare(charactersStore.getLocalizedName(b.character_name)))
 	} else if (sortValue.value === 'z-a') {
