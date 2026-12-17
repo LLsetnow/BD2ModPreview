@@ -11,7 +11,7 @@ CostumeDesignTable.IllustName           → 立绘图片资源名
 CostumeDesignConceptInfoTable.CostumeBgResoureceName → 背景资源名
 ```
 
-`Resourece` 是游戏字段原有的拼写。该快照包含 207 套设计、207 个骨骼名，以及 72 张不同的背景；全部背景 PNG 均已在本地素材库核对存在。映射文件的 `source` 保存表名、字段和源数据库、程序集的 SHA256。
+`Resourece` 是游戏字段原有的拼写。该快照包含 215 套设计、215 个骨骼名，以及 72 张不同的背景；全部背景 PNG 均已在本地素材库核对存在。映射文件的 `source` 保存表名、字段和源数据库、程序集的 SHA256。
 
 | 设计 ID | PrefabName | IllustName | 背景 |
 | --- | --- | --- | --- |
