@@ -172,7 +172,7 @@ function save() {
 .sequence-panel {
   width: 650px;
   max-width: 100%;
-  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   overflow-y: auto;
   padding: 16px;
   border: 1px solid var(--border-default);
@@ -377,6 +377,7 @@ footer {
 
   .sequence-panel {
     padding: 12px;
+    max-height: calc(100dvh - 16px);
   }
 
   .columns,

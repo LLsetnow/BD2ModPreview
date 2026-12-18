@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { readonly, ref, watch } from 'vue'
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { libraryAssetUrl } from '../utils/assetLibraryUrls'
+import { isDesktopApp } from '../utils/platform'
 
 export const useAssetLibraryStore = defineStore('assetLibrary', () => {
   const rootDirectory = ref<string | null>(null)
@@ -10,6 +11,7 @@ export const useAssetLibraryStore = defineStore('assetLibrary', () => {
   let ready: Promise<void> = Promise.resolve()
   let generation = 0
   watch(rootDirectory, directory => {
+    if (!isDesktopApp) return
     const request = ++generation
     ready = invoke<string>('set_asset_library_root', { directory: directory ?? '' }).then(root => {
       if (request !== generation) return
@@ -21,10 +23,19 @@ export const useAssetLibraryStore = defineStore('assetLibrary', () => {
   }, { flush: 'sync' })
 
   function url(remote: string) {
-    if (!activeRoot.value) return remote
+    if (!isDesktopApp && import.meta.env.DEV && import.meta.env.VITE_LOCAL_ASSETS) {
+      const prefix = 'https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/'
+      if (remote.startsWith(prefix) && /^(spine(-4\.2)?|audio\/dating)\//.test(remote.slice(prefix.length))) {
+        return location.origin + '/__bd2/' + remote.slice(prefix.length)
+      }
+    }
+    if (!isDesktopApp || !activeRoot.value) return remote
     return libraryAssetUrl(convertFileSrc('', 'bd2library'), activeRoot.value, remote)
   }
   function localUrl(relative: string) {
+    if (!isDesktopApp || !activeRoot.value) {
+      return url('https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/' + relative)
+    }
     return libraryAssetUrl(convertFileSrc('', 'bd2library'), activeRoot.value, 'https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/' + relative)
   }
   function initialize() {

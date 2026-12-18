@@ -6,7 +6,8 @@ import { useI18n } from "vue-i18n"
 import { isMac } from "../../utils/platform"
 import { getVersion } from "@tauri-apps/api/app"
 import { openReleaseLink, useReleaseNotes } from "../../composables/useReleaseNotes"
-import { openUrl } from "@tauri-apps/plugin-opener"
+import { openUrl as desktopOpen } from "@tauri-apps/plugin-opener"
+import { isDesktopApp } from "../../utils/platform"
 import { X, Info } from "@lucide/vue"
 import {
     Dialog,
@@ -27,6 +28,7 @@ defineEmits<{
 
 const { t } = useI18n()
 
+async function openUrl(url: string) { if (isDesktopApp) await desktopOpen(url); else window.open(url, "_blank", "noopener,noreferrer") }
 const releaseNotes = useReleaseNotes(() => props.show, getVersion)
 
 function openNoteLink(event: MouseEvent) {
@@ -173,7 +175,7 @@ function openNoteLink(event: MouseEvent) {
     flex-direction: column;
     width: 100%;
     max-width: 896px;
-    max-height: 90vh;
+    max-height: 90dvh;
     overflow: hidden;
     background: var(--surface-dialog);
     border: 1px solid var(--border-default);
@@ -378,7 +380,7 @@ function openNoteLink(event: MouseEvent) {
     }
 
     .updates-panel {
-        max-height: 95vh;
+        max-height: 95dvh;
     }
 
     .updates-header,

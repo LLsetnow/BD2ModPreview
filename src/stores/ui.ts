@@ -5,6 +5,7 @@ import { ref, readonly, watch } from 'vue'
 import { getVersion } from '@tauri-apps/api/app';
 import { useI18n } from 'vue-i18n';
 import { invoke } from '@tauri-apps/api/core';
+import { isDesktopApp } from '../utils/platform'
 import type { PlaybackVariant } from '../utils/animationVariant';
 
 export const useUIStore = defineStore('ui', () => {
@@ -27,6 +28,7 @@ export const useUIStore = defineStore('ui', () => {
 
   async function loadLanguage() {
     if (localStorage.getItem('APP_LANGUAGE')) return
+    if (!isDesktopApp) return
     try {
       const systemLocale = await invoke<string>('get_user_locale')
       const languages: Record<string, string> = { en: 'en_US', zh: 'zh_CN', ja: 'ja_JP', ko: 'ko_KR' }
@@ -45,7 +47,7 @@ export const useUIStore = defineStore('ui', () => {
 
   async function shouldShowWhatsNew() {
     const dontShowWhatsNewForVersion = localStorage.getItem('DONT_SHOW_WHATS_NEW_FOR_VERSION')
-    const currentVersion = await getVersion()
+    const currentVersion = isDesktopApp ? await getVersion() : 'online'
 
     isWhatsNewVisible.value = !(dontShowWhatsNewForVersion && dontShowWhatsNewForVersion === currentVersion)
   }
@@ -90,7 +92,7 @@ export const useUIStore = defineStore('ui', () => {
   async function closeWhatsNew() {
     isWhatsNewVisible.value = false;
 
-    localStorage.setItem('DONT_SHOW_WHATS_NEW_FOR_VERSION', await getVersion());
+    localStorage.setItem('DONT_SHOW_WHATS_NEW_FOR_VERSION', isDesktopApp ? await getVersion() : 'online');
   }
 
   watch(theme, value => { document.documentElement.dataset.theme = value; }, { immediate: true });

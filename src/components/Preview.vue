@@ -3,9 +3,9 @@
   lang="ts"
 >
 import { useI18n } from "vue-i18n"
-import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, ListTree, Scan, Camera, Flame, GripVertical, PanelRightClose, PanelBottomClose, Play, Pause, Repeat, Volume2, VolumeX, Hand, Eye, EyeOff, Check, Minus, Circle, LoaderCircle, Clapperboard, Images, ChevronDown, ChevronRight, FolderOpen, Focus, Image, Layers, Maximize, Palette, Shirt, Pencil, Plus, RotateCcw, SkipBack, Trash2, X } from "@lucide/vue"
+import { WifiOff, FileQuestion, ImageOff, FileWarning, CircleAlert, Ellipsis, ListTree, EllipsisVertical, ChevronLeft, Users, Scan, Camera, Flame, GripVertical, PanelRightClose, PanelBottomClose, Play, Pause, Repeat, Volume2, VolumeX, Hand, Eye, EyeOff, Check, Minus, Circle, LoaderCircle, Clapperboard, Images, ChevronDown, ChevronRight, FolderOpen, Focus, Image, Layers, Maximize, Palette, Shirt, Pencil, Plus, RotateCcw, SkipBack, Trash2, X } from "@lucide/vue"
 import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue"
-import { onClickOutside } from "@vueuse/core"
+import { onClickOutside, useMediaQuery } from "@vueuse/core"
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue"
 import { isMac } from "../utils/platform"
 
@@ -29,6 +29,7 @@ import { useHistory } from "../composables/useHistory"
 import type { HistoryItem } from "../types/history"
 
 import { fileName, type LoadCause } from "../composables/previewErrors"
+import { isDesktopApp } from "../utils/platform"
 
 const errorIcons = { network: WifiOff, skeletonMissing: FileQuestion, atlasMissing: FileQuestion, textureMissing: ImageOff, textureFailed: ImageOff, unreadable: FileWarning, invalid: FileWarning, unknown: CircleAlert }
 function errorIcon(cause: LoadCause) { return errorIcons[cause] }
@@ -40,6 +41,12 @@ const props = defineProps<{
   canAddRight: boolean
   canAddBottom: boolean
 }>()
+
+const emit = defineEmits<{
+  openCharacters: []
+}>()
+
+const isCompactMenu = useMediaQuery("(max-width: 640px)")
 
 const previewerStore = usePreviewerStore()
 const uiStore = useUIStore()
@@ -241,6 +248,7 @@ const layerSearch = ref("")
 const layersButton = ref<HTMLElement | null>(null)
 const layersPopover = ref<HTMLElement | null>(null)
 const contextOpen = ref(false)
+const optionsButton = ref<HTMLElement | null>(null)
 const contextPopover = ref<HTMLElement | null>(null)
 const contextPoint = ref({ getBoundingClientRect: () => new DOMRect() })
 const submenu = ref<"background" | "skin" | null>(null)
@@ -309,8 +317,10 @@ const { floatingStyles: layerStyles } = useFloating(layersButton, layersPopover,
   middleware: [offset(6), flip(), shift({ padding: 8 })],
 })
 
-const { floatingStyles: submenuStyles } = useFloating(submenuButton, submenuPopover, {
-  placement: "right-start",
+const submenuReference = computed(() => (isCompactMenu.value ? contextPoint.value : submenuButton.value))
+
+const { floatingStyles: submenuStyles } = useFloating(submenuReference, submenuPopover, {
+  placement: computed(() => (isCompactMenu.value ? "bottom-start" : "right-start")),
   strategy: "fixed",
   whileElementsMounted: autoUpdate,
   middleware: [flip(), shift({ padding: 8 })],
@@ -405,15 +415,22 @@ async function saveScreenshot() {
 
     const name = (title.value || "preview").replace(/[\\/:*?"<>|]+/g, "_").trim()
 
-    const path = await save({
-      defaultPath: `${name}_${stamp}.png`,
-      filters: [{ name: "PNG", extensions: ["png"] }],
-    })
-
-    if (!path) return
-
-    await writeFile(path, new Uint8Array(await png.arrayBuffer()))
-    logMessage("Screenshot saved: " + path, "success")
+    if (isDesktopApp) {
+      const path = await save({
+        defaultPath: `${name}_${stamp}.png`,
+        filters: [{ name: "PNG", extensions: ["png"] }],
+      })
+      if (!path) return
+      await writeFile(path, new Uint8Array(await png.arrayBuffer()))
+      logMessage("Screenshot saved: " + path, "success")
+    } else {
+      const url = URL.createObjectURL(png)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = `${name}_${stamp}.png`
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    }
   } catch (error) {
     logMessage("Failed to save screenshot: " + String(error), "error")
   } finally {
@@ -421,10 +438,27 @@ async function saveScreenshot() {
   }
 }
 
-function openSubmenu(name: "background" | "skin", event: Event) {
+function openSubmenu(name: "background" | "skin", event: Event, fromClick = false) {
   if (name === "skin" && skins.value.length < 2) return
+  if (isCompactMenu.value && !fromClick) return
   submenuButton.value = event.currentTarget as HTMLElement
   submenu.value = name
+}
+
+async function toggleContextFromButton() {
+  if (contextOpen.value) {
+    closeContext()
+    return
+  }
+  if (!source.value || !optionsButton.value) return
+  const target = optionsButton.value
+  contextPoint.value = { getBoundingClientRect: () => target.getBoundingClientRect() }
+  animationsOpen.value = false
+  layersOpen.value = false
+  submenu.value = null
+  contextOpen.value = true
+  await nextTick()
+  contextPopover.value?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus()
 }
 
 async function openContext(event: MouseEvent | KeyboardEvent) {
@@ -614,7 +648,7 @@ watch([source, contextOpen, submenu], async ([value, open, menu], _previous, onC
   }
 })
 
-onClickOutside(contextPopover, () => contextOpen.value = false, { ignore: [submenuPopover] })
+onClickOutside(contextPopover, () => contextOpen.value = false, { ignore: [submenuPopover, optionsButton] })
 
 const errorExplanation = computed(() => {
   const issue = errorInfo.value
@@ -670,31 +704,38 @@ const poseErrorMessage = computed(() => {
       <span v-if="hasManagerMods && managerErrorMessage" class="mod-error" role="alert"
         :title="managerErrorMessage">{{ managerErrorMessage }}</span>
       <span :title="title" class="preview-name">{{ title }}</span>
-      <div class="preview-sync-groups" role="group" :aria-label="t('preview.syncGroups')">
-        <button v-for="group in [1, 2, 3]" :key="group" type="button" class="preview-titlebar-action"
-          :aria-pressed="previewerStore.getPreview(props.previewId)?.syncGroup === group"
-          :title="t('preview.syncGroup', { group })" :aria-label="t('preview.syncGroup', { group })"
-          @click="previewerStore.toggleSyncGroup(props.previewId, group)">{{ group }}</button>
-      </div>
-      <select v-model.number="syncGroup" class="preview-sync-select" :aria-label="t('preview.syncGroups')"
-        :title="t('preview.syncGroups')">
-        <option :value="0">{{ t('preview.none') }}</option>
-        <option v-for="group in [1, 2, 3]" :key="group" :value="group">{{ group }}</option>
-      </select>
-      <button v-if="canAddRight" :disabled="previewerStore.previewLimitReached" type="button"
-        :title="t('preview.addRight')" :aria-label="t('preview.addRight')" class="preview-titlebar-action"
-        @click="addPreview('right')">
-        <PanelRightClose :size="16" aria-hidden="true" />
-      </button>
-      <button v-if="canAddBottom" :disabled="previewerStore.previewLimitReached" type="button"
-        :title="t('preview.addBottom')" :aria-label="t('preview.addBottom')" class="preview-titlebar-action"
-        @click="addPreview('bottom')">
-        <PanelBottomClose :size="16" aria-hidden="true" />
-      </button>
-      <button type="button" :title="t('preview.dragMove')" :aria-label="t('preview.rearrange')"
-        class="preview-titlebar-action preview-grip" @pointerdown="startDrag" @pointermove="moveDrag"
-        @pointerup="finishDrag" @pointercancel="cancelDrag" @lostpointercapture="cancelDrag" @keydown.esc="cancelDrag">
-        <GripVertical :size="16" aria-hidden="true" />
+      <template v-if="!previewerStore.singleWindowMode">
+        <div class="preview-sync-groups" role="group" :aria-label="t('preview.syncGroups')">
+          <button v-for="group in [1, 2, 3]" :key="group" type="button" class="preview-titlebar-action"
+            :aria-pressed="previewerStore.getPreview(props.previewId)?.syncGroup === group"
+            :title="t('preview.syncGroup', { group })" :aria-label="t('preview.syncGroup', { group })"
+            @click="previewerStore.toggleSyncGroup(props.previewId, group)">{{ group }}</button>
+        </div>
+        <select v-model.number="syncGroup" class="preview-sync-select" :aria-label="t('preview.syncGroups')"
+          :title="t('preview.syncGroups')">
+          <option :value="0">{{ t('preview.none') }}</option>
+          <option v-for="group in [1, 2, 3]" :key="group" :value="group">{{ group }}</option>
+        </select>
+        <button v-if="canAddRight" :disabled="previewerStore.previewLimitReached" type="button"
+          :title="t('preview.addRight')" :aria-label="t('preview.addRight')" class="preview-titlebar-action"
+          @click="addPreview('right')">
+          <PanelRightClose :size="16" aria-hidden="true" />
+        </button>
+        <button v-if="canAddBottom" :disabled="previewerStore.previewLimitReached" type="button"
+          :title="t('preview.addBottom')" :aria-label="t('preview.addBottom')" class="preview-titlebar-action"
+          @click="addPreview('bottom')">
+          <PanelBottomClose :size="16" aria-hidden="true" />
+        </button>
+        <button type="button" :title="t('preview.dragMove')" :aria-label="t('preview.rearrange')"
+          class="preview-titlebar-action preview-grip" @pointerdown="startDrag" @pointermove="moveDrag"
+          @pointerup="finishDrag" @pointercancel="cancelDrag" @lostpointercapture="cancelDrag" @keydown.esc="cancelDrag">
+          <GripVertical :size="16" aria-hidden="true" />
+        </button>
+      </template>
+      <button v-if="source" ref="optionsButton" type="button" :title="t('preview.options')"
+        :aria-label="t('preview.options')" :aria-expanded="contextOpen"
+        class="preview-titlebar-action" @click="toggleContextFromButton">
+        <EllipsisVertical :size="16" aria-hidden="true" />
       </button>
       <button type="button" :title="t('preview.closePreview')" :aria-label="t('preview.closePreview')"
         class="preview-close-button preview-close-button-small" @click="previewerStore.closePreview(props.previewId)">
@@ -704,12 +745,12 @@ const poseErrorMessage = computed(() => {
     <div v-if="!source" class="empty-preview">
       <div class="empty-content">
         <div class="empty-header">
-          <h3 class="empty-title">{{ t('preview.chooseFolder') }}</h3>
-          <button type="button" :disabled="isOpening" @click="selectFolder" class="open-folder">
+          <h3 class="empty-title">{{ t(isDesktopApp ? 'preview.chooseFolder' : 'preview.webPreviewTitle') }}</h3>
+          <button v-if="isDesktopApp" type="button" :disabled="isOpening" @click="selectFolder" class="open-folder">
             <FolderOpen :size="16" aria-hidden="true" />{{ t('preview.openFolder') }}
           </button>
         </div>
-        <div v-if="recentFolders.length" class="recent-section">
+        <div v-if="isDesktopApp && recentFolders.length" class="recent-section">
           <button type="button" class="recent-toggle" :aria-expanded="recentExpanded"
             :aria-controls="'recent-folders-' + props.previewId" @click="recentExpanded = !recentExpanded">
             <ChevronDown :size="16" :class="{ collapsed: !recentExpanded }" aria-hidden="true" />
@@ -721,6 +762,11 @@ const poseErrorMessage = computed(() => {
               @clicked="openRecentFolder" />
           </div>
         </div>
+        <p v-if="!isDesktopApp" class="web-preview-hint">{{ t('preview.webChooseCharacter') }}</p>
+        <button v-if="!isDesktopApp" type="button" class="open-folder open-characters-button"
+          @click="emit('openCharacters')">
+          <Users :size="16" aria-hidden="true" />{{ t('preview.browseCharacters') }}
+        </button>
       </div>
     </div>
     <div v-if="cutsceneActive" class="cutscene-notices" role="status">
@@ -866,7 +912,7 @@ const poseErrorMessage = computed(() => {
       @input="settings.background = { type: 'color', color: ($event.target as HTMLInputElement).value }" />
     <input ref="backgroundInput" type="file" accept="image/*" hidden @change="selectBackground" />
     <Teleport to="body">
-      <div v-if="contextOpen && settings" ref="contextPopover" :style="contextStyles" class="preview-context"
+      <div v-if="contextOpen && settings" v-show="!(isCompactMenu && submenu)" ref="contextPopover" :style="contextStyles" class="preview-context"
         role="menu" :aria-label="t('preview.options')" @contextmenu.prevent @keydown="onPreviewKeydown"
         @keydown.esc.stop="closeContext">
         <button type="button" role="menuitem" :disabled="!layers.length" @mouseenter="submenu = null"
@@ -936,13 +982,13 @@ const poseErrorMessage = computed(() => {
         </template>
         <button type="button" role="menuitem" :disabled="skins.length < 2"
           :aria-haspopup="skins.length > 1 ? 'menu' : undefined" :aria-expanded="submenu === 'skin'"
-          @mouseenter="openSubmenu('skin', $event)" @click="openSubmenu('skin', $event)">
+          @mouseenter="openSubmenu('skin', $event)" @click="openSubmenu('skin', $event, true)">
           <Shirt :size="16" /><span>{{ skins.length > 1 ? t('preview.skin') : t('preview.skin') + ": " + (skins[0] ||
             t('preview.none')) }}</span>
           <ChevronRight v-if="skins.length > 1" :size="16" />
         </button>
         <button type="button" role="menuitem" aria-haspopup="menu" :aria-expanded="submenu === 'background'"
-          @mouseenter="openSubmenu('background', $event)" @click="openSubmenu('background', $event)">
+          @mouseenter="openSubmenu('background', $event)" @click="openSubmenu('background', $event, true)">
           <Image :size="16" /><span>{{ t('preview.background') }}</span>
           <ChevronRight :size="16" />
         </button>
@@ -954,7 +1000,13 @@ const poseErrorMessage = computed(() => {
       </div>
       <div v-if="contextOpen && submenu && settings" ref="submenuPopover" :style="submenuStyles" class="preview-context"
         role="menu" :aria-label="submenu === 'background' ? t('preview.background') : t('preview.skin')"
-        @contextmenu.prevent @keydown="onPreviewKeydown" @keydown.esc.stop="closeContext">
+        @contextmenu.prevent @keydown="onPreviewKeydown" @keydown.esc.stop="isCompactMenu ? submenu = null : closeContext()">
+        <template v-if="isCompactMenu">
+          <button type="button" role="menuitem" class="context-back" @click="submenu = null">
+            <ChevronLeft :size="16" /><span>{{ submenu === 'background' ? t('preview.background') : t('preview.skin') }}</span>
+          </button>
+          <div class="context-separator" />
+        </template>
         <template v-if="submenu === 'background'">
           <button type="button" role="menuitem" @click="colorInput?.click(); closeContext()">
             <Palette :size="16" /><span>{{ t('preview.selectColor') }}</span>
@@ -1193,10 +1245,10 @@ const poseErrorMessage = computed(() => {
             </button>
           </div>
           <div class="skill-audio-options">
-            <button type="button" @click="chooseAudioFolder">
+            <button v-if="isDesktopApp" type="button" @click="chooseAudioFolder">
               {{ settings?.audioFolder ? t("skillAudio.changeFolder") : t("skillAudio.chooseFolder") }}
             </button>
-            <p v-if="settings?.audioFolder" class="skill-audio-folder" :title="settings.audioFolder">
+            <p v-if="isDesktopApp && settings?.audioFolder" class="skill-audio-folder" :title="settings.audioFolder">
               {{ audioFolderName }} · {{ t("skillAudio.filesFound", { count: settings.audioAssets.length }) }}
             </p>
             <label for="sequence-audio-select">{{ t("skillAudio.sequenceTrack") }}</label>
@@ -1207,7 +1259,7 @@ const poseErrorMessage = computed(() => {
                 {{ asset.relativePath }}
               </option>
             </select>
-            <p class="skill-audio-help">{{ t("skillAudio.help") }}</p>
+            <p v-if="isDesktopApp" class="skill-audio-help">{{ t("skillAudio.help") }}</p>
           </div>
         </div>
       </Teleport>
@@ -1216,7 +1268,7 @@ const poseErrorMessage = computed(() => {
         @click="layersOpen = !layersOpen; animationsOpen = false">
         <Layers :size="16" aria-hidden="true" />
       </button>
-      <button v-if="modderAvailable" type="button" :title="t('preview.openInModder')"
+      <button v-if="isDesktopApp && modderAvailable" type="button" :title="t('preview.openInModder')"
         :aria-label="t('preview.openInModder')" :aria-busy="openingModder"
         :disabled="openingModder || isLoading || !source || !!error" @click="editInModder">
         <LoaderCircle v-if="openingModder" :size="16" class="modder-spinner" aria-hidden="true" />
@@ -1496,6 +1548,16 @@ const poseErrorMessage = computed(() => {
   opacity: .5;
 }
 
+.web-preview-hint {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.open-characters-button {
+  margin-top: 14px;
+}
+
 .recent-section {
   margin-top: 12px;
 }
@@ -1724,11 +1786,28 @@ const poseErrorMessage = computed(() => {
 }
 
 .player-container {
+  position: relative;
   flex: 1;
   min-width: 0;
   min-height: 0;
   width: 100%;
   overflow: hidden;
+  touch-action: none;
+}
+
+.player-container:focus {
+  outline: none;
+}
+
+.player-container :deep(.spine-player) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.player-container :deep(*) {
+  touch-action: none;
 }
 
 .layers-empty {
@@ -1900,10 +1979,12 @@ const poseErrorMessage = computed(() => {
 }
 
 .preview-sync-select {
-  width: 58px;
+  width: auto;
+  min-width: 66px;
+  max-width: 88px;
   height: 28px;
   flex-shrink: 0;
-  padding: 0 4px;
+  padding: 0 6px;
   border: 1px solid var(--border-default);
   border-radius: 3px;
   background: var(--surface-input);
@@ -1969,7 +2050,7 @@ const poseErrorMessage = computed(() => {
   z-index: 100;
   width: 290px;
   max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
   overflow-y: auto;
   padding: 12px;
   border: 1px solid var(--border-default);
@@ -2017,7 +2098,7 @@ const poseErrorMessage = computed(() => {
   width: max-content;
   min-width: 180px;
   max-width: min(320px, calc(100vw - 16px));
-  max-height: min(300px, calc(100vh - 16px));
+  max-height: min(300px, calc(100dvh - 16px));
   overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--border-default);
@@ -2064,7 +2145,7 @@ const poseErrorMessage = computed(() => {
 .preview-layers {
   display: flex;
   flex-direction: column;
-  max-height: min(360px, calc(100vh - 16px));
+  max-height: min(360px, calc(100dvh - 16px));
   overflow: hidden;
 }
 
@@ -2147,7 +2228,7 @@ const poseErrorMessage = computed(() => {
   z-index: 110;
   min-width: 260px;
   max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
   overflow-y: auto;
   padding: 8px 0;
   border: 1px solid var(--border-default);
@@ -2156,6 +2237,10 @@ const poseErrorMessage = computed(() => {
   color: var(--text-primary);
   box-shadow: 0 8px 24px rgb(0 0 0 / .22);
   font-size: 12px;
+}
+
+.context-back {
+  font-weight: 500;
 }
 
 .preview-context button {
@@ -2328,6 +2413,17 @@ const poseErrorMessage = computed(() => {
     gap: 4px;
     padding: 0 6px;
   }
+
+  .dating-gauge {
+    left: 6px;
+    gap: 6px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .dating-gauge progress {
+    height: 72px;
+  }
 }
 
 @container (max-width: 360px) {
@@ -2345,6 +2441,37 @@ const poseErrorMessage = computed(() => {
   }
 }
 
+@container (max-width: 340px) {
+  .preview-playback {
+    flex-wrap: wrap;
+  }
+
+  .preview-playback select,
+  .preview-playback .preview-animation-select {
+    min-width: 65px;
+  }
+}
+
+@media (pointer: coarse) {
+  .preview-context button {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .preview-context kbd {
+    display: none;
+  }
+
+  .preview-layer-row {
+    min-height: 36px;
+  }
+
+  .preview-animation-options button {
+    min-height: 36px;
+  }
+}
+
 
 @container (max-width: 280px) {
   .preview-titlebar {
@@ -2357,15 +2484,6 @@ const poseErrorMessage = computed(() => {
 
   .preview-name {
     min-width: 40px;
-  }
-
-  .preview-playback {
-    flex-wrap: wrap;
-  }
-
-  .preview-playback select,
-  .preview-playback .preview-animation-select {
-    min-width: 65px;
   }
 }
 </style>

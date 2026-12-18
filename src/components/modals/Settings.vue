@@ -26,6 +26,7 @@ import { useGameBackgroundStore } from '../../stores/gameBackgrounds'
 import { usePreviewerStore } from '../../stores/previewer'
 import { useLogger } from '../../composables/useLogger'
 import type { PlaybackVariant } from '../../utils/animationVariant'
+import { isDesktopApp } from '../../utils/platform'
 
 type SettingsTab = 'general' | 'audio' | 'dating' | 'backgrounds'
 
@@ -76,21 +77,20 @@ function openLogs() {
 
 async function openIssues() {
   try {
-    await openUrl('https://github.com/bruhnn/BD2ModManager/issues')
+    if (isDesktopApp) await openUrl('https://github.com/bruhnn/BD2ModManager/issues')
+    else window.open('https://github.com/bruhnn/BD2ModManager/issues', '_blank', 'noopener,noreferrer')
   } catch (error) {
     logMessage(`Failed to open GitHub issues: ${error}`, 'error')
   }
 }
 
 onMounted(async () => {
-  getVersion().then((v) => {
-    appVersion.value = v
-  })
+  appVersion.value = isDesktopApp ? await getVersion() : 'Online'
 })
 
 watch(() => props.show, async (show) => {
   if (show) {
-    alwaysOnTop.value = await getCurrentWindow().isAlwaysOnTop()
+    if (isDesktopApp) alwaysOnTop.value = await getCurrentWindow().isAlwaysOnTop()
   }
 })
 </script>
@@ -188,7 +188,7 @@ watch(() => props.show, async (show) => {
                         </select>
                       </label>
 
-                      <label class="setting-row interactive">
+                      <label v-if="isDesktopApp" class="setting-row interactive">
                         <span class="row-label">
                           <span class="row-title">{{ t('controls.appSettings.alwaysOnTop') }}</span>
                           <small>{{ t('preview.onTopHelp') }}</small>
@@ -1111,6 +1111,15 @@ watch(() => props.show, async (show) => {
 }
 
 @media (max-width: 620px) {
+  .settings-container {
+    padding: 10px;
+  }
+
+  .settings-panel {
+    height: min(88dvh, 620px);
+    max-height: calc(100dvh - 20px);
+  }
+
   .settings-body {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr);
@@ -1130,12 +1139,26 @@ watch(() => props.show, async (show) => {
     padding: 7px 10px;
   }
 
+  .settings-content {
+    padding: 12px;
+  }
+
   .setting-row {
     flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .compact-select,
+  .segmented-control {
+    max-width: 100%;
   }
 
   .slider-control {
     width: 100%;
+  }
+
+  .settings-footer {
+    padding: 10px 12px;
   }
 }
 
