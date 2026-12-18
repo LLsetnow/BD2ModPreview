@@ -7,15 +7,23 @@ use std::{
 };
 use tauri::{AppHandle, Manager};
 
-fn executable() -> Option<PathBuf> {
+fn modder_command() -> Option<Command> {
+    if let Some(repo) = std::env::var_os("BD2_MODDER_DEV_DIR").map(PathBuf::from) {
+        let electron = repo.join("node_modules/electron/dist/electron.exe");
+        if repo.is_absolute() && repo.join("app/main.cjs").is_file() && electron.is_file() {
+            let mut cmd = Command::new(electron);
+            cmd.current_dir(&repo).arg(&repo).env_remove("ELECTRON_RUN_AS_NODE");
+            return Some(cmd);
+        }
+    }
     let path = PathBuf::from(std::env::var_os("BD2_MODDER_EXE")?);
     (path.is_absolute() && path.file_name()?.to_str()? == "BDModder.exe" && path.is_file())
-        .then_some(path)
+        .then(|| Command::new(path))
 }
 
 #[tauri::command]
 pub fn is_modder_available() -> bool {
-    executable().is_some()
+    modder_command().is_some()
 }
 
 fn name(value: &str) -> Result<&str, String> {
@@ -98,8 +106,10 @@ pub async fn open_in_modder(
     skeleton: String,
     atlas: String,
     animation: Option<String>,
+    additional: Option<Vec<String>>,
 ) -> Result<(), String> {
-    let exe = executable().ok_or("BD Modder is not installed. Open Mod Loader in BD2ModManager to install it.")?;
+    let mut command = modder_command().ok_or("BD Modder is not installed. Open Mod Loader in BD2ModManager to install it.")?;
+    let official = folder.is_none();
     let project = if let Some(folder) = folder {
         resolve_local_directory(&folder, &skeleton, &atlas)?
     } else {
@@ -123,10 +133,22 @@ pub async fn open_in_modder(
         for page in pages {
             let _ = download_asset(&root, directory, page).await?;
         }
+        let mut seen = std::collections::HashSet::new();
+        for stem in additional.unwrap_or_default() {
+            let stem = name(&stem)?;
+            if !seen.insert(stem.to_owned()) { continue; }
+            let bytes = download_asset(&root, directory, &format!("{stem}.atlas")).await?;
+            let pages = atlas_pages(&bytes)?;
+            download_asset(&root, directory, &format!("{stem}.skel")).await?;
+            for page in pages {
+                download_asset(&root, directory, page).await?;
+            }
+        }
         resolve_official_directory(&root.path, directory)?
     };
-    let mut command = Command::new(exe);
     command.arg("--open").arg(project);
+    command.arg("--skeleton").arg(skeleton.rsplit('/').next().unwrap_or_default());
+    if official { command.arg("--official"); }
     if let Some(animation) = animation.filter(|name| !name.is_empty()) {
         command.arg("--animation").arg(animation);
     }

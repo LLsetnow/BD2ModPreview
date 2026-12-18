@@ -2,6 +2,7 @@ import { computed, ref, watch } from "vue";
 import { useLogger } from "./useLogger";
 import { useGameCutsceneAudio } from "./useGameCutsceneAudio";
 import type { SpinePlayer } from "../types/spine";
+import { useAssetLibraryStore } from "../stores/assetLibrary";
 import { loadCutscene } from "../utils/cutsceneData";
 import { useGameBackgroundStore } from "../stores/gameBackgrounds";
 import { useUIStore } from "../stores/ui";
@@ -66,7 +67,7 @@ export type Scene = {
 		}[];
 	}[];
 	curves: Curve[];
-	assets?: Record<string, { scale: number }>;
+	assets?: Record<string, { scale: number; path?: string }>;
 	activations?: {
 		node: number;
 		clips: { start: number; duration: number }[];
@@ -232,10 +233,14 @@ export function useGameCutscene(
 		const assets = new Map([["", { data: value.skeleton.data, runtime: value.spineRuntime }]]);
 		const managers: any[] = [];
 		for (const [key, asset] of Object.entries(timeline.assets ?? {})) {
-			const base = `${import.meta.env.BASE_URL}cutscene-assets/${id}/${key}/`;
+			const library = useAssetLibraryStore();
+			const stem = asset.path && /^spine(?:-4\.2)?\/cutscenes\/[\w-]+\/[\w-]+$/.test(asset.path)
+				? asset.path : null;
+			const url = (ext: string) => stem ? library.localUrl(stem + ext)
+				: import.meta.env.BASE_URL + "cutscene-assets/" + id + "/" + key + "/skeleton" + ext;
 			try {
 				const { data, runtime, manager } = await loadSpineSkeleton(
-					base + "skeleton.skel", base + "skeleton.atlas", value.sceneRenderer.context.gl,
+					url(".skel"), url(".atlas"), value.sceneRenderer.context.gl,
 					undefined, asset.scale,
 				);
 				assets.set(key, { data, runtime });

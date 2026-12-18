@@ -10,6 +10,7 @@ import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { usePreviewerStore, type PreviewControl, type PreviewBackground } from "../stores/previewer";
 import { useHistory } from "./useHistory";
 import { useLogger } from "./useLogger";
+import { loadCutscene } from "../utils/cutsceneData";
 import { useGameCutscene } from "./useGameCutscene";
 import { useGameBackgroundStore } from "../stores/gameBackgrounds";
 import { useIllustrationBackground } from "./useIllustrationBackground";
@@ -2053,7 +2054,13 @@ export function usePreview(
 			}
 		}
 		if (!skeleton || !atlas) throw new Error(t("preview.missingAssets"));
+		const skill = !folder && /\/cutscenes\/[^/]+\/cutscene_char(\d+)(?:_[a-z])?\.skel$/i.exec(skeleton);
+		const timeline = skill ? await loadCutscene(skill[1]!) : null;
+		const directory = skeleton.slice(0, skeleton.lastIndexOf("/") + 1);
+		const additional = Object.values(timeline?.assets ?? {}).flatMap(({ path }) =>
+			path?.startsWith(directory) ? [path.slice(directory.length)] : []);
 		await invoke("open_in_modder", {
+			additional,
 			folder,
 			skeleton,
 			atlas,
