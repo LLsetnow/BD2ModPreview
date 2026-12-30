@@ -1,4 +1,5 @@
 import * as spine42 from "@esotericsoftware/spine-player";
+import { SKELETON_LOAD_TIMEOUT_MS, waitForAssetManager, withAbortDeadline } from "./assetLoadDeadline";
 
 export type SpineRuntime = typeof spine42;
 
@@ -27,10 +28,12 @@ function parseSpineJson(data: ArrayBuffer) {
 	return JSON.parse(decodeJson(data));
 }
 
-export async function readSpineSource(path: string, raw?: Record<string, string>) {
-	const response = await fetch(raw?.[path] ?? path);
-	if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}: ${path}`);
-	const bytes = await response.arrayBuffer();
+export async function readSpineSource(path: string, raw?: Record<string, string>, signal?: AbortSignal) {
+	const bytes = await withAbortDeadline(async (requestSignal) => {
+		const response = await fetch(raw?.[path] ?? path, { signal: requestSignal });
+		if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}: ${path}`);
+		return response.arrayBuffer();
+	}, SKELETON_LOAD_TIMEOUT_MS, path, signal);
 	const json = /\.json(?:[?#]|$)/i.test(path);
 	const version = readSpineVersion(bytes, json);
 	if (version && !/^4\.[12](?:\.|$)/.test(version)) {
@@ -66,7 +69,7 @@ export async function loadSpineSkeleton(
 			manager.setRawDataURI(name, atlasDataUri(name, data, runtime));
 		}
 		manager.loadTextureAtlas(atlas);
-		await manager.loadAll();
+		await waitForAssetManager(manager, atlas);
 		const loader = new runtime.AtlasAttachmentLoader(manager.get(atlas));
 		const reader = json ? new runtime.SkeletonJson(loader) : new runtime.SkeletonBinary(loader);
 		reader.scale = scale;
