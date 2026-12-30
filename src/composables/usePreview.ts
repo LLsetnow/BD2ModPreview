@@ -36,6 +36,7 @@ import type {
 } from "../types/spine";
 
 import { atlasDataUri, readSpineSource, spineSourceUrl, updateSpinePose } from "../utils/spineRuntime";
+import { ATLAS_LOAD_TIMEOUT_MS, createLoadDeadline } from "../utils/assetLoadDeadline";
 
 export function usePreview(
 	id: string,
@@ -220,6 +221,9 @@ export function usePreview(
 	let playbackChoice = 0;
 	let spinePlayer: SpinePlayer | null = null;
 	let releaseSkeletonUrl: (() => void) | undefined;
+	let skeletonRead: AbortController | undefined;
+	let playerLoadAttempt: object | undefined;
+	let cancelPlayerDeadline: (() => void) | undefined;
 	let audioStateListener: any = null;
 	let activeAudio: HTMLAudioElement | null = null;
 	let audioPlaybackToken = 0;
@@ -1597,8 +1601,16 @@ export function usePreview(
 	}
 
 	async function initializePlayer(config: any, assets: SpineAssetsData, request: number) {
-		const skeletonSource = await readSpineSource(assets.skeletonFilename, assets.rawData);
-		if (request !== loadId || !playerContainer.value) return;
+		skeletonRead?.abort();
+		const controller = new AbortController();
+		skeletonRead = controller;
+		let skeletonSource: Awaited<ReturnType<typeof readSpineSource>>;
+		try {
+			skeletonSource = await readSpineSource(assets.skeletonFilename, assets.rawData, controller.signal);
+		} finally {
+			if (skeletonRead === controller) skeletonRead = undefined;
+		}
+		if (request !== loadId || controller.signal.aborted || !playerContainer.value) return;
 		destroyPlayer();
 		const { runtime } = skeletonSource;
 		const sourceUrl = spineSourceUrl(skeletonSource);
@@ -1611,10 +1623,34 @@ export function usePreview(
 		}
 
 		const onError = config.error;
+		const attempt = {};
+		playerLoadAttempt = attempt;
+		let phase: "loading" | "ready" | "failed" = "loading";
+		const isCurrentAttempt = () => request === loadId && playerLoadAttempt === attempt;
+		const guard = createLoadDeadline(ATLAS_LOAD_TIMEOUT_MS, () => {
+			fail(spinePlayer, `Asset load timed out: ${assets.atlasFilename}`);
+		});
+		cancelPlayerDeadline = () => { guard.cancel(); };
+		function fail(player: SpinePlayer | null, message: string) {
+			if (!isCurrentAttempt() || phase === "failed") return;
+			phase = "failed";
+			guard.cancel();
+			// Some Spine versions call error and throw from their constructor or draw
+			// loop. Dispose only after that stack unwinds; advance each candidate once.
+			queueMicrotask(() => {
+				if (!isCurrentAttempt()) return;
+				destroyPlayer();
+				playerContainer.value?.replaceChildren();
+				if (onError) onError(player, message);
+				else showError(message, request);
+			});
+		}
 
 		config.success = (player: SpinePlayer) => {
+			if (!isCurrentAttempt() || phase !== "loading" || !guard.finish()) return;
+			phase = "ready";
 			sourceUrl.release();
-			if (request !== loadId) return;
+			releaseSkeletonUrl = undefined;
 
 			logMessage(
 				JSON.stringify({
@@ -1644,15 +1680,10 @@ export function usePreview(
 			}
 		};
 
-		config.error = (player: SpinePlayer, message: string) => {
-			sourceUrl.release();
-			if (request !== loadId) return;
-			if (onError) onError(player, message);
-			else showError(message, request);
-		};
+		config.error = (player: SpinePlayer, message: string) => fail(player, message);
 
 		config.update = (player: SpinePlayer, delta: number) => {
-			if (request === loadId) {
+			if (isCurrentAttempt() && phase === "ready") {
 				datingInteraction.update(delta);
 				if (!paused.value) minigame.update(delta);
 				onPlayerUpdate(player, delta);
@@ -1660,13 +1691,16 @@ export function usePreview(
 		};
 
 		playerContainer.value.innerHTML = "";
-		const player = Object.assign(new runtime.SpinePlayer(playerContainer.value, config), {
-			spineRuntime: runtime,
-			spineAssets: assets,
-		}) as unknown as SpinePlayer;
-
-		spinePlayer = player;
-		trackLoadSteps(player, config, request);
+		try {
+			const player = Object.assign(new runtime.SpinePlayer(playerContainer.value, config), {
+				spineRuntime: runtime,
+				spineAssets: assets,
+			}) as unknown as SpinePlayer;
+			spinePlayer = player;
+			trackLoadSteps(player, config, request);
+		} catch (error) {
+			fail(null, error instanceof Error ? error.message : String(error));
+		}
 	}
 
 	function trackLoadSteps(player: SpinePlayer, config: any, request: number) {
@@ -1693,7 +1727,7 @@ export function usePreview(
 					: "loading";
 
 		const tick = () => {
-			if (request !== loadId || !preview.value?.isLoading) return;
+			if (request !== loadId || spinePlayer !== player || !preview.value?.isLoading) return;
 
 			const atlasState = stateOf(atlasPath);
 			const textureStates = texturePaths.map(stateOf);
@@ -1847,6 +1881,11 @@ export function usePreview(
 	}
 
 	function destroyPlayer() {
+		skeletonRead?.abort();
+		skeletonRead = undefined;
+		playerLoadAttempt = undefined;
+		cancelPlayerDeadline?.();
+		cancelPlayerDeadline = undefined;
 		releaseSkeletonUrl?.();
 		releaseSkeletonUrl = undefined;
 		standing.clear();
@@ -1872,8 +1911,10 @@ export function usePreview(
 		layers.value = [];
 		highlightedLayer.value = "";
 		hiddenLayers.value = [];
-		spinePlayer?.dispose();
+		const disposing = spinePlayer;
 		spinePlayer = null;
+		try { disposing?.dispose(); }
+		catch (error) { logMessage(`Preview player disposal failed: ${error}`, "warning"); }
 		playbackTime.value = 0;
 		duration.value = 0;
 	}
@@ -2245,6 +2286,7 @@ export function usePreview(
 	}
 
 	onUnmounted(() => {
+		loadId++;
 		loadedFolderParts = [];
 		loadedUrlParts = [];
 		destroyPlayer();
