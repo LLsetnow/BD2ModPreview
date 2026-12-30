@@ -512,11 +512,31 @@ export function useDatingInteractions(
 	}
 
 	function selectTool(value: number) {
-		if (!tools.value.some((t) => t.id === value)) return;
+		// A tool is input mode, not a scene restart. Never interrupt a pose
+		// transition or clear a completed action's track, reveal state or progress.
+		if (value === tool.value || switching || transition || !tools.value.some((t) => t.id === value)) return;
 
-		reset();
+		cancelHold(true, !!hold?.loopStarted);
+		cancelDrag();
+		markerPress = null;
+		pointer = null;
+		markers.value = [];
+		visibleMapKeys.value = new Set();
+		ripples.clear();
+		activeMapKey.value = "";
+		sceneHoveredKey.value = "";
+		hoveredMapKey.value = "";
+		mapTimeline.value = null;
+		if (player) player.canvas.style.cursor = "";
 		tool.value = value;
 		applyTool();
+		// Applying a tool skin resets slots; restore the live animation pose
+		// immediately without restarting the animation or changing its track time.
+		if (player) {
+			player.animationState.apply(player.skeleton);
+			updateSpinePose(player.skeleton);
+		}
+		update();
 	}
 
 	function addScore(value: number) {
