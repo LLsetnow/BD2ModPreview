@@ -406,7 +406,8 @@
       "zh-CN": "脸",
       "en-US": "Face",
       "ja-JP": "顔",
-      "ko-KR": "얼굴"
+      "ko-KR": "얼굴",
+      "coincidentLocation": "illust_dating1:4:0:face"
     },
     "-9175958647360236124": {
       "zh-CN": "左耳朵",
@@ -442,7 +443,8 @@
       "zh-CN": "脸",
       "en-US": "Face",
       "ja-JP": "顔",
-      "ko-KR": "얼굴"
+      "ko-KR": "얼굴",
+      "coincidentLocation": "illust_dating1:4:0:face"
     },
     "103650472348177828": {
       "zh-CN": "胸部",
@@ -466,19 +468,22 @@
       "zh-CN": "右胸部",
       "en-US": "Right chest",
       "ja-JP": "右胸",
-      "ko-KR": "오른쪽 가슴"
+      "ko-KR": "오른쪽 가슴",
+      "coincidentLocation": "illust_dating1:4:0:right-chest"
     },
     "2072795018626684324": {
       "zh-CN": "左胸衣",
       "en-US": "Left bra",
       "ja-JP": "左ブラジャー",
-      "ko-KR": "왼쪽 브래지어"
+      "ko-KR": "왼쪽 브래지어",
+      "coincidentLocation": "illust_dating1:4:0:left-bra"
     },
     "2986057559187740068": {
       "zh-CN": "左胸衣",
       "en-US": "Left bra",
       "ja-JP": "左ブラジャー",
-      "ko-KR": "왼쪽 브래지어"
+      "ko-KR": "왼쪽 브래지어",
+      "coincidentLocation": "illust_dating1:4:0:left-bra"
     },
     "5531725921011258788": {
       "zh-CN": "左胸部",
@@ -496,7 +501,8 @@
       "zh-CN": "右大腿",
       "en-US": "Right thigh",
       "ja-JP": "右太もも",
-      "ko-KR": "오른쪽 허벅지"
+      "ko-KR": "오른쪽 허벅지",
+      "coincidentLocation": "illust_dating1:4:0:right-thigh"
     },
     "-5877249467339221596": {
       "zh-CN": "左大腿",
@@ -520,13 +526,15 @@
       "zh-CN": "右臀部",
       "en-US": "Right hip",
       "ja-JP": "右臀部",
-      "ko-KR": "오른쪽 엉덩이"
+      "ko-KR": "오른쪽 엉덩이",
+      "coincidentLocation": "illust_dating1:4:0:right-hip"
     },
     "5890725748969788836": {
       "zh-CN": "右臀部",
       "en-US": "Right hip",
       "ja-JP": "右臀部",
-      "ko-KR": "오른쪽 엉덩이"
+      "ko-KR": "오른쪽 엉덩이",
+      "coincidentLocation": "illust_dating1:4:0:right-hip"
     },
     "3338065839080101284": {
       "zh-CN": "左小腿",
@@ -550,7 +558,8 @@
       "zh-CN": "右大腿",
       "en-US": "Right thigh",
       "ja-JP": "右太もも",
-      "ko-KR": "오른쪽 허벅지"
+      "ko-KR": "오른쪽 허벅지",
+      "coincidentLocation": "illust_dating1:4:0:right-thigh"
     },
     "-3512798537936579164": {
       "zh-CN": "腰部",
@@ -568,7 +577,8 @@
       "zh-CN": "右胸部",
       "en-US": "Right chest",
       "ja-JP": "右胸",
-      "ko-KR": "오른쪽 가슴"
+      "ko-KR": "오른쪽 가슴",
+      "coincidentLocation": "illust_dating1:4:0:right-chest"
     },
     "-1672786325041490524": {
       "zh-CN": "腹部",
