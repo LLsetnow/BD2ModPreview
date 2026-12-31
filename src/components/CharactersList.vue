@@ -16,6 +16,7 @@ import { useAssetLibraryStore } from '../stores/assetLibrary'
 import { useAssetCatalogStore } from '../stores/assetCatalog'
 import { minigameCharacterAnimation } from '../data/minigames'
 import NoInternetState from './NoInternetState.vue'
+import CharacterThumbnail from './CharacterThumbnail.vue'
 import { useNetworkStatus } from '../composables/useNetworkStatus'
 import { Character } from '../types/character'
 import type { SpineSource, SpineUrlPart } from '../types/spine'
@@ -185,7 +186,7 @@ function startCharacterDrag(event: PointerEvent, character: Character) {
 	event.preventDefault()
 	const card = event.currentTarget as HTMLElement
 	const bounds = card.getBoundingClientRect()
-	const image = getComputedStyle(card.querySelector('img')!)
+	const image = getComputedStyle(card.querySelector('img') ?? card)
 	dragCard.value = {
 		width: bounds.width, height: bounds.height,
 		x: event.clientX - bounds.left, y: event.clientY - bounds.top,
@@ -320,7 +321,7 @@ function startMinigameDrag(event: PointerEvent, game: MinigameCard) {
 	event.preventDefault()
 	const card = event.currentTarget as HTMLElement
 	const bounds = card.getBoundingClientRect()
-	const image = getComputedStyle(card.querySelector('img')!)
+	const image = getComputedStyle(card.querySelector('img') ?? card)
 	dragCard.value = {
 		width: bounds.width, height: bounds.height,
 		x: event.clientX - bounds.left, y: event.clientY - bounds.top,
@@ -438,7 +439,7 @@ onMounted(async () => {
 							@pointerdown="startMinigameDrag($event, game)" @pointermove="moveDrag"
 							@pointerup="finishDrag" @pointercancel="cancelDrag" @lostpointercapture="cancelDrag"
 							@keydown.esc="cancelDrag" @dragstart.prevent>
-							<img v-if="visibleOnce" loading="lazy" draggable="false" :src="game.thumbnail" :alt="game.title" class="character-image" />
+							<CharacterThumbnail :enabled="visibleOnce" :src="game.thumbnail" :label="game.title" />
 							<div class="character-caption">
 								<h3 class="character-name">{{ game.title }}</h3>
 								<p class="character-costume">{{ game.name }}</p>
@@ -464,8 +465,8 @@ onMounted(async () => {
 							@keydown.esc="cancelDrag" @dragstart.prevent
 							:class="{ dragging: isDragging && hasDragged && draggedCharacter?.id === character.id }"
 							class="character-card">
-							<img v-if="visibleOnce" loading="lazy" draggable="false" :src="getThumbnail(character)"
-								:alt="charactersStore.getLocalizedName(character.character_name)" class="character-image" />
+							<CharacterThumbnail :enabled="visibleOnce" :src="getThumbnail(character)"
+								:label="charactersStore.getLocalizedName(character.character_name)" />
 
 							<div class="character-caption">
 								<h3 class="character-name">{{ charactersStore.getLocalizedName(character.character_name) }}</h3>
@@ -805,6 +806,8 @@ onMounted(async () => {
 }
 
 .character-card {
+	aspect-ratio: 1 / 1;
+	min-width: 0;
 	position: relative;
 	cursor: pointer;
 	user-select: none;
@@ -828,7 +831,7 @@ onMounted(async () => {
 }
 
 @media (hover: hover) {
-	.character-card:hover .character-image {
+	.character-card:hover :deep(.character-image.is-ready) {
 		transform: scale(1.15);
 	}
 }
