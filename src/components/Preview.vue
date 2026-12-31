@@ -878,6 +878,7 @@ const poseErrorMessage = computed(() => {
       <DatingMapPanel
         v-if="datingMapOpen && datingEnabled && canShowDatingMap"
         :points="datingMapPoints"
+        :group-points="datingScenePoints.filter(point => point.group === datingGroup?.id)"
         :scene-id="datingSceneId ?? ''"
         :variant="uiStore.playbackVariant"
         :groups="datingGroups"

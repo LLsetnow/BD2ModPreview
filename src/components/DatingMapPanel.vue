@@ -12,6 +12,7 @@ const props = defineProps<{
   sceneId: string
   variant: PlaybackVariant
   points: readonly DatingPoint[]
+  groupPoints?: readonly DatingPoint[]
   groups: readonly DatingGroup[]
   activeGroupId: number | undefined
   tools: readonly DatingTool[]
@@ -40,7 +41,7 @@ const emit = defineEmits<{
 const { t, te, locale } = useI18n()
 const tree = ref<HTMLElement>()
 
-const rows = computed(() => datingMapRows(props.sceneId, props.points, props.variant))
+const rows = computed(() => datingMapRows(props.sceneId, props.points, props.variant, props.groupPoints ?? props.points))
 const sharedFollowers = computed(() => {
   const seen = new Set<string>()
   return new Set(rows.value.flatMap(({ point }) => {
@@ -55,14 +56,14 @@ const timelineTitle = computed(() => {
   const trigger = props.timeline?.trigger
   if (!trigger) return ""
   if (props.sceneId === DATING24_ID) return nameOf(trigger)
-  const point = props.points.find(p => p.key === trigger)
+  const point = (props.groupPoints ?? props.points).find(p => p.key === trigger)
   return point ? pointName(point) : ""
 })
 const selected = computed(() => rows.value.find(({ point }) => point.key === props.activeKey))
 const selectedHasLocation = computed(() => {
   const point = selected.value?.point
   return !point || props.visibleKeys.has(point.key) ||
-    !!datingMapLocation(props.sceneId, point, props.points, props.variant)
+    !!datingMapLocation(props.sceneId, point, props.groupPoints ?? props.points, props.variant)
 })
 const inTimelineWindow = computed(() => {
   const tl = props.timeline
