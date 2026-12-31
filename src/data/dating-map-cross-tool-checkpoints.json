@@ -1,0 +1,146 @@
+{
+  "illust_dating8": {
+    "3964773292691237170": {
+      "v1": {
+        "name": "mix3_10_1",
+        "index": 0,
+        "action": "click",
+        "animation": "mix3_10_1",
+        "parent": "7820394891802782002",
+        "sourceTool": 0,
+        "start": 0.1667,
+        "end": 1.6867,
+        "time": 1.3667
+      },
+      "v2": {
+        "name": "mix3_10_1",
+        "index": 0,
+        "action": "click",
+        "animation": "mix3_10_1",
+        "parent": "7820394891802782002",
+        "sourceTool": 0,
+        "start": 0.1667,
+        "end": 1.6867,
+        "time": 1.3667
+      },
+      "v3": {
+        "name": "mix3_10_1",
+        "index": 0,
+        "action": "click",
+        "animation": "mix3_10_1",
+        "parent": "7820394891802782002",
+        "sourceTool": 0,
+        "start": 0.1667,
+        "end": 1.6867,
+        "time": 1.3667
+      }
+    },
+    "-5692978539238381262": {
+      "v1": {
+        "name": "mix3_10_1",
+        "index": 0,
+        "action": "click",
+        "animation": "mix3_10_1",
+        "parent": "7820394891802782002",
+        "sourceTool": 0,
+        "start": 0.1667,
+        "end": 1.6867,
+        "time": 1.3667
+      },
+      "v2": {
+        "name": "mix3_10_1",
+        "index": 0,
+        "action": "click",
+        "animation": "mix3_10_1",
+        "parent": "7820394891802782002",
+        "sourceTool": 0,
+        "start": 0.1667,
+        "end": 1.6867,
+        "time": 1.3667
+      },
+      "v3": {
+        "name": "mix3_10_1",
+        "index": 0,
+        "action": "click",
+        "animation": "mix3_10_1",
+        "parent": "7820394891802782002",
+        "sourceTool": 0,
+        "start": 0.1667,
+        "end": 1.6867,
+        "time": 1.3667
+      }
+    }
+  },
+  "illust_dating5": {
+    "2446153866696446538": {
+      "v1": {
+        "name": "mix2_28_10",
+        "index": 9,
+        "action": "click",
+        "animation": "mix2_28_10",
+        "parent": "-7308063893951557046",
+        "sourceTool": 3,
+        "start": 0.04,
+        "end": 1.96,
+        "time": 1
+      },
+      "v2": {
+        "name": "mix2_28_10",
+        "index": 9,
+        "action": "click",
+        "animation": "mix2_28_10",
+        "parent": "-7308063893951557046",
+        "sourceTool": 3,
+        "start": 0.04,
+        "end": 1.96,
+        "time": 1
+      },
+      "v3": {
+        "name": "mix2_28_10",
+        "index": 9,
+        "action": "click",
+        "animation": "mix2_28_10",
+        "parent": "-7308063893951557046",
+        "sourceTool": 3,
+        "start": 0.04,
+        "end": 1.96,
+        "time": 1
+      }
+    },
+    "1740984697714168394": {
+      "v1": {
+        "name": "mix2_28_10",
+        "index": 9,
+        "action": "click",
+        "animation": "mix2_28_10",
+        "parent": "-7308063893951557046",
+        "sourceTool": 3,
+        "start": 0.04,
+        "end": 1.96,
+        "time": 1
+      },
+      "v2": {
+        "name": "mix2_28_10",
+        "index": 9,
+        "action": "click",
+        "animation": "mix2_28_10",
+        "parent": "-7308063893951557046",
+        "sourceTool": 3,
+        "start": 0.04,
+        "end": 1.96,
+        "time": 1
+      },
+      "v3": {
+        "name": "mix2_28_10",
+        "index": 9,
+        "action": "click",
+        "animation": "mix2_28_10",
+        "parent": "-7308063893951557046",
+        "sourceTool": 3,
+        "start": 0.04,
+        "end": 1.96,
+        "time": 1
+      }
+    }
+  }
+}

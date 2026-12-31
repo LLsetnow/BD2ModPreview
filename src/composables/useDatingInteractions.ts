@@ -206,9 +206,10 @@ export function useDatingInteractions(
 	const activeMapPoints = computed(() =>
 		scenePoints.value.filter(p => p.group === group.value?.id && p.tool === tool.value),
 	);
+	const mapGroupPoints = computed(() => scenePoints.value.filter(p => p.group === group.value?.id));
 
 	function mapTiming(animation: string) {
-		return datingMapTiming(sceneId.value ?? "", activeMapPoints.value, ui.playbackVariant, animation, activeMapKey.value);
+		return datingMapTiming(sceneId.value ?? "", sceneId.value === DATING24_ID ? activeMapPoints.value : mapGroupPoints.value, ui.playbackVariant, animation, activeMapKey.value);
 	}
 
 	function syncMapTimeline() {
@@ -1644,7 +1645,11 @@ export function useDatingInteractions(
 
 		activeMapKey.value = point.key;
 
-		if (visibleMapKeys.value.has(point.key)) {
+		const scene = sceneId.value ?? "";
+		const location = datingMapLocation(scene, point, scene === DATING24_ID ? activeMapPoints.value : mapGroupPoints.value, ui.playbackVariant);
+		const crossTool = location && location.parent.tool !== point.tool;
+		const inCrossWindow = crossTool && "start" in location && "end" in location && reaction?.animation.name === location.animation && reaction.trackTime >= location.start && reaction.trackTime <= location.end;
+		if (visibleMapKeys.value.has(point.key) && (!crossTool || inCrossWindow)) {
 			ripples.set(point.key, [
 				...(ripples.get(point.key) ?? []),
 				performance.now(),
@@ -1652,8 +1657,6 @@ export function useDatingInteractions(
 			return;
 		}
 
-		const scene = sceneId.value ?? "";
-		const location = datingMapLocation(scene, point, activeMapPoints.value, ui.playbackVariant);
 		if (!location) return;
 
 		const resolved = resolveAnim(location.name);

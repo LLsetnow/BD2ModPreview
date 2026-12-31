@@ -9,11 +9,13 @@ import {
 	type DatingMapTimeline,
 } from "./dating24Map.ts";
 import generated from "../data/dating-map-checkpoints.json" with { type: "json" };
+import crossToolGenerated from "../data/dating-map-cross-tool-checkpoints.json" with { type: "json" };
 
 export { type DatingMapTimeline };
 
 type Checkpoint = {
 	visualOnly?: true;
+	sourceTool?: number;
 	parent: string;
 	name: string;
 	animation: string;
@@ -25,6 +27,7 @@ type Checkpoint = {
 };
 type SceneCheckpoints = Record<string, Record<string, Partial<Record<PlaybackVariant, Checkpoint>>>>;
 const checkpoints = generated as SceneCheckpoints;
+const crossToolCheckpoints = crossToolGenerated as SceneCheckpoints;
 
 export function isDatingMapPoint(point: DatingPoint) {
 	return point.corners.length >= 3 &&
@@ -44,9 +47,9 @@ export function datingMapNode(scene: string, point: DatingPoint, points: readonl
 }
 
 function getCheckpoint(scene: string, points: readonly DatingPoint[], point: DatingPoint, variant: PlaybackVariant) {
-	const source = checkpoints[scene]?.[point.key]?.[variant];
+	const source = crossToolCheckpoints[scene]?.[point.key]?.[variant] ?? checkpoints[scene]?.[point.key]?.[variant];
 	if (!source) return null;
-	const parent = points.find(p => p.key === source.parent && p.group === point.group && p.tool === point.tool);
+	const parent = points.find(p => p.key === source.parent && p.group === point.group && p.tool === (source.sourceTool ?? point.tool));
 	if (!parent) return null;
 	const names = source.action === "success" ? parent.hold.success : parent.animations;
 	return names[source.index] === source.name ? { ...source, parent } : null;
@@ -75,7 +78,7 @@ export function datingMapTiming(scene: string, points: readonly DatingPoint[], v
 	return { trigger: first.parent.key, start: first.start, end: first.end };
 }
 
-export function datingMapRows(scene: string, points: readonly DatingPoint[], variant: PlaybackVariant) {
+export function datingMapRows(scene: string, points: readonly DatingPoint[], variant: PlaybackVariant, groupPoints: readonly DatingPoint[] = points) {
 	const eligible = points.filter(isDatingMapPoint);
 	if (scene === DATING24_ID) return dating24Rows(eligible);
 	const ordered = eligible.sort((a, b) =>
@@ -84,11 +87,11 @@ export function datingMapRows(scene: string, points: readonly DatingPoint[], var
 	const parents = new Map<string, string>();
 	const sampled = new Map<string, ReturnType<typeof getCheckpoint>>();
 	for (const point of ordered) {
-		const checkpoint = getCheckpoint(scene, ordered, point, variant);
+		const checkpoint = getCheckpoint(scene, groupPoints, point, variant);
 		sampled.set(point.key, checkpoint);
 		const owner = (!checkpoint?.visualOnly ? checkpoint?.parent : null) ?? ordered.find(p => p.key !== point.key &&
 			p.group === point.group && p.tool === point.tool && p.hidden.points.includes(point.key));
-		if (owner) parents.set(point.key, owner.key);
+		if (owner && ordered.some(p => p.key === owner.key)) parents.set(point.key, owner.key);
 	}
 	const hasChildren = new Set(parents.values());
 	const priority = (p: DatingPoint) => p.motions.some(Boolean) || hasChildren.has(p.key) ? 0 : 1;
