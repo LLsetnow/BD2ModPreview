@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { readonly, ref, watch } from 'vue'
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { libraryAssetUrl } from '../utils/assetLibraryUrls'
+import { onlineAssetUrl } from '../utils/onlineAssetRevision'
 import { isDesktopApp } from '../utils/platform'
 
 export const useAssetLibraryStore = defineStore('assetLibrary', () => {
@@ -29,7 +30,8 @@ export const useAssetLibraryStore = defineStore('assetLibrary', () => {
         return location.origin + '/__bd2/' + remote.slice(prefix.length)
       }
     }
-    if (!isDesktopApp || !activeRoot.value) return remote
+    if (!isDesktopApp) return onlineAssetUrl(remote)
+    if (!activeRoot.value) return remote
     return libraryAssetUrl(convertFileSrc('', 'bd2library'), activeRoot.value, remote)
   }
   function localUrl(relative: string) {

@@ -1,4 +1,5 @@
 import type { DatingPoint, DatingScene } from "../types/dating";
+import { onlineMetadataCandidates } from "./onlineAssetRevision.ts";
 
 function restoreDating23Tool14(scene: DatingScene) {
 	if (scene.points.some(point => point.group === 3 && point.id === 27 && point.tool === 14)) return;
@@ -44,7 +45,7 @@ function restoreDating24Stage3Hold(scene: DatingScene) {
 	point.hold = { mode: 1, time: 1, loop: [], success: ["mix3_2_1_long"], fail: [] };
 }
 
-export async function loadDatingScene(
+async function readDatingScene(
 	url: string,
 	sceneId: string,
 	signal: AbortSignal,
@@ -62,4 +63,22 @@ export async function loadDatingScene(
 	if (sceneId === "illust_dating23") restoreDating23Tool14(data.scene);
 	if (sceneId === "illust_dating24") restoreDating24Stage3Hold(data.scene);
 	return data.scene;
+}
+
+export async function loadDatingScene(url: string, sceneId: string, signal: AbortSignal): Promise<DatingScene | null> {
+  const candidates = onlineMetadataCandidates(url);
+  if (candidates.length === 1) return readDatingScene(url, sceneId, signal);
+  let lastError: unknown;
+  for (const candidate of candidates) {
+    if (signal.aborted) throw signal.reason;
+    try {
+      const scene = await readDatingScene(candidate, sceneId, AbortSignal.any([signal, AbortSignal.timeout(15000)]));
+      if (scene) return scene;
+    } catch (error) {
+      if (signal.aborted) throw signal.reason;
+      lastError = error;
+    }
+  }
+  if (lastError) throw lastError;
+  return null;
 }

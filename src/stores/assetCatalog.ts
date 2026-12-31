@@ -2,6 +2,7 @@ import { shallowRef, shallowReadonly } from 'vue'
 import { defineStore } from 'pinia'
 import { useAssetLibraryStore } from './assetLibrary'
 import { useLogger } from '../composables/useLogger'
+import { onlineMetadataCandidates } from '../utils/onlineAssetRevision'
 
 export interface MinigameCatalogEntry {
   id: string
@@ -91,18 +92,22 @@ export const useAssetCatalogStore = defineStore('assetCatalog', () => {
     const current = ++generation
     request = (async () => {
       try {
-        const response = await fetch(library.localUrl('modpreview.json'), {
-          cache: 'no-store', signal: AbortSignal.timeout(15000),
-        })
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        const value = await response.json()
-        if (!isCatalog(value)) throw new Error('Invalid modpreview.json catalog')
-        if (current !== generation) return null
-        catalog.value = value
-        return value
-      } catch (error) {
-        if (current !== generation) return null
-        logMessage(`Could not load asset catalog: ${String(error)}`, 'warning')
+        for (const url of onlineMetadataCandidates(library.localUrl('modpreview.json'))) {
+          try {
+            const response = await fetch(url, {
+              cache: 'no-store', signal: AbortSignal.timeout(15000),
+            })
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+            const value = await response.json()
+            if (!isCatalog(value)) throw new Error('Invalid modpreview.json catalog')
+            if (current !== generation) return null
+            catalog.value = value
+            return value
+          } catch (error) {
+            if (current !== generation) return null
+            logMessage(`Could not load asset catalog from ${url}: ${String(error)}`, 'warning')
+          }
+        }
         return null
       } finally {
         if (current === generation) request = undefined

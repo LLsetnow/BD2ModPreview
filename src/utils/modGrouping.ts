@@ -342,7 +342,9 @@ export function getDatingSkeletonList(
   }
 
   const parsedParts = rawList
-    .map(stem => parseDatingSkeletonStem(stem))
+    .map(stem => stem.toLowerCase() === name.toLowerCase()
+      ? { datingKey: name.toLowerCase(), partNumber: 1, stem }
+      : parseDatingSkeletonStem(stem))
     .filter((info): info is DatingSkeletonInfo => info !== null && info.datingKey === name.toLowerCase());
 
   const distinctParts = new Set(parsedParts.map(info => info.partNumber));
