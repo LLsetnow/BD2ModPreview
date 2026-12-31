@@ -1,0 +1,59 @@
+# One-time release of the reviewed v1.0.20 source. Existing publish workflow remains unchanged.
+name: Publish v1.0.20
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v1.0.20.yml']
+permissions:
+  contents: write
+concurrency:
+  group: publish-v1.0.20
+  cancel-in-progress: false
+jobs:
+  portable:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0a0db9efdd2b6507bcfbc4524e25b3b978af64b6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Verify version and build portable Windows executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./package.json').version")" = '1.0.20'
+          pnpm tauri build --no-bundle
+          mkdir -p release
+          cp src-tauri/target/release/bd2modpreview.exe release/BD2ModPreview.exe
+          test -s release/BD2ModPreview.exe
+          (cd release && sha256sum BD2ModPreview.exe > SHA256SUMS.txt)
+      - name: Publish verified artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v1.0.20
+          SOURCE_SHA: 0a0db9efdd2b6507bcfbc4524e25b3b978af64b6
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag already exists; refusing to overwrite."
+            exit 1
+          fi
+          gh release create "$TAG" release/BD2ModPreview.exe release/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "BD2ModPreview v1.0.20" --notes "修复切换互动工具导致动作中断；修复已验证的跨工具图谱关键帧定位；资源加载超时后尝试备用源。Windows 便携版可直接运行，ModManager 可自动更新。" --draft
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
