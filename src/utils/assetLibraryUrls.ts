@@ -1,6 +1,9 @@
 import type { SpineSource } from '../types/spine'
+import { ONLINE_CDN_PREFIX, ONLINE_RAW_PREFIX } from './onlineAssetRevision.ts'
 
 const prefixes = [
+  ONLINE_CDN_PREFIX,
+  ONLINE_RAW_PREFIX,
   'https://cdn.jsdelivr.net/gh/LLsetnow/Brown-Dust-2-Asset@master/',
   'https://raw.githubusercontent.com/LLsetnow/Brown-Dust-2-Asset/refs/heads/master/',
   'https://raw.githubusercontent.com/LLsetnow/Brown-Dust-2-Asset/master/',

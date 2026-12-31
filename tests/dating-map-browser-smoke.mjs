@@ -11,6 +11,10 @@ const file = '.dating-map-smoke-' + process.pid
 const html = file + '.html'
 const script = file + '.ts'
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bd2-map-edge-'))
+const nebGroups = process.env.BD2_ASSET_ROOT
+  ? JSON.parse(fs.readFileSync(path.join(process.env.BD2_ASSET_ROOT,'audio/dating/illust_dating1.json'),'utf8')).scene.groups.map(({id})=>({id}))
+  : [{id:1},{id:2},{id:3},{id:4}]
+assert.deepEqual(nebGroups.map(g=>g.id),[1,2,3,4])
 let server
 try {
   fs.writeFileSync(html, '<meta charset=utf-8><div id="map"></div><output id="result">PENDING</output><script type="module" src="/' + script + '"></script>', { flag: 'wx' })
@@ -34,7 +38,7 @@ try {
     try {
       createApp({ render: () => h(Panel, {
         sceneId: useShared.value ? 'illust_dating12' : 'illust_dating1', variant: 'v1', points: useShared.value ? pair.map(([key],index) => ({ ...point, key, id: index+17, group: 2 })) : useNamed.value ? [{ ...point, key: knownKey, id: 17, group: 2 }] : selectedGroup.value === 1 ? [point] : [{ ...point, key: 'b', id: 10, group: 2 }],
-        groups: [{ id: 1 }, { id: 2 }], activeGroupId: selectedGroup.value, tools: [{ id: 0 }, { id: 9 }], activeTool: 0,
+        groups: useShared.value ? [{id:1},{id:2}] : ${JSON.stringify(nebGroups)}, activeGroupId: selectedGroup.value, tools: [{ id: 0 }, { id: 9 }], activeTool: 0,
         activeKey: selected.value, hoveredKey: '', visibleKeys: new Set(['a']),
         timeline: null, paused: false, voiceLanguage: 'ja-JP', audioEnabled: true,
         onLocate: (key: string) => { selected.value = key; calls.push('locate:' + key) },
@@ -73,6 +77,11 @@ try {
       assert(aliases[1].querySelector('.map-name')?.textContent?.includes('Another action'), 'same-location clue')
       aliases[1].click()
       assert(calls.at(-1) === 'locate:' + pair[1][0], 'underlying co-located action lost')
+      useShared.value = false; useNamed.value = false; await nextTick()
+      const stages = document.querySelectorAll<HTMLButtonElement>('.map-stages button')
+      assert(stages.length===4, 'real metadata must render all four stage buttons')
+      stages[3].click(); await nextTick()
+      assert(calls.at(-1)==='group:4' && selectedGroup.value===4, 'fourth stage selection event')
       result.textContent = 'BD2_MAP_BROWSER_PASS'
     } catch (error) { result.textContent = 'BD2_MAP_BROWSER_FAIL ' + error }
   `, { flag: 'wx' })
