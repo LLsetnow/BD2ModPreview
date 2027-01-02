@@ -255,11 +255,22 @@ function moveResize(event: PointerEvent) {
   target[index + 1] = pair - first
 }
 
+let lastCharacterCatalogCheck = 0
+function refreshCharacterCatalogOnFocus() {
+  // A running preview may have opened before Manager installed the new catalog.
+  // Avoid repeated network work when the user rapidly switches windows.
+  if (Date.now() - lastCharacterCatalogCheck < 60_000) return
+  lastCharacterCatalogCheck = Date.now()
+  void charactersStore.loadCharacters()
+}
+
 watch(() => assetLibrary.rootDirectory, () => {
+  lastCharacterCatalogCheck = Date.now()
   void Promise.allSettled([assetCatalog.load(), charactersStore.loadCharacters()])
 })
 
 onMounted(async () => {
+  window.addEventListener("focus", refreshCharacterCatalogOnFocus)
   clearLogs()
 
   logMessage('Application starting...')
@@ -290,6 +301,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener("focus", refreshCharacterCatalogOnFocus)
   modManager.dispose()
   unlistenDragDrop?.()
   cancelFolderDrag()
